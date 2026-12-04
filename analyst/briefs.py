@@ -12,10 +12,11 @@ import re
 import pandas as pd
 
 from . import config
+from .capacity import TIER_ORDER, TIERS
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}")
 VERDICTS = {"escalate", "watch", "hold"}
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"   # 1.1 (2026-12-04): capacity sections, agent-vs-model disagreements, both rankings
 
 
 class BriefError(ValueError):
@@ -65,6 +66,8 @@ def validate_input(judgement: dict, known: set[str]) -> list[str]:
             errors.append(f"{inv.get('cve_id')}: reasons are required (cite tool output)")
         if not inv.get("checks"):
             errors.append(f"{inv.get('cve_id')}: list the checks (tool + result) the reasons rely on")
+        if inv.get("recommended_tier") not in (None, "", *TIERS):
+            errors.append(f"{inv.get('cve_id')}: recommended_tier must be one of {TIER_ORDER} (or omitted = agree)")
     bad = unknown_ids(judgement, known)
     if bad:
         errors.append(f"CVE ids not returned by any tool in this session (possible hallucination): {bad}")
@@ -83,8 +86,10 @@ def assemble(judgement: dict, computed: dict) -> dict:
                                               "reasons") if k in item}
         if r["cve_id"] in inv:
             i = inv[r["cve_id"]]
-            item["investigation"] = {"verdict": i["verdict"], "checks": i.get("checks", []), "reasons": i.get("reasons", [])}
+            item["investigation"] = {"verdict": i["verdict"], "recommended_tier": i.get("recommended_tier") or r["tier"],
+                                     "checks": i.get("checks", []), "reasons": i.get("reasons", [])}
         shortlist.append(item)
+    model_rank, agent_rank = rankings(computed["shortlist"], inv)
     tickets = [load_ticket(t) for t in judgement.get("ticket_ids", [])]
     return {
         "schema_version": SCHEMA_VERSION, "brief_id": computed["brief_id"], "as_of": computed["as_of"],
@@ -92,11 +97,39 @@ def assemble(judgement: dict, computed: dict) -> dict:
         "settings": computed["settings"], "capacity": computed["summary"], "counts": computed["counts"],
         "headlines": judgement.get("headlines", []), "shortlist": shortlist,
         "investigated_outside_shortlist": [i for c, i in inv.items() if c not in {r["cve_id"] for r in computed["shortlist"]}],
+        "disagreements": disagreements(computed["shortlist"], inv),
+        "ranking": {"model": model_rank, "agent": agent_rank,
+                    "note": "model = Project 1 order with the capacity rules; agent = the same list re-sorted by the "
+                            "tier Claude recommends (ties keep the model order). The CISO decides."},
         "what_changed": judgement.get("what_changed", []), "safety_net": computed["safety_net"],
         "safety_net_rule": computed["safety_net_rule"], "candidates": computed["candidates"],
         "needs_review": computed["needs_review"], "uncertainties": judgement.get("uncertainties", []),
         "tickets": [t for t in tickets if t], "provenance": computed["provenance"],
     }
+
+
+def disagreements(shortlist: list[dict], inv: dict) -> list[dict]:
+    """Where Claude's recommended tier differs from the model's: promote (towards PATCH NOW) or demote."""
+    out = []
+    for r in shortlist:
+        i = inv.get(r["cve_id"])
+        rec = i and i.get("recommended_tier")
+        if rec and rec != r["tier"]:
+            out.append({"cve_id": r["cve_id"], "asset": r.get("asset"), "model_tier": r["tier"], "agent_tier": rec,
+                        "direction": "promote" if TIER_ORDER.index(rec) < TIER_ORDER.index(r["tier"]) else "demote",
+                        "verdict": i["verdict"], "reasons": i.get("reasons", []), "decided_by": "CISO (pending)"})
+    return out
+
+
+def rankings(shortlist: list[dict], inv: dict) -> tuple[list[str], list[str]]:
+    """Model-only order vs agent-adjusted order (for the evaluation: does the investigation add value?)."""
+    model = [r["cve_id"] for r in sorted(shortlist, key=lambda r: r["order"])]
+
+    def tier(r):
+        rec = (inv.get(r["cve_id"]) or {}).get("recommended_tier")
+        return TIER_ORDER.index(rec or r["tier"])
+    agent = [r["cve_id"] for r in sorted(shortlist, key=lambda r: (tier(r), r["order"]))]
+    return model, agent
 
 
 def save_brief(judgement: dict, computed: dict, known: set[str]) -> dict:
@@ -141,38 +174,61 @@ def load_ticket(ticket_id: str) -> dict | None:
 
 
 # ------------------------------------------------------------------ markdown
+def _pct(r):
+    return f"{r['p1']['percentile']:.1f}"
+
+
+def _section(b, tier):
+    return [r for r in b["shortlist"] if r["tier"] == tier]
+
+
 def render_markdown(b: dict) -> str:
     cap = b["capacity"]
     bud = cap["budget"]
     L = [f"# Morning brief: {b['as_of_local']}", "",
          f"Window: {b['window']['since']} → {b['window']['until']} (UTC) · {b['counts']['new_cves']} new CVEs · "
-         f"{b['counts']['matched']} affect declared assets", "", "## Headlines"]
+         f"{b['counts']['matched']} affect declared assets · {cap['emergency_level']} at emergency level", "", "## Headlines"]
     L += [f"{i}. {h}" for i, h in enumerate(b["headlines"], 1)]
-    L += ["", f"## Emergency patch (PATCH NOW): {cap['patch_now']} today",
-          f"Budget: {bud['rule']}; month {bud['month']}: {bud['used_before']} of {bud['capacity']} used before today. "
-          f"Today: {cap['today_cost']['hours']:g} h, ${cap['today_cost']['cost_usd']:,.0f}.", "",
+    verdict = lambda r: r.get("investigation", {}).get("verdict", "–")
+    L += ["", f"## {TIERS['PATCH NOW']}: {cap['patch_now']} today",
+          f"Emergency capacity: {bud['rule']}; month {bud['month']}: {bud['used_before']} of {bud['capacity']} used "
+          f"before today. Today: {cap['today_cost']['hours']:g} h, ${cap['today_cost']['cost_usd']:,.0f}.", "",
           "| # | CVE | Asset | Exposure / criticality | Percentile | Owner | Due | Verdict |", "|---|---|---|---|---|---|---|---|"]
-    for r in b["shortlist"]:
-        if r["tier"] == "PATCH NOW":
-            v = r.get("investigation", {}).get("verdict", "–")
-            L.append(f"| {r['order']} | {r['cve_id']} | {r['asset']} | {r['exposure']} / {r['criticality']} | "
-                     f"{r['p1']['percentile']:.1f} | {r['owner_team']} | {r['due_date']} | {v} |")
-    over = [r for r in b["shortlist"] if r.get("over_budget")]
-    L += ["", f"## Over today's budget — CISO decision: {len(over)}"]
-    L += [f"- {r['cve_id']} · {r['asset']} · percentile {r['p1']['percentile']:.1f} · due {r['due_date_if_approved']} if approved"
-          for r in over] or ["- none"]
+    L += [f"| {r['order']} | {r['cve_id']} | {r['asset']} | {r['exposure']} / {r['criticality']} | {_pct(r)} | "
+          f"{r['owner_team']} | {r['due_date']} | {verdict(r)} |" for r in _section(b, "PATCH NOW")] or ["| – | none | | | | | | |"]
+    ciso = _section(b, "CISO DECISION")
+    L += ["", f"## CISO decision: {len(ciso)} (emergency level, over today's limit; max "
+              f"{b['settings'].get('ciso_decision_max', 5)})",
+          f"Approve all: {cap['cost_if_all_ciso_decisions_approved']['hours']:g} h, "
+          f"${cap['cost_if_all_ciso_decisions_approved']['cost_usd']:,.0f} in total with today's PATCH NOW. "
+          f"Not approved → first in the {cap['next_cycle_date']} patch cycle."]
+    L += [f"- {r['cve_id']} · {r['asset']} ({r['exposure']} / {r['criticality']}) · percentile {_pct(r)} · "
+          f"{r['owner_team']} · due {r['due_date_if_approved']} if approved · verdict {verdict(r)}" for r in ciso] or ["- none"]
+    nxt = _section(b, "NEXT CYCLE")
+    L += ["", f"## Next patch cycle ({cap['next_cycle_date']}), prioritised: {len(nxt)} (no decision needed)"]
+    L += [f"{r['cycle_rank']}. {r['cve_id']} · {r['asset']} · percentile {_pct(r)} · {r['owner_team']}" for r in nxt[:20]]
+    L += [f"- … and {len(nxt) - 20} more (full list in the JSON)"] if len(nxt) > 20 else ([] if nxt else ["- none"])
+    L += ["", "## Where I disagree with the model (the CISO decides)"]
+    L += [f"- **{d['cve_id']}** ({d['asset']}): model **{TIERS[d['model_tier']]}** → I recommend "
+          f"**{TIERS[d['agent_tier']]}** ({d['direction']}). " + "; ".join(d["reasons"]) for d in b["disagreements"]] \
+        or ["- none: I agree with the model's tiers for every CVE I investigated"]
     inv = [r for r in b["shortlist"] if "investigation" in r] + b.get("investigated_outside_shortlist", [])
     L += ["", "## Investigations"]
     for r in inv:
         i = r.get("investigation", r)
-        L.append(f"- **{r['cve_id']}: {i['verdict']}**. " + " ".join(i.get("reasons", [])))
+        L.append(f"- **{r['cve_id']}: {i['verdict']}**. " + "; ".join(i.get("reasons", [])))
+    watch = _section(b, "WATCH")
+    L += ["", f"## Watch: {len(watch)} (regular cycle, re-checked daily)"]
+    L += [f"- {r['cve_id']} · {r['asset']} · percentile {_pct(r)}" for r in watch[:10]]
+    L += [f"- … and {len(watch) - 10} more"] if len(watch) > 10 else ([] if watch else ["- none"])
+    L += ["", f"## Monitor: {cap['monitor']} (below Project 1 Watch level; regular cycle)"]
     L += ["", "## What changed since the last brief"]
     L += [f"- {c.get('cve_id', '')}: {c.get('change', '')} ({c.get('source_tool', '')})" for c in b["what_changed"]] or ["- nothing"]
     L += ["", "## Not in your inventory but extremely high risk", f"_{b['safety_net_rule']}_"]
     L += [f"- {s['cve_id']} · {s['vendor']} / {s['product']} · percentile {s['percentile']:.2f}" for s in b["safety_net"]] or ["- none"]
-    L += ["", "## Unmatched – needs review"]
+    L += ["", "## Unmatched names to review"]
     L += [f"- {c['cve_id']}: {c['evidence']}" for c in b["candidates"] + b["needs_review"]] or ["- none"]
-    L += ["", "## What I am unsure about"] + [f"- {u}" for u in b["uncertainties"]] or ["- nothing noted"]
+    L += ["", "## What I am unsure about"] + ([f"- {u}" for u in b["uncertainties"]] or ["- nothing noted"])
     L += ["", "## Draft tickets (need human approval)"]
     L += [f"- {t['ticket_id']} · {t['cve_id']} · {t['owner_team']} · due {t['due_date']} · {t['status']}" for t in b["tickets"]] or ["- none"]
     L += ["", f"_Model sha256 {b['provenance'].get('p1_model_sha256', '')[:12]}… · KEV catalog "

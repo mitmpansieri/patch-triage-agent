@@ -17,10 +17,12 @@ from . import config
 
 EXPOSURES = ("internet-facing", "internal")
 CRITICALITIES = ("high", "medium", "low")
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 ASSET_COLUMNS = ["asset_id", "vendor", "product", "exposure", "criticality", "owner_team", "cpe", "notes"]
 DEFAULTS = {
-    "timezone": "America/New_York", "brief_time": "08:00", "emergency_patches_per_month": 8,
-    "hours_per_patch": 6.0, "cost_per_hour_usd": 120.0, "due_days": {"patch_now": 7, "watch": 30},
+    "timezone": "America/New_York", "brief_time": "08:00", "emergency_patches_per_month": 4,
+    "hours_per_patch": 16.0, "ciso_decision_max": 5,
+    "patch_cycle": {"week_of_month": 3, "weekday": "Saturday", "regular_hours_per_month": 210}, "cost_per_hour_usd": 120.0, "due_days": {"patch_now": 7, "watch": 30},
     "investigate_top": 15, "safety_net": {"min_percentile": 99.5, "max_items": 5}, "tiebreak_band_pct": 1.0,
 }
 
@@ -66,12 +68,15 @@ def _load_cached(folder: str, *_mtimes) -> Profile:
         raise ProfileError(f"company profile not found in {folder} (need settings.toml and assets.csv)")
     raw = tomllib.loads((folder / "settings.toml").read_text(encoding="utf-8"))
     settings = {**DEFAULTS, **raw}
-    for k in ("due_days", "safety_net"):
+    for k in ("due_days", "safety_net", "patch_cycle"):
         settings[k] = {**DEFAULTS[k], **raw.get(k, {})}
     errors = []
-    for k in ("emergency_patches_per_month", "hours_per_patch", "cost_per_hour_usd"):
+    for k in ("emergency_patches_per_month", "hours_per_patch", "cost_per_hour_usd", "ciso_decision_max"):
         if not isinstance(settings[k], (int, float)) or settings[k] < 0:
             errors.append(f"settings.{k} must be a number >= 0")
+    pc = settings["patch_cycle"]
+    if pc.get("weekday") not in WEEKDAYS or pc.get("week_of_month") not in (1, 2, 3, 4):
+        errors.append(f"settings.patch_cycle: weekday must be one of {WEEKDAYS}, week_of_month 1-4")
     assets = _read_csv(folder / "assets.csv")
     missing = [c for c in ASSET_COLUMNS[:6] if assets and c not in assets[0]]
     if missing:

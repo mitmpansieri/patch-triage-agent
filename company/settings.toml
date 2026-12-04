@@ -2,15 +2,39 @@
 company = "Lakemont Valley Health (FICTIONAL demo hospital)"
 timezone = "America/New_York"
 brief_time = "08:00"                 # weekday brief time, local
-emergency_patches_per_month = 8      # capacity: out-of-cycle patches the team can do per month
-hours_per_patch = 6
-cost_per_hour_usd = 120
+
+# ---------------------------------------------------------------- patch capacity (derived 2026-12-04)
+# Two kinds of patching, as in real IT teams:
+#   (a) EMERGENCY out-of-cycle patches: few, expensive, decided one by one (this brief's PATCH NOW);
+#   (b) the REGULAR monthly patch cycle: vendor updates applied in bulk in a maintenance window
+#       (one Windows cumulative update fixes hundreds of CVEs), so it is not counted per CVE.
+#
+# Team behind the 28 declared assets (fictional, sized like a ~300-bed community hospital):
+#   4 engineers patch (Infrastructure 2, Network 1, Endpoint 1) x 140 productive h/month = 560 h/month
+#   half of that goes to patching (the rest: projects, incidents, user support)          = 280 h/month
+#   of the patching hours, 75% is the regular monthly cycle (testing, deploying, rollback) = 210 h/month
+#                          25% is held in reserve for out-of-cycle emergency patches       =  70 h/month
+# One emergency patch costs ~16 engineer-hours: emergency change approval (CAB) and clinical sign-off ~3 h,
+#   test on a non-production replica ~5 h, after-hours deployment by two engineers ~2 x 3 h, verification
+#   and rollback readiness ~2 h. (Hospitals must also schedule clinical downtime, hence after hours.)
+# => 70 h / 16 h = 4.4 -> 4 emergency patches per month (rounded DOWN: capacity you do not have is not capacity).
+emergency_patches_per_month = 4      # capacity: out-of-cycle patches per month (derivation above)
+hours_per_patch = 16                 # engineer-hours per emergency patch (derivation above)
+cost_per_hour_usd = 120              # loaded engineer cost incl. after-hours premium
+ciso_decision_max = 5                # emergency-level CVEs over today's limit shown for a CISO decision (the rest
+                                     # go first into the next regular cycle; no decision needed)
+
+[patch_cycle]                        # the regular monthly maintenance window
+week_of_month = 3                    # third Saturday: 5-11 days after Microsoft's Patch Tuesday (2nd Tuesday),
+weekday = "Saturday"                 # time to test the month's vendor updates
+regular_hours_per_month = 210        # for reference (the cycle is not counted per CVE)
+
 investigate_top = 15                 # CVEs Claude investigates in depth each morning
 tiebreak_band_pct = 1.0              # CVEs within the same 1-point percentile band are ordered by exposure, then criticality
 
 [due_days]                           # calendar days from the brief to the due date
-patch_now = 7
-watch = 30
+patch_now = 7                        # emergency patches (and CISO-approved ones)
+watch = 30                           # Watch: re-check by this date at the latest
 
 [safety_net]                         # "Not in your inventory but extremely high risk"
 min_percentile = 99.5                # vs Project 1's July 2026 reference month

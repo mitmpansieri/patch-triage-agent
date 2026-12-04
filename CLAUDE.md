@@ -26,9 +26,18 @@ Brief procedure:
 On demand, the CISO asks questions in Claude. **Answers must come from tool calls**, never from memory.
 
 ## Decisions (agreed 2026-12-03)
-- **Daily budget:** today's limit = remaining monthly capacity ÷ remaining business days (today included), rounded up.
-  A CVE qualifies only at ≥ Project 1 Watch-level percentile (81.0). Qualifying CVEs beyond today's limit are NOT
-  dropped: tier Watch, listed as "Over today's budget — CISO decision". Below Watch level → Monitor.
+- **Daily budget:** today's limit = remaining monthly **emergency** capacity ÷ remaining business days (today
+  included), rounded up. Emergency capacity is 4 out-of-cycle patches/month at 16 h each, derived from team hours
+  in `company/settings.toml` (the regular monthly cycle applies vendor updates in bulk and is not counted per CVE).
+- **Brief sections (2026-12-04, replace the 2026-12-03 over-budget flag):** emergency level = ≥ Project 1 PATCH NOW
+  percentile (95.77). PATCH NOW = first `limit` emergency-level CVEs · CISO decision = next ones, max 5 · Next
+  patch cycle, prioritised = any further emergency-level CVEs, ranked, no decision · Watch = ≥ Watch level (81.0) ·
+  Monitor = below · Safety net · Unmatched names to review.
+- **Agent vs model:** the model ranks; Claude may recommend another tier (promote/demote) with reasons citing tool
+  output; the brief and console show every disagreement; the CISO decides. The brief stores both rankings (model
+  and agent-adjusted) so the evaluation can test whether the investigation adds value.
+- **Matching is product-level:** a declared vendor's other products are never assets (retrieval layer only for
+  unknown vendor spellings). Checked on 8 and 15 Sep: no vendor-only matches (`eval/matching_breakdown.json`).
 - **Safety net:** unmatched CVEs ≥ 99.5th percentile vs the July 2026 reference month, max 5.
 - **Signals:** only data available on the replay date (CNA CVSS, CWE, day-0 wording, vendor KEV/ransomware history,
   CNA reference links). NVD reference *tags* are added later by NVD analysts → shown only in live mode.

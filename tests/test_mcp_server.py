@@ -39,6 +39,7 @@ def test_morning_flow_over_mcp(tmp_path):
                ("fetch_new_cves", {"as_of": "2026-12-03"}),                   # later than the replay clock
                ("match_assets", {}),
                ("score_cves", {"scope": "shortlist", "explain_top": 2, "limit": 5}),
+               ("score_cves", {"scope": "shortlist", "explain_top": 0, "tier": "monitor", "limit": 3}),
                ("kev_status", {"cve_id": "CVE-2024-3400"}),
                ("save_ticket", {"cve_id": "CVE-2099-0001", "asset_id": "A01", "summary": "x", "evidence": ["y"]}),
                ("match_assets", {"vendor": "Fortinet, Inc.", "product": "FortiOS 7.4"})], tmp_path)
@@ -49,8 +50,14 @@ def test_morning_flow_over_mcp(tmp_path):
     assert out["fetch_new_cves_2"]["count"] == 726
     assert out["match_assets"]["counts"]["matched"] == 255
     sl = out["score_cves"]
-    assert sl["budget"]["today_limit"] == 1 and sl["shortlist"][0]["tier_label"] == "Emergency patch (PATCH NOW)"
-    assert sl["shortlist"][0]["reasons"]
+    sec = sl["sections"]
+    assert sl["budget"]["today_limit"] == 1 and sum(sec.values()) == 255
+    # 15 Sep: no matched CVE reaches Project 1's PATCH NOW percentile (95.77) -> no emergency patch today
+    assert sec["patch_now"] == sec["ciso_decision"] == sec["next_cycle"] == 0
+    assert sl["shortlist"][0]["tier_label"] == "Watch" and sl["shortlist"][0]["reasons"]
+    assert sl["next_cycle_date"] == "2026-09-19"
+    mon = out["score_cves_2"]
+    assert mon["of"] == sec["monitor"] and {r["tier"] for r in mon["shortlist"]} == {"MONITOR"}
     assert out["kev_status"]["in_kev"] is True and out["kev_status"]["date_added"] == "2024-04-12"
     assert "not returned by any tool" in out["save_ticket"]["error"]
     assert out["match_assets_2"]["asset_id"] == "A01"

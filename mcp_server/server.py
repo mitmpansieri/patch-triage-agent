@@ -82,10 +82,12 @@ def company_profile() -> dict:
     time zone). Read-only: the CISO edits company/*.csv and settings.toml."""
     prof = profile_mod.load()
     s = prof.settings
-    return {"summary": f"{s.get('company', '')}: {len(prof.assets)} declared assets; capacity "
-                       f"{s['emergency_patches_per_month']} emergency patches/month at {s['hours_per_patch']} h x "
-                       f"${s['cost_per_hour_usd']}/h; due {s['due_days']['patch_now']} d (PATCH NOW) / "
-                       f"{s['due_days']['watch']} d (Watch); time zone {prof.tz}.",
+    pc = s["patch_cycle"]
+    return {"summary": f"{s.get('company', '')}: {len(prof.assets)} declared assets; emergency capacity "
+                       f"{s['emergency_patches_per_month']} out-of-cycle patches/month at {s['hours_per_patch']} h x "
+                       f"${s['cost_per_hour_usd']}/h (derivation in settings.toml); regular patch cycle on the "
+                       f"{['1st', '2nd', '3rd', '4th'][pc['week_of_month'] - 1]} {pc['weekday']} of the month; up to {s['ciso_decision_max']} CISO "
+                       f"decisions/day; due {s['due_days']['patch_now']} d (PATCH NOW); time zone {prof.tz}.",
             "settings": s,
             "assets": [{k: a[k] for k in ("asset_id", "vendor", "product", "exposure", "criticality", "owner_team")}
                        for a in prof.assets]}
@@ -143,9 +145,11 @@ def decide_match(cve_id: str, asset_id: str | None, reason: str, as_of: str | No
 @server.tool()
 @_guard
 def score_cves(as_of: str | None = None, scope: str = "shortlist", cve_ids: list[str] | None = None,
-               explain_top: int | None = None, limit: int = 20) -> dict:
-    """Step 3. Project 1 day-0 KEV model. scope='shortlist': the CVEs that affect declared assets, ordered and
-    tiered with today's capacity (PATCH NOW / Watch — Over today's budget — CISO decision / Monitor).
+               explain_top: int | None = None, limit: int = 20, tier: str | None = None) -> dict:
+    """Step 3. Project 1 day-0 KEV model. scope='shortlist': the CVEs that affect declared assets, ordered, in
+    brief sections: PATCH NOW (emergency, within today's limit) / CISO DECISION (emergency level, over the limit,
+    max 5) / NEXT CYCLE (emergency level, prioritised in the regular cycle) / WATCH / MONITOR. tier = list only
+    that section.
     scope='safety_net': 'Not in your inventory but extremely high risk' (>= 99.5th percentile, max 5).
     scope='ids': score the given cve_ids (any CVE published before as_of)."""
     prof, ts, note = _ctx(as_of)
@@ -174,19 +178,27 @@ def score_cves(as_of: str | None = None, scope: str = "shortlist", cve_ids: list
     rows, summ, th, meta = pipeline.shortlist(prof, ts, s, u, explain_top=explain_top)
     _remember(r["cve_id"] for r in rows)
     b = summ["budget"]
-    return {"summary": (f"{len(rows)} CVEs affect declared assets. Emergency patch (PATCH NOW): {summ['patch_now']} "
-                        f"(today's limit {b['today_limit']}); Over today's budget — CISO decision: {summ['over_budget']}; "
-                        f"Monitor: {summ['monitor']}. Qualifying = at least Project 1 Watch level "
-                        f"({th['watch_percentile']:.1f} pct)."),
-            "budget": b, "thresholds": th, "shown": min(limit, len(rows)),
-            "shortlist": [_row(r) for r in rows[:limit]], "kev_cut": meta.get("kev_cut"),
+    if tier:
+        tier = tier.strip().upper()
+        if tier not in capacity.TIERS:
+            return {"error": f"tier must be one of {capacity.TIER_ORDER}"}
+    show = [r for r in rows if not tier or r["tier"] == tier]
+    return {"summary": (f"{len(rows)} CVEs affect declared assets; {summ['emergency_level']} at emergency level "
+                        f"(>= Project 1 PATCH NOW, {th['patch_now_percentile']:.1f} pct). PATCH NOW: {summ['patch_now']} "
+                        f"(today's limit {b['today_limit']}); CISO decision: {summ['ciso_decision']}; next patch cycle "
+                        f"({summ['next_cycle_date']}), prioritised: {summ['next_cycle']}; Watch: {summ['watch']}; "
+                        f"Monitor: {summ['monitor']}."),
+            "sections": {k: summ[k] for k in ("patch_now", "ciso_decision", "next_cycle", "watch", "monitor")},
+            "budget": b, "thresholds": th, "next_cycle_date": summ["next_cycle_date"],
+            "shown": min(limit, len(show)), "of": len(show),
+            "shortlist": [_row(r) for r in show[:limit]], "kev_cut": meta.get("kev_cut"),
             "notes": [x for x in [note, *notes] if x]}
 
 
 def _row(r: dict) -> dict:
     keep = ("order", "cve_id", "asset_id", "asset", "exposure", "criticality", "owner_team", "vendor", "product",
-            "cna", "tier_label", "due_date", "due_date_if_approved", "order_note", "tier_global_label", "reasons",
-            "cna_warning", "notes")
+            "cna", "tier", "tier_label", "due_date", "due_date_if_approved", "cycle_rank", "recheck_by", "note",
+            "order_note", "tier_global_label", "reasons", "cna_warning", "notes")
     out = {k: r[k] for k in keep if k in r and r[k] not in (None, "", [])}
     out.update(percentile=_r(r.get("percentile")), probability_pct=_r(r.get("probability_pct")),
                cna_cvss=_r(r.get("cna_cvss"), 1))
@@ -198,16 +210,17 @@ def _row(r: dict) -> dict:
 @server.tool()
 @_guard
 def plan_capacity(as_of: str | None = None, capacity: int | None = None, target_percentile: float | None = None) -> dict:
-    """Capacity math: today's limit = remaining monthly capacity / remaining business days (rounded up), hours and
-    cost. capacity = what-if patches per month. target_percentile = patches needed to cover every shortlist CVE at
+    """Emergency capacity math: today's limit = remaining monthly emergency capacity / remaining business days
+    (rounded up), hours and cost; the regular cycle date. capacity = what-if emergency patches per month. target_percentile = patches needed to cover every shortlist CVE at
     or above that percentile."""
     prof, ts, note = _ctx(as_of)
     s, u, _, _ = _window(prof, ts, None, None)
     rows, summ, th, _ = pipeline.shortlist(prof, ts, s, u, capacity_override=capacity, explain_top=0)
     out = {"summary": (f"{summ['budget']['rule']}. Today: {summ['patch_now']} PATCH NOW = {summ['today_cost']['hours']:g} h, "
-                       f"${summ['today_cost']['cost_usd']:,.0f}; approving all {summ['over_budget']} over-budget CVEs too "
-                       f"would cost {summ['cost_if_all_over_budget_approved']['hours']:g} h, "
-                       f"${summ['cost_if_all_over_budget_approved']['cost_usd']:,.0f}."), **summ}
+                       f"${summ['today_cost']['cost_usd']:,.0f}; approving all {summ['ciso_decision']} CISO-decision CVEs "
+                       f"too: {summ['cost_if_all_ciso_decisions_approved']['hours']:g} h, "
+                       f"${summ['cost_if_all_ciso_decisions_approved']['cost_usd']:,.0f}. {summ['next_cycle']} more "
+                       f"emergency-level CVEs go first into the {summ['next_cycle_date']} patch cycle."), **summ}
     if target_percentile is not None:
         need = sum(1 for r in rows if r["percentile"] >= target_percentile)
         out["target"] = {"percentile": target_percentile, "patches_needed": need,
@@ -302,7 +315,7 @@ def save_ticket(cve_id: str, asset_id: str, summary: str, evidence: list[str], a
         s, u, _, _ = _window(prof, ts, None, None)
         rows, _, _, _ = pipeline.shortlist(prof, ts, s, u, explain_top=0)
         r = next((x for x in rows if x["cve_id"] == c), None)
-        due = r and (r.get("due_date") or r.get("due_date_if_approved"))
+        due = r and (r.get("due_date_if_approved") or r.get("due_date"))
     except Exception:
         pass
     due = due or clock.add_days(ts, prof.tz, int(prof.settings["due_days"]["patch_now"]))
@@ -315,7 +328,8 @@ def save_ticket(cve_id: str, asset_id: str, summary: str, evidence: list[str], a
 def save_brief(headlines: list[str], investigations: list[dict], what_changed: list[dict], uncertainties: list[str],
                ticket_ids: list[str] | None = None, as_of: str | None = None) -> dict:
     """Step 7. Save the brief (JSON + markdown). You supply the judgement: 3 headlines; investigations
-    [{cve_id, verdict: escalate|watch|hold, checks: [{tool, result}], reasons: [...]}]; what_changed
+    [{cve_id, verdict: escalate|watch|hold, recommended_tier (optional: PATCH NOW|CISO DECISION|NEXT CYCLE|WATCH|
+    MONITOR; omit = agree with the model), checks: [{tool, result}], reasons: [...]}]; what_changed
     [{cve_id, change, source_tool}]; uncertainties; ticket_ids from save_ticket. All numbers (tiers, percentiles,
     budget, safety net) are filled in from the tools' own results. Unknown CVE ids are refused."""
     prof, ts, note = _ctx(as_of)
@@ -330,7 +344,8 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
         "as_of_local": f"{ts.tz_convert(prof.tz):%Y-%m-%d %H:%M} {prof.tz}",
         "window": {"since": s.isoformat(), "until": u.isoformat()},
         "settings": {k: prof.settings[k] for k in ("company", "timezone", "emergency_patches_per_month", "hours_per_patch",
-                                                   "cost_per_hour_usd", "due_days", "safety_net", "tiebreak_band_pct")
+                                                   "cost_per_hour_usd", "ciso_decision_max", "patch_cycle", "due_days",
+                                                   "safety_net", "tiebreak_band_pct")
                      if k in prof.settings},
         "summary": summ, "shortlist": rows, "safety_net": sn,
         "safety_net_rule": f"unmatched CVEs at or above the {rule['min_percentile']}th percentile of Project 1's July "

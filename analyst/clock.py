@@ -93,3 +93,18 @@ def add_days(as_of: pd.Timestamp, tz: str, days: int) -> str:
 
 def ceil_div(a: float, b: float) -> int:
     return int(math.ceil(a / b)) if b > 0 else int(a)
+
+
+def next_cycle_date(as_of: pd.Timestamp, tz: str, week_of_month: int, weekday: str) -> str:
+    """The regular patch cycle's next date on or after as_of's local date, e.g. the third Saturday of the month."""
+    from .profile import WEEKDAYS
+    wd = WEEKDAYS.index(weekday)
+    today = local_date(as_of, tz)
+    y, m = today.year, today.month
+    for _ in range(3):
+        first = date(y, m, 1)
+        d = first + timedelta(days=(wd - first.weekday()) % 7 + 7 * (week_of_month - 1))
+        if d >= today:
+            return d.isoformat()
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    raise ValueError("no cycle date found")

@@ -8,7 +8,7 @@ Design and decisions: `PLAN.md`, `CLAUDE.md`.
 ```bash
 python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build_cpe_index.py        # once, ~45 min (NVD CPE names for asset matching layer 3)
-.venv/bin/python -m pytest                          # 57 tests, ~25 s (offline)
+.venv/bin/python -m pytest                          # 62 tests, ~25 s (offline)
 ```
 
 ## Use

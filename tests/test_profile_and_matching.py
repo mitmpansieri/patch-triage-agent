@@ -93,3 +93,14 @@ def test_retrieval_layer_finds_rebranded_name(prof):
     hit = r.query("Unknown Holdings NetScaler Application Delivery Controller")
     assert hit and hit["asset_id"] == "A02" and "netscaler" in hit["evidence"]
     assert r.query("Acme widget") is None                     # closest names do not belong to an asset
+
+
+def test_retrieval_not_used_for_other_products_of_a_declared_vendor(prof):
+    """Product-level rule: a declared vendor's OTHER products are not assets (8 Sep: SharePoint -> Exchange)."""
+    import pandas as pd
+    names = pd.DataFrame({"part": "a", "vendor": ["microsoft", "microsoft"],
+                          "product": ["exchange_server", "sharepoint_server"], "title": ""})
+    m = matching.Matcher(prof, matching.CpeRetriever(prof.assets, names, min_similarity=0.1, top=5))
+    r = m.match_pair("Microsoft", "Microsoft SharePoint Server Subscription Edition")
+    assert r["status"] == "none" and "not this product" in r["evidence"]
+    assert m.match_pair("Microsoft", "Microsoft Exchange Server 2019 CU 14")["status"] == "matched"

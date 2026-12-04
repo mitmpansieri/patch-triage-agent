@@ -250,3 +250,24 @@ MCP Apps (optional) dropped.
   test (15 Sep matched nothing); asset list frozen from then on.
 - **Over-budget is a flag on tier Watch** ("Watch — Over today's budget — CISO decision"), so these CVEs also go on
   the watch list for re-checking.
+
+## 9. Changes agreed 2026-12-04 (before Saturday)
+
+- **Capacity realism.** Emergency (out-of-cycle) capacity 4/month at 16 h, derived from team hours in
+  settings.toml; regular monthly cycle on the 3rd Saturday (bulk vendor updates, not counted per CVE).
+  Sections: PATCH NOW · CISO decision (max 5, emergency level only) · Next patch cycle, prioritised · Watch ·
+  Monitor · Safety net · Unmatched names to review. Emergency level = ≥ Project 1 PATCH NOW percentile (95.77);
+  a day may therefore have no PATCH NOW at all (15 Sep: top matched CVE is at 93.2). Replaces the over-budget
+  flag on Watch. Brief schema 1.1.
+- **Agent vs model.** Investigations may carry `recommended_tier`; `save_brief` lists disagreements
+  (promote/demote, reasons, "decided by: CISO (pending)") and stores `ranking.model` and `ranking.agent`.
+  Evaluation (Sun): recall / lead time of later-KEV CVEs for model-only vs agent-adjusted order on every replayed
+  morning, plus a count of promotions/demotions that were right or wrong against the 60-day KEV labels.
+- **Matching sanity check** (`scripts/matching_breakdown.py` → `eval/matching_breakdown.json`): 8 Sep (Patch
+  Tuesday, 1,559 CVEs) 847 matched, 15 Sep 726 → 255; all by product, none vendor-only. Retrieval proposed 38
+  wrong-product candidates on 8 Sep (SharePoint / Skype for Business → Exchange, Windows 11 → Windows Server),
+  so retrieval is now skipped when the vendor is declared and the CVE names another product (39 → 1 candidate).
+  Asset list unchanged (still frozen). Known: "Firefox for iOS" counts as Firefox (platform qualifier); Windows
+  11-only and SQL Server CVEs are not matched (not declared).
+- **Open (for the CISO):** an emergency patch is really one deployment per asset (one Windows cumulative update
+  fixes every Windows Server CVE of the month), but capacity is still counted per CVE.

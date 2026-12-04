@@ -9,6 +9,9 @@ Layers (first that answers wins):
      different vendor (e.g. after an acquisition) -> candidate.
   3. retrieval over NVD CPE vendor/product names (TF-IDF on character n-grams): if a CPE name that belongs to
      an asset is among the 5 closest names to the CNA's spelling -> candidate, with the evidence.
+     Only for UNKNOWN vendor spellings: when the vendor is already a declared vendor and the CVE names a product,
+     the product decides (product-level rule, added 2026-12-04 after the 8 Sep check: retrieval had proposed
+     SharePoint / Skype for Business -> Exchange and Windows 11 -> Windows Server).
 Candidates are NOT counted as matches: Claude decides (decide_match), citing the evidence.
 Out of scope (limitation): version-level matching. A match means "same product", not "vulnerable version".
 """
@@ -89,7 +92,7 @@ class Matcher:
                 via = f" (vendor alias '{v}')" if vc != v else ""
                 return self._hit("matched", a["asset_id"], "alias", 1.0, f"exact name after cleaning{via}: '{shown}'")
         # layer 2: fuzzy
-        best = None
+        best, vendor_declared = None, False
         for a in self.assets:
             if vc == a["vkey"]:
                 vs = 100.0
@@ -98,6 +101,7 @@ class Matcher:
             else:
                 vs = 0.0
             if vs >= MATCH:
+                vendor_declared = True
                 if p is None:
                     cand = ("candidate", 0.5, f"vendor matches {a['vendor']}, but no product stated")
                 else:
@@ -122,6 +126,8 @@ class Matcher:
             _, aid, (status, conf, ev) = best
             return self._hit(status, aid, "fuzzy", round(conf, 3), ev)
         # layer 3: retrieval over CPE names
+        if vendor_declared and p is not None:
+            return {"status": "none", "evidence": f"vendor of '{shown}' is declared, but not this product"}
         if self.retriever is not None:
             hit = self.retriever.query(f"{vendor or ''} {product or ''}".strip())
             if hit:

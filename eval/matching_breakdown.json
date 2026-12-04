@@ -1,0 +1,652 @@
+[
+  {
+    "label": "2026-09-08 (Patch Tuesday, UTC day)",
+    "since": "2026-09-08T00:00:00+00:00",
+    "until": "2026-09-08T23:59:59.999999+00:00",
+    "new_cves": 1559,
+    "status": {
+      "none": 711,
+      "matched": 847,
+      "candidate": 1
+    },
+    "by_kind": {
+      "product_exact": 140,
+      "product_named": 707,
+      "product_partial": 0
+    },
+    "assets": [
+      {
+        "asset_id": "A01",
+        "asset": "Fortinet FortiOS",
+        "original_25": true,
+        "total": 2,
+        "product_exact": 2,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {
+          "product_exact": [
+            "Fortinet / FortiOS"
+          ]
+        }
+      },
+      {
+        "asset_id": "A02",
+        "asset": "Citrix NetScaler ADC",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A03",
+        "asset": "Microsoft Exchange Server",
+        "original_25": true,
+        "total": 9,
+        "product_exact": 0,
+        "product_named": 9,
+        "product_partial": 0,
+        "examples": {
+          "product_named": [
+            "Microsoft / Microsoft Exchange Server 2019 Cumulative Update 14",
+            "Microsoft / Microsoft Exchange Server 2016 Cumulative Update 23"
+          ]
+        }
+      },
+      {
+        "asset_id": "A04",
+        "asset": "Microsoft Windows Server",
+        "original_25": true,
+        "total": 684,
+        "product_exact": 0,
+        "product_named": 684,
+        "product_partial": 0,
+        "examples": {
+          "product_named": [
+            "Microsoft / Windows Server 2012",
+            "Microsoft / Windows Server 2019",
+            "Microsoft / Windows Server 2016"
+          ]
+        }
+      },
+      {
+        "asset_id": "A05",
+        "asset": "VMware ESXi",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A06",
+        "asset": "Progress MOVEit Transfer",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A07",
+        "asset": "Ivanti Connect Secure",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A08",
+        "asset": "Palo Alto Networks PAN-OS",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A09",
+        "asset": "Cisco IOS XE",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A10",
+        "asset": "Veeam Backup & Replication",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A11",
+        "asset": "Oracle Database Server",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A12",
+        "asset": "Apache Tomcat",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A13",
+        "asset": "Atlassian Confluence Data Center",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A14",
+        "asset": "Google Chrome",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A15",
+        "asset": "Mozilla Firefox",
+        "original_25": true,
+        "total": 1,
+        "product_exact": 0,
+        "product_named": 1,
+        "product_partial": 0,
+        "examples": {
+          "product_named": [
+            "Mozilla / Firefox for iOS"
+          ]
+        }
+      },
+      {
+        "asset_id": "A16",
+        "asset": "Adobe Acrobat Reader",
+        "original_25": true,
+        "total": 32,
+        "product_exact": 32,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {
+          "product_exact": [
+            "Adobe / Acrobat Reader"
+          ]
+        }
+      },
+      {
+        "asset_id": "A17",
+        "asset": "Zoom Workplace",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A18",
+        "asset": "SonicWall SMA 100",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A19",
+        "asset": "WordPress WordPress",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A20",
+        "asset": "OpenSSL OpenSSL",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A21",
+        "asset": "Linux Linux kernel",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A22",
+        "asset": "Philips IntelliSpace",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A23",
+        "asset": "GE HealthCare Centricity",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A24",
+        "asset": "Jenkins Jenkins",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A25",
+        "asset": "Microsoft Office",
+        "original_25": true,
+        "total": 114,
+        "product_exact": 106,
+        "product_named": 8,
+        "product_partial": 0,
+        "examples": {
+          "product_exact": [
+            "Microsoft / Microsoft 365 Apps for Enterprise"
+          ],
+          "product_named": [
+            "Microsoft / Microsoft Office 365 for Mac",
+            "Microsoft / Microsoft Office for Android"
+          ]
+        }
+      },
+      {
+        "asset_id": "A26",
+        "asset": "Apple iOS and iPadOS",
+        "original_25": false,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A27",
+        "asset": "Apple macOS",
+        "original_25": false,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A28",
+        "asset": "Red Hat Enterprise Linux",
+        "original_25": false,
+        "total": 5,
+        "product_exact": 0,
+        "product_named": 5,
+        "product_partial": 0,
+        "examples": {
+          "product_named": [
+            "Red Hat / Red Hat Enterprise Linux 10",
+            "Red Hat / Red Hat Enterprise Linux 8"
+          ]
+        }
+      }
+    ],
+    "original_25_matched": 842,
+    "what": "all CVEs published on 8 Sep 2026 (UTC); they land in the 9 Sep brief"
+  },
+  {
+    "label": "2026-09-15 brief",
+    "since": "2026-09-14T12:00:00+00:00",
+    "until": "2026-09-15T12:00:00+00:00",
+    "new_cves": 726,
+    "status": {
+      "none": 468,
+      "matched": 255,
+      "description": 3
+    },
+    "by_kind": {
+      "product_exact": 245,
+      "product_named": 10,
+      "product_partial": 0
+    },
+    "assets": [
+      {
+        "asset_id": "A01",
+        "asset": "Fortinet FortiOS",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A02",
+        "asset": "Citrix NetScaler ADC",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A03",
+        "asset": "Microsoft Exchange Server",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A04",
+        "asset": "Microsoft Windows Server",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A05",
+        "asset": "VMware ESXi",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A06",
+        "asset": "Progress MOVEit Transfer",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A07",
+        "asset": "Ivanti Connect Secure",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A08",
+        "asset": "Palo Alto Networks PAN-OS",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A09",
+        "asset": "Cisco IOS XE",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A10",
+        "asset": "Veeam Backup & Replication",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A11",
+        "asset": "Oracle Database Server",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A12",
+        "asset": "Apache Tomcat",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A13",
+        "asset": "Atlassian Confluence Data Center",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A14",
+        "asset": "Google Chrome",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A15",
+        "asset": "Mozilla Firefox",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A16",
+        "asset": "Adobe Acrobat Reader",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A17",
+        "asset": "Zoom Workplace",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A18",
+        "asset": "SonicWall SMA 100",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A19",
+        "asset": "WordPress WordPress",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A20",
+        "asset": "OpenSSL OpenSSL",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A21",
+        "asset": "Linux Linux kernel",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A22",
+        "asset": "Philips IntelliSpace",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A23",
+        "asset": "GE HealthCare Centricity",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A24",
+        "asset": "Jenkins Jenkins",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A25",
+        "asset": "Microsoft Office",
+        "original_25": true,
+        "total": 0,
+        "product_exact": 0,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {}
+      },
+      {
+        "asset_id": "A26",
+        "asset": "Apple iOS and iPadOS",
+        "original_25": false,
+        "total": 139,
+        "product_exact": 139,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {
+          "product_exact": [
+            "Apple / iOS and iPadOS"
+          ]
+        }
+      },
+      {
+        "asset_id": "A27",
+        "asset": "Apple macOS",
+        "original_25": false,
+        "total": 106,
+        "product_exact": 106,
+        "product_named": 0,
+        "product_partial": 0,
+        "examples": {
+          "product_exact": [
+            "Apple / macOS"
+          ]
+        }
+      },
+      {
+        "asset_id": "A28",
+        "asset": "Red Hat Enterprise Linux",
+        "original_25": false,
+        "total": 10,
+        "product_exact": 0,
+        "product_named": 10,
+        "product_partial": 0,
+        "examples": {
+          "product_named": [
+            "Red Hat / Red Hat Enterprise Linux 8",
+            "Red Hat / Red Hat Enterprise Linux 6",
+            "Red Hat / Red Hat Enterprise Linux 10"
+          ]
+        }
+      }
+    ],
+    "original_25_matched": 0,
+    "what": "the 15 Sep 08:00 brief window (Mon 08:00 -> Tue 08:00 New York)"
+  }
+]

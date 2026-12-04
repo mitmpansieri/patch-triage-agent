@@ -114,7 +114,7 @@ def shortlist(prof, as_of, s, u, capacity_override=None, explain_top: int | None
                          "criticality": a["criticality"], "owner_team": a["owner_team"],
                          "also_matches": mm.at[r["cve_id"], "also_matches"] if "also_matches" in mm else [],
                          "match": {k: mm.at[r["cve_id"], k] for k in ("layer", "confidence", "evidence")}})
-    ordered = capacity.order_and_tier(rows, prof, as_of, b["today_limit"], th["watch_percentile"])
+    ordered = capacity.order_and_tier(rows, prof, as_of, b["today_limit"], th)
     return ordered, capacity.summary(ordered, prof, b), th, meta
 
 
