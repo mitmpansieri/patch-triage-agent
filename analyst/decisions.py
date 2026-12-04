@@ -19,8 +19,11 @@ import pandas as pd
 
 from . import briefs, capacity, config
 
-KINDS = {"patch": {"approved", "rejected"}, "disagreement": {"agent", "model"}}
-KEY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}__(patch|disagreement)__[A-Za-z0-9-]{1,40}$")
+# 2026-12-06: "kev" = the console's KEV rule item (an exploited CVE on a declared asset, per asset); a rejection of a
+# patch or kev item is a RISK ACCEPTANCE and must carry a reason and an expiry date. "audit" documents are the
+# console's audit trail, kept in the same Artifact collection; they are not decisions and are skipped here.
+KINDS = {"patch": {"approved", "rejected"}, "kev": {"approved", "rejected"}, "disagreement": {"agent", "model"}}
+KEY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}__(patch|kev|disagreement)__[A-Za-z0-9-]{1,40}$")
 
 
 def _path():
@@ -45,10 +48,13 @@ def load() -> dict:
 
 def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
     have = load()
-    done, skipped, errors = [], [], []
-    for d in items[:200]:
+    done, skipped, errors, audit = [], [], [], 0
+    for d in items[:500]:
         key = str(d.get("key", ""))
         kind, dec = d.get("kind"), d.get("decision")
+        if kind == "audit":
+            audit += 1
+            continue
         try:
             if not KEY_RE.match(key) or kind not in KINDS or dec not in KINDS[kind]:
                 raise ValueError("bad key/kind/decision")
@@ -58,7 +64,14 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
                 raise ValueError(f"decided_at {ts.isoformat()} is after as_of")
             rec = {"key": key, "kind": kind, "decision": dec, "decided_at": ts.isoformat(), "brief_id": key[:10],
                    "mode": mode_of(key[:10])}
-            if kind == "patch":
+            rec["decided_by"] = re.sub(r"[^\w .,'@()-]", "", str(d.get("decided_by") or "CISO"))[:80]
+            if kind in ("patch", "kev") and dec == "rejected":          # risk acceptance: reason + expiry required
+                reason = str(d.get("reason") or "").strip()[:500]
+                expiry = str(d.get("expiry") or "")
+                if not reason or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expiry) or expiry <= key[:10]:
+                    raise ValueError("a rejection needs a reason and an expiry date after the brief date")
+                rec.update(reason=reason, expiry=expiry)
+            if kind in ("patch", "kev"):
                 aid = str(d.get("asset_id", ""))
                 if not prof.asset(aid):
                     raise ValueError(f"unknown asset_id {aid!r}")
@@ -79,7 +92,7 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
             continue
         have[key] = rec
         done.append(key)
-        if kind == "patch" and dec == "approved":
+        if kind in ("patch", "kev") and dec == "approved":
             capacity.record_approval(rec["decided_at"], rec["ticket_id"] or "", (rec["cves"] or [""])[0], rec["asset_id"],
                                      brief_id=rec["brief_id"], mode=rec["mode"])
         if kind == "patch" and rec["ticket_id"]:
@@ -88,6 +101,6 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
                 t.update(status=dec, approved_by="CISO (console)" if dec == "approved" else None, decided_at=rec["decided_at"])
                 (config.state_dir() / "tickets" / f"{t['ticket_id']}.json").write_text(json.dumps(t, indent=2))
     _path().write_text(json.dumps(have, indent=2))
-    return {"recorded": done, "unchanged": skipped, "errors": errors, "total": len(have),
+    return {"recorded": done, "unchanged": skipped, "errors": errors, "total": len(have), "audit_entries_seen": audit,
             "modes": {k: have[k]["mode"] for k in done},
             "note": "only 'live' approvals of live briefs count against this month's live emergency budget"}

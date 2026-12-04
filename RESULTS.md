@@ -103,6 +103,34 @@ Every CVE published in the 22 windows that CISA added to KEV within 60 days (28 
   - Re-running the deterministic part of all 22 mornings (no Claude) shows it would have flagged exactly two
     patches: **9 Sep P2 (Windows Server): CVE-2026-81963 and CVE-2026-85880, added 2026-09-08**, and 28 Sep P1
     (NetScaler), which the agent had already reported.
+- **Second post-evaluation addition (2026-12-06), the console's KEV rule. Workflow only; the evaluated numbers
+  above are unchanged:**
+  - **The rule:** any CVE on a declared asset that is in CISA KEV at the brief time, and not yet approved or
+    risk-accepted, appears in the console's Decisions tab as "Exploited: patch by <CISA due date>", whatever its
+    model score.
+    - It takes one of the day's remaining emergency patches, or is shown "over capacity, needs your decision".
+    - The headline's "N urgent" includes it.
+  - **No agent re-run:** computed from the 22 saved September briefs (`console.kev_on_assets` + `kevPlan`, the
+    same code the page runs), the rule would have put **6 KEV-listed CVEs on 4 assets** into Decisions, on
+    **3 mornings** (9, 28 and 30 Sep):
+
+    | CVE | Asset | In KEV | Enters Decisions (rule) | Original brief |
+    |---|---|---|---|---|
+    | CVE-2026-81963 | Windows Server | 8 Sep | 9 Sep, over capacity (as patch P2) | 9 Sep, CISO decision P2, KEV not mentioned |
+    | CVE-2026-85880 | Windows Server | 8 Sep | 9 Sep (same item) | 9 Sep, only as a lower-tier CVE also fixed by P2 |
+    | CVE-2026-88771, -88772 | Citrix NetScaler ADC | 27 Sep | 28 Sep (covered: already PATCH NOW P1) | 28 Sep, PATCH NOW P1 |
+    | CVE-2026-87902 | WordPress | 25 Sep (Fri, after the 08:00 brief) | 28 Sep (watch list) | 28 Sep, agent promotion + ticket |
+    | CVE-2026-86950 | Apple iOS/iPadOS | 29 Sep | 30 Sep (watch list) | 30 Sep, agent promotion + ticket |
+
+  - **Result: no earlier day.** Every one of the 6 enters Decisions on the same morning the original brief
+    handled it.
+  - **What changes is what the handling rests on:**
+    - Two of the six (87902, 86950) reached an emergency section only because the agent chose to promote them;
+      the rule makes that a tool-side fact.
+    - On 9 Sep, the Windows patch is now labelled exploited, with CISA's due date (22 Sep).
+  - **The replay recorded no CISO decisions.** So in the replay the same items are listed again every morning
+    until someone decides them. Once a CVE is approved, or risk-accepted until a date that has not passed, the
+    rule stops listing it.
 
 ### Lead time vs CISA
 - **Emergency catches:** all three (NetScaler ×2, Windows 81963) were added to KEV **one day before** the brief.

@@ -131,7 +131,8 @@ def test_slim_briefs_carry_no_tool_names_in_any_rendered_text():
 def test_kev_banner_lists_already_exploited_cves_without_leakage():
     row = {"cve_id": "CVE-2026-81963", "asset": "Microsoft Windows Server", "asset_id": "A04"}
     b = {"as_of": "2026-09-09T12:00:00+00:00", "settings": {"timezone": TZ}, "shortlist": [row]}
-    assert console.kev_on_assets(b) == [{**row, "added": "2026-09-08", "source": "today"}]        # 9 Sep failure case
+    assert console.kev_on_assets(b) == [{**row, "added": "2026-09-08", "due": "2026-09-22", "owner_team": None,
+                                         "source": "today"}]                                      # 9 Sep failure case
     assert console.kev_on_assets({**b, "as_of": "2026-09-08T12:00:00+00:00"}) == []              # listed that day: not yet
     watch = {"entries": {"CVE-2026-86950": {"added_on": "2026-09-01T12:00:00+00:00", "asset_id": "A26"},
                          "CVE-2026-81963": {"added_on": "2026-09-30T12:00:00+00:00", "asset_id": "A04"}}}
@@ -155,3 +156,6 @@ def test_rendered_page_has_no_tool_names_and_no_broken_values(tmp_path):
     for broken in ("undefined", "NaN", "[object Object]", " null "):
         assert broken not in text, broken
     assert "new CVEs" in text and "What is this?" in text and "on your systems" in text
+    # naming: the AI is always "AI analyst"; "analyst" alone is reserved for the human analysts
+    assert not re.search(r"\bagents?\b", text, re.I), re.findall(r".{40}\bagents?\b.{40}", text, re.I)[:3]
+    assert not re.findall(r"(?<!AI )(?<!AI-)\banalyst\b", text), re.findall(r".{40}(?<!AI )(?<!AI-)\banalyst\b.{20}", text)[:3]

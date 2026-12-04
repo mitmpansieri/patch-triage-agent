@@ -1,0 +1,12 @@
+name,team,email,role
+Morgan Reyes,Security,ciso@example.org,ciso
+Priya Natarajan,Infrastructure,infrastructure@example.org,analyst
+Tomás Okafor,Network,network@example.org,analyst
+Jordan Lee,Endpoint,endpoint@example.org,analyst
+Sam Whitaker,Applications,applications@example.org,analyst
+Alex Brennan,Clinical Engineering,clinical-engineering@example.org,analyst
+Casey Morgan,Data Exchange,data-exchange@example.org,analyst
+Robin Chen,Database,database@example.org,analyst
+Jamie Ortiz,IT Service,it-service@example.org,analyst
+Taylor Brooks,Messaging,messaging@example.org,analyst
+Avery Kim,Web,web@example.org,analyst

@@ -150,6 +150,21 @@ text as evidence unless something independent confirms it.
    are recorded by an interactive analyst session.
 13. **Humans decide.** The agent never acts. PATCH NOW and CISO DECISION are recommendations, and tickets are
    drafts for a person to approve in the console.
+   - **Console Decisions tab (2026-12-06):** approvals, risk acceptances (reason and expiry required) and an
+     audit trail are stored like the other decisions:
+     - live: in the Artifact's `decisions` collection, with no new collection and no new declaration;
+     - demo: in this browser only.
+   - **"Send decisions":** this builds a mailto: link, an .eml file or text to copy. It contains only items a
+     person decided. The CISO's own mail app sends it, after the CISO presses Send.
+   - **What sends nothing:** neither the page nor the agent sends anything. The 08:00 agent gained no tool and no
+     permission.
+   - **Owner names:** the agent's existing `company_profile` tool now also returns the names (not the addresses)
+     from `company/team.csv`.
+   - **Data checks when decisions are recorded back** (`record_decisions`):
+     - every field is validated;
+     - audit documents are skipped;
+     - a rejection without a reason and a future expiry is refused.
+   - **Tickets CSV:** cells are guarded against spreadsheet formulas, because they can hold CVE-derived text.
 
 What the locked-down runs showed (2026-12-05, `eval/runs/injection_v2_0924` and `_0929`):
 - The session started in `agent_run/` with permission mode `dontAsk` and only the `analyst` MCP server connected.

@@ -80,7 +80,8 @@ def _guard(fn):
 @_guard
 def company_profile() -> dict:
     """The fictional demo company's declared assets and settings (capacity, hours/patch, $/hour, due days,
-    time zone). Read-only: the CISO edits company/*.csv and settings.toml."""
+    time zone), and the human analyst named for each owner team (company/team.csv). Read-only: the CISO edits
+    company/*.csv and settings.toml."""
     prof = profile_mod.load()
     s = prof.settings
     pc = s["patch_cycle"]
@@ -91,7 +92,10 @@ def company_profile() -> dict:
                        f"decisions/day; due {s['due_days']['patch_now']} d (PATCH NOW); time zone {prof.tz}.",
             "settings": s,
             "assets": [{k: a[k] for k in ("asset_id", "vendor", "product", "exposure", "criticality", "owner_team")}
-                       for a in prof.assets]}
+                       for a in prof.assets],
+            # who receives the CISO's decisions (company/team.csv): names only; the analyst never sends anything
+            "owner_contacts": {t: [m["name"] for m in prof.contacts(t)] for t in sorted({a["owner_team"] for a in prof.assets})},
+            "ciso": [m["name"] for m in prof.team if m["role"] == "ciso"]}
 
 
 @server.tool()

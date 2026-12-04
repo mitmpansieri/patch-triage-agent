@@ -74,21 +74,98 @@
 - On 29–30 Sep the banner lists 4 watch-list CVEs that are in KEV. The 28 Sep brief did report the listings, so
   nothing was missed; the banner keeps showing them while they stay on the watch list.
 
-## Step 2: Decisions tab (NEXT, waiting for "go")
-- **Per-item decisions:** Approve / Reject. A Reject requires a reason and an expiry date (risk acceptance).
-- **"Send decisions":** compiles only the decided items into one email; undecided items are listed on the page as
-  "still pending".
-  - To: the owner teams' analysts, from the new team file. CC: the CISO.
-  - The body is grouped by team: CVEs, due date, ticket ID and risk-acceptance reasons.
-  - Delivery: a mailto: link, plus "Download .eml" and "Copy email text" when the text is too long.
-- **Audit log** (who, when, what) and a **risk-acceptance register** (reason, expiry, overdue flag).
-  - Live: stored with the decisions store.
-  - Demo: kept in this browser only, and labelled so.
-- **"Download tickets":** a CSV a ServiceNow or Jira import could take.
-- **Team file:** `company/team.csv` (fictional, @example.org), readable by the analyst tools with no new permission.
-- **Tests:** the email includes only decided items; mailto and .eml generation.
+## Step 2: DONE (2026-12-06)
 
-## Step 3: Patch plan, Policy, Company (after step 2)
+### Decisions tab
+- **What is listed:** in page order:
+  1. exploited (KEV rule) items;
+  2. emergency patches;
+  3. patches for your decision;
+  4. disagreements between the AI analyst and the model.
+- **Approve / Reject:** a Reject opens a risk-acceptance form. The reason and an expiry date after the brief date
+  are required; an empty reason is refused with a message. Changing a decision is allowed and is logged.
+- **"Decisions signed as":** defaults to the CISO from `company/team.csv` and is remembered in the browser.
+- **Send decisions** (`compileEmail`):
+  - **Contents:** ONLY the decided items. Pending ones are listed on the page as "Still pending (not in the
+    email)".
+  - **Recipients:** To = the human analysts of the owner teams concerned (team file); Cc = the CISO.
+  - **Body:** grouped by team, with each item's CVEs, due date, ticket ID and risk-acceptance reason and expiry.
+  - **Delivery:**
+    - a mailto: link (`mailtoHref`, at most 1,800 characters). It falls back to a version without the CVE lists,
+      then to a short note.
+    - "Download .eml" (`emlText`: CRLF, base64 UTF-8 body, `X-Unsent: 1`).
+    - "Copy email text".
+  - The page states that nothing is sent by the page or the AI analyst.
+- **Risk-acceptance register:** every rejection in any brief, with its reason, who accepted it and until when.
+  The status is Active (N days left), Expires today or Expired: decide again.
+- **Audit log:** who, when and what (approved, rejected with reason, sided, "Changed to …"). Entries are stored as
+  `kind: audit` documents in the same decisions store (live Artifact collection `decisions`, so no new
+  declaration; demo: this browser only, with a Demo label and a "Clear" button).
+- **Download tickets (CSV)** (`ticketsCsv`):
+  - **Columns:** Number, Short description, Description, Priority, Assignment group, Assigned to, Configuration
+    item, Due date, CVE IDs, State, Risk acceptance reason, Risk acceptance expiry, Source brief.
+  - **Safety:** formula injection is blocked (a leading `= + - @` gets a `'`).
+  - **Rows:** KEV items without a ticket get a `NEW-…` number.
+- **Team file:** `company/team.csv` (11 fictional people, @example.org; every owner team has an analyst, plus
+  1 CISO).
+  - The profile validates it (columns, email format, role).
+  - The existing `company_profile` tool returns owner names (not addresses): no new tool, no new permission.
+
+### KEV rule (post-evaluation, labelled on the page and in RESULTS.md)
+- **The rule:** a CVE on a declared asset that is in KEV at the brief time, and not approved or risk-accepted
+  (unexpired) in an EARLIER brief, becomes "Exploited, patch by <CISA due date>". There is one item per asset.
+- **Placement:**
+  - covered: already in today's PATCH NOW plan;
+  - within: takes a free emergency slot, earliest CISA due date first;
+  - over: "over capacity, needs your decision".
+- **Merging:** a CISO-decision or next-cycle patch for the same asset is merged into the exploited item (the same
+  vendor update), so it is not shown twice.
+- **Headline:** "N urgent" = today's PATCH NOW patches + exploited items. "M more for your decision" counts the
+  CISO-decision patches left.
+- **No change to the model's plan:** the model's tiers and capacity maths are unchanged. KEV items only fill
+  slots that are left; otherwise they are flagged.
+- **RESULTS.md note** (from the saved briefs, no agent run): 6 KEV-listed CVEs on 4 assets, on 3 mornings (9, 28
+  and 30 Sep). None enters earlier than the original brief.
+  - 9 Sep: Windows P2 becomes "Exploited, patch by 2026-09-22, over capacity".
+  - 2 of the 6 no longer depend on the AI analyst's promotion.
+
+### Naming
+- In the page, the AI is always "the AI analyst"; "analyst" alone means the human analysts.
+- `plain()` also rewrites "agent" and "Claude" in Claude's text and in the evaluation labels.
+- The rendered-page test fails if "agent" or a bare "analyst" appears.
+
+### Server side
+- `decisions.record` accepts `kind: kev`. A rejection of a patch or kev item must carry a reason and an expiry
+  after the brief date. `decided_by` is sanitised, and audit documents are counted and skipped.
+- SECURITY.md layer 13 describes all of this.
+
+### Checks
+- **New tests:** `tests/test_decisions_tab.py` (10):
+  - the email has only decided items and is grouped by team;
+  - nothing decided, and a team with no contact;
+  - mailto round-trip and the fallbacks;
+  - a valid .eml, parsed with Python's email package;
+  - the CSV parses and blocks formulas;
+  - kevPlan's covered / within / over / merged / decided-before cases;
+  - 9 Sep Windows over capacity;
+  - server-side kev, risk acceptance and audit skip;
+  - the team file;
+  - company_profile owner names.
+- **Click-through in headless Chrome** (9 Sep): approve; reject with no reason (refused); reject properly; side
+  with the AI analyst. Results: the badge went from 7 to 5 pending; the email has 2 items and lists 5 as pending;
+  the register and audit log are filled.
+- **Layout:** no horizontal overflow at 375 px on any tab.
+- **Public page:** contains only @example.org addresses.
+- **Full suite:** 154 passed.
+- **Regenerated:** `docs/index.html` and `publish_run/outbox/console.html`.
+
+### Not verified
+- **Inside the claude.ai Artifact:** whether its sandbox allows mailto: links, downloads and the clipboard. If
+  not, the email preview can be copied by hand.
+- **Records from a live store:** recording audit and kev documents from the live Artifact has not been tried
+  (that needs an interactive session with `record_decisions`).
+
+## Step 3: Patch plan, Policy, Company (NEXT, waiting for "go")
 - **Patch plan:** capacity used and left this month, due dates, overdue items, CISA KEV-style deadlines.
 - **Policy:** three modes (team-based, direct, target "every KEV CVE within N days") showing the derived capacity and
   the plan it gives. "Catch X%" only if a capacity-vs-recall curve already exists in `p1_model/` or `eval/`;

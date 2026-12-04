@@ -44,6 +44,12 @@ PLAIN = [
     (r"\bas_of\b", "the brief time"), (r"\bin_kev\b", "in CISA KEV"),
     (r"\b([a-z]+)_([a-z_]+)\b", lambda m: m.group(0).replace("_", " ")),        # any other snake_case name
     (r"\s*->\s*", " → "),
+    # naming (2026-12-06): the AI is "the AI analyst"; "analyst" alone means the human analysts who get the email
+    (r"\b[Tt]he agent's\b", "the AI analyst's"), (r"\b[Tt]he agent\b", "the AI analyst"),
+    (r"\b[Aa]gent-adjusted\b", "AI-analyst-adjusted"), (r"\bAgent\b", "AI analyst"), (r"\bagent\b", "AI analyst"),
+    (r"\bagents\b", "AI analysts"), (r"(^|[.!?:]\s+)(?:Claude Code|Claude)\b", r"\1The AI analyst"), (r"\bClaude Code\b", "the AI analyst"),
+    (r"\bClaude\b", "the AI analyst"),
+    (r"\b(?:the|The) the AI analyst\b", "the AI analyst"),
 ]
 TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
               "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")
@@ -55,6 +61,24 @@ def plain(t):
     for rx, sub in PLAIN:
         t = re.sub(rx, sub, t)
     return t
+
+
+def _owner_teams() -> dict:
+    import csv
+    f = config.company_dir() / "assets.csv"
+    if not f.exists():
+        return {}
+    with f.open(newline="", encoding="utf-8") as fh:
+        return {r["asset_id"]: r["owner_team"] for r in csv.DictReader(fh)}
+
+
+def _team() -> list[dict]:
+    """company/team.csv (fictional contacts in the demo) for the Send-decisions email; validated by profile."""
+    from . import profile
+    try:
+        return [{k: m[k] for k in ("name", "team", "email", "role")} for m in profile.load().team]
+    except Exception:
+        return []
 
 
 def _asset_names() -> dict:
@@ -79,15 +103,18 @@ def kev_on_assets(b: dict, watch: dict | None = None) -> list[dict] | None:
     except Exception:
         return None
     added = {v.get("cveID", "").upper(): v.get("dateAdded") for v in rows}
+    due = {v.get("cveID", "").upper(): v.get("dueDate") for v in rows}          # CISA's remediation due date
     out = [{"cve_id": r["cve_id"], "asset": r.get("asset"), "asset_id": r.get("asset_id"), "added": added[r["cve_id"].upper()],
-            "source": "today"} for r in b["shortlist"] if r["cve_id"].upper() in added]
+            "due": due[r["cve_id"].upper()], "owner_team": r.get("owner_team"), "source": "today"}
+           for r in b["shortlist"] if r["cve_id"].upper() in added]
     names = _asset_names() | {r.get("asset_id"): r.get("asset") for r in b["shortlist"]}
     seen = {x["cve_id"] for x in out}
     for c, e in ((watch or {}).get("entries") or {}).items():
         live = pd.Timestamp(e.get("added_on", "9999")) < as_of and not (e.get("removed_on") and pd.Timestamp(e["removed_on"]) <= as_of)
         if live and c.upper() in added and c not in seen:
             out.append({"cve_id": c, "asset": names.get(e.get("asset_id")) or e.get("asset_id"), "asset_id": e.get("asset_id"),
-                        "added": added[c.upper()], "source": "watch list"})
+                        "added": added[c.upper()], "due": due[c.upper()], "owner_team": _owner_teams().get(e.get("asset_id")),
+                        "source": "watch list"})
     return out
 
 
@@ -154,8 +181,11 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
     if evaluation is None:
         ev = ROOT / "eval" / "results.json"
         evaluation = json.loads(ev.read_text()).get("console") if ev.exists() else None
+    if evaluation:                                      # same plain words (labels only; values untouched)
+        evaluation = {**evaluation, "note": plain(evaluation.get("note")),
+                      "rows": [{**m, "metric": plain(m.get("metric")), "detail": plain(m.get("detail"))} for m in evaluation.get("rows", [])]}
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
-                       "repo_url": repo_url, "briefs": briefs, "evaluation": evaluation})
+                       "repo_url": repo_url, "team": _team(), "briefs": briefs, "evaluation": evaluation})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")
     assert html.count(PLACEHOLDER) == 1

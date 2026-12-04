@@ -19,6 +19,10 @@ EXPOSURES = ("internet-facing", "internal")
 CRITICALITIES = ("high", "medium", "low")
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 ASSET_COLUMNS = ["asset_id", "vendor", "product", "exposure", "criticality", "owner_team", "cpe", "notes"]
+# company/team.csv (optional, 2026-12-06): who receives the CISO's decisions. Fictional in the demo (@example.org).
+TEAM_COLUMNS = ["name", "team", "email", "role"]
+TEAM_ROLES = ("ciso", "analyst")
+EMAIL_RE = __import__("re").compile(r"^[^@\s,;<>\"]+@[^@\s,;<>\"]+\.[A-Za-z]{2,}$")
 DEFAULTS = {
     "timezone": "America/New_York", "brief_time": "08:00", "emergency_patches_per_month": 4,
     "hours_per_patch": 16.0, "ciso_decision_max": 5,
@@ -37,6 +41,11 @@ class Profile:
     assets: list[dict]
     aliases: list[dict] = field(default_factory=list)
     folder: Path | None = None
+    team: list[dict] = field(default_factory=list)
+
+    def contacts(self, owner_team: str) -> list[dict]:
+        """The human analysts of an owner team (name, email), from team.csv."""
+        return [m for m in self.team if m["role"] == "analyst" and m["team"] == owner_team]
 
     @property
     def tz(self) -> str:
@@ -58,7 +67,7 @@ def _read_csv(path: Path) -> list[dict]:
 def load(folder: Path | None = None) -> Profile:
     folder = Path(folder) if folder else config.company_dir()
     return _load_cached(str(folder.resolve()), *(p.stat().st_mtime if p.exists() else 0 for p in
-                        (folder / "settings.toml", folder / "assets.csv", folder / "aliases.csv")))
+                        (folder / "settings.toml", folder / "assets.csv", folder / "aliases.csv", folder / "team.csv")))
 
 
 @lru_cache(maxsize=8)
@@ -98,6 +107,22 @@ def _load_cached(folder: str, *_mtimes) -> Profile:
     for i, al in enumerate(aliases, start=2):
         if al.get("asset_id") not in seen:
             errors.append(f"aliases.csv line {i}: unknown asset_id {al.get('asset_id')!r}")
+    team = _read_csv(folder / "team.csv") if (folder / "team.csv").exists() else []
+    errors += team_errors(team)
     if errors:
         raise ProfileError("; ".join(errors))
-    return Profile(settings=settings, assets=assets, aliases=aliases, folder=folder)
+    return Profile(settings=settings, assets=assets, aliases=aliases, folder=folder, team=team)
+
+
+def team_errors(team: list[dict]) -> list[str]:
+    errors = []
+    if team and [c for c in TEAM_COLUMNS if c not in team[0]]:
+        return [f"team.csv must have the columns {TEAM_COLUMNS}"]
+    for i, m in enumerate(team, start=2):
+        if not m.get("name") or not m.get("team"):
+            errors.append(f"team.csv line {i}: name and team are required")
+        if not EMAIL_RE.match(m.get("email", "")):
+            errors.append(f"team.csv line {i}: email is not a valid address")
+        if m.get("role") not in TEAM_ROLES:
+            errors.append(f"team.csv line {i}: role must be one of {TEAM_ROLES}")
+    return errors
