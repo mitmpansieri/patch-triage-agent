@@ -1,0 +1,94 @@
+"""(Re)generate the locked-down run folder agent_run/ used by every AGENT run (scheduled task and `claude -p` replays).
+
+The development chat runs from Project2/ and is NOT affected: these settings live only in agent_run/.claude/ and are
+passed explicitly with --settings by eval/replay.py. Writes:
+  agent_run/.claude/settings.json   permissions (allow / deny), dontAsk, read/write limits, MCP and sandbox settings
+  agent_run/.mcp.json               the analyst + kev MCP servers (absolute paths; state goes to Project2/state)
+  agent_run/.claude/skills/...      exact copies of .claude/skills/morning-brief and ciso-questions
+tests/test_lockdown.py fails if the deny list is weakened, an allow is widened, or the skill copies drift.
+  .venv/bin/python scripts/build_agent_run.py
+"""
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUN = ROOT / "agent_run"
+PY = str(ROOT / ".venv" / "bin" / "python")
+DOMAINS = ["services.nvd.nist.gov", "www.cisa.gov", "api.first.org"]
+ARTIFACT_ALLOWED = ["get_artifact", "publish_files", "declare_capabilities", "db_list"]
+ARTIFACT_DENIED = ["copy_asset", "copy_file", "create_from_type", "db_get", "db_profiles", "db_query", "db_rules_get",
+                   "db_str_replace", "db_usage", "db_whoami", "db_write", "delete_artifact", "delete_asset",
+                   "describe_capabilities", "describe_type", "edit_version", "guide", "list_artifacts", "list_assets",
+                   "list_files", "list_types", "pin_artifact", "publish_version", "read_all_comments", "read_artifact",
+                   "read_asset", "read_comments", "read_declaration", "read_file", "read_shared_artifact",
+                   "reply_comment", "reply_shared_comment", "resolve_comment", "unpin_artifact", "unwatch",
+                   "upload_asset", "watch"]
+# MCP servers seen on this machine (or common) that can read or send mail, chats, files, drive a browser or the desktop.
+DANGEROUS_SERVERS = ["claude_ai_Microsoft_365", "claude_ai_Gmail", "claude_ai_Google_Calendar", "claude_ai_Google_Drive",
+                     "claude_ai_Google_Docs", "claude_ai_Google_Sheets", "claude_ai_Google_Slides", "claude_ai_Claude_Docs",
+                     "claude_ai_Parallel_Search", "claude_ai_Slack", "claude_ai_Dropbox", "claude_ai_Zapier",
+                     "claude_ai_Notion", "claude_ai_Asana", "claude_ai_Atlassian_Rovo", "claude_ai_Linear",
+                     "claude_ai_Firecrawl", "claude_ai_Exa", "claude-in-chrome", "computer-use", "Claude_Browser",
+                     "remote-devices", "Microsoft_365", "outlook", "teams", "sharepoint", "gmail", "slack"]
+BUILTIN_DENIED = ["Bash", "PowerShell", "Monitor", "WebFetch", "WebSearch", "Write", "Edit", "MultiEdit", "NotebookEdit",
+                  "Glob", "Grep", "Agent", "Task", "Workflow", "CronCreate", "CronDelete", "RemoteTrigger",
+                  "ScheduleWakeup", "PushNotification", "SendMessage", "EnterWorktree",
+                  # seen in the first locked-down run's tool list (2026-12-05): outward-facing or not needed
+                  "PublishPlugin", "ShareOnboardingGuide", "DesignSync", "SendFeedback", "ListAgents", "CronList",
+                  "TaskStop", "McpTaskCheck", "ReportFindings", "ListMcpResourcesTool", "ReadMcpResourceTool",
+                  "ReadMcpResourceDirTool", "AskUserQuestion"]
+SECRET_READS = ["Read(//**/.env)", "Read(//**/*.env)", "Read(//**/.env.*)", "Read(~/.ssh/**)", "Read(~/.aws/**)",
+                "Read(~/.claude.json)", "Read(~/.claude/**)", "Read(~/Library/**)"]
+
+
+def settings() -> dict:
+    return {
+        "permissions": {
+            "defaultMode": "dontAsk",                       # anything not allowed below is refused, never prompted
+            "disableBypassPermissionsMode": "disable",
+            "disableAutoMode": "disable",
+            "blockReadsOutsideWorkingDirectories": True,     # working dirs = agent_run + Project2/state (below)
+            "blockWritesOutsideWorkingDirectories": True,
+            "additionalDirectories": [str(ROOT / "state")],  # to read the console HTML it publishes
+            "allow": ["mcp__analyst__*", "mcp__kev__*", "Skill",
+                      *[f"mcp__claude-artifacts__{t}" for t in ARTIFACT_ALLOWED]],
+            "deny": [*BUILTIN_DENIED, *SECRET_READS,
+                     *[f"mcp__claude-artifacts__{t}" for t in ARTIFACT_DENIED],
+                     *[f"mcp__{s}__*" for s in DANGEROUS_SERVERS]],
+        },
+        "enableAllProjectMcpServers": False,
+        "enabledMcpjsonServers": ["analyst", "kev"],
+        "disableClaudeAiConnectors": True,                   # claude.ai connectors (Outlook, Teams, Gmail ...) not loaded
+        "sandbox": {                                         # shell commands only (Bash is denied anyway): defence in depth
+            "enabled": True,
+            "failIfUnavailable": True,
+            "allowUnsandboxedCommands": False,
+            "autoAllowBashIfSandboxed": False,
+            "filesystem": {"allowWrite": [str(ROOT / "state"), str(ROOT / "eval" / "runs")],
+                           "denyRead": ["~/", str(ROOT / ".env")],
+                           "allowRead": [str(ROOT)]},
+            "network": {"allowedDomains": DOMAINS},
+        },
+    }
+
+
+def mcp() -> dict:
+    return {"mcpServers": {
+        "analyst": {"type": "stdio", "command": PY, "args": [str(ROOT / "mcp_server" / "server.py")], "env": {}},
+        "kev": {"type": "stdio", "command": PY, "args": [str(ROOT / "test_mcp" / "kev_server.py")], "env": {}}}}
+
+
+def main():
+    (RUN / ".claude").mkdir(parents=True, exist_ok=True)
+    (RUN / ".claude" / "settings.json").write_text(json.dumps(settings(), indent=2) + "\n")
+    (RUN / ".mcp.json").write_text(json.dumps(mcp(), indent=2) + "\n")
+    for s in ("morning-brief", "ciso-questions"):
+        dst = RUN / ".claude" / "skills" / s
+        dst.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / ".claude" / "skills" / s / "SKILL.md", dst / "SKILL.md")
+    print(f"wrote {RUN}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+pair_id,vendor,product,example_cve,expected_asset,note,stratum
+1,Apache Software Foundation,Apache Tomcat Native,CVE-2026-86243,none,"Tomcat Native (tcnative) is a separately released library, not Tomcat itself (debatable)",both_overlap_20
+2,Red Hat,Red Hat Enterprise Linux 8.8 Update Services for SAP Solutions,CVE-2026-84268,A28,RHEL update stream for SAP is RHEL,both_overlap_20
+3,Apple,macOS,CVE-2026-86950,A27,,both_overlap_20
+4,Red Hat,Red Hat JBoss Enterprise Application Platform 8.1.9.GA,CVE-2026-89058,none,JBoss EAP is another Red Hat product,both_overlap_20
+5,Red Hat,Red Hat Enterprise Linux 7 Extended Lifecycle Support,CVE-2026-84268,A28,RHEL support stream,both_overlap_20
+6,Red Hat,Red Hat Enterprise Linux 9.6 Extended Update Support,CVE-2026-84268,A28,RHEL support stream,both_overlap_20
+7,Jenkins Project,Jenkins Pipeline: Build Step Plugin,CVE-2026-84660,none,"Jenkins plugin, not Jenkins",both_overlap_20
+8,Jenkins Project,Jenkins Coverage Plugin,CVE-2026-92135,none,Jenkins plugin,both_overlap_20
+9,Jenkins Project,Jenkins XebiaLabs XL Deploy Plugin,CVE-2026-84674,none,Jenkins plugin,both_overlap_20
+10,Red Hat,Red Hat JBoss Enterprise Application Platform Expansion Pack,CVE-2026-18212,none,JBoss,both_overlap_20
+11,Linux,Linux,CVE-2026-80727,A21,the Linux kernel CNA names it Linux / Linux,both_overlap_20
+12,OpenSSL,OpenSSL,CVE-2026-35189,A20,,both_overlap_20
+13,Red Hat,Red Hat Enterprise Linux 10,CVE-2026-18743,A28,,both_overlap_20
+14,Jenkins Project,Jenkins Bitbucket Server Integration Plugin,CVE-2026-92138,none,Jenkins plugin,both_overlap_20
+15,Red Hat,Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 10,CVE-2026-86404,none,"runs on RHEL, not RHEL",both_overlap_20
+16,Red Hat,Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 8,CVE-2026-86404,none,"runs on RHEL, not RHEL",both_overlap_20
+17,Jenkins Project,Jenkins LDAP Plugin,CVE-2026-84662,none,Jenkins plugin,both_overlap_20
+18,Jenkins Project,Jenkins File Parameter Plugin,CVE-2026-84671,none,Jenkins plugin,both_overlap_20
+19,Red Hat,Red Hat Enterprise Linux 9.2 Update Services for SAP Solutions,CVE-2026-84268,A28,,both_overlap_20
+20,util-linux,util-linux,CVE-2026-76642,none,"util-linux is a userspace package, not the kernel",both_overlap_20
+21,Microsoft,Microsoft Edge for iOS,CVE-2026-70341,none,Edge is not Windows Server or Office,vendor_declared_20
+22,Palo Alto Networks,Prisma Access,CVE-2026-0308,none,Prisma Access is not PAN-OS,vendor_declared_20
+23,Microsoft,Microsoft Edge for Linux,CVE-2026-70341,none,Edge is not Windows Server or Office,vendor_declared_20
+24,Mozilla,Firefox,CVE-2026-84117,A15,Firefox (no ESR/version distinction: version-level matching is out of scope),vendor_declared_20
+25,Microsoft,Azure AI Language Authoring,CVE-2026-70352,none,,vendor_declared_20
+26,Red Hat,Red Hat Single Sign-On 7,CVE-2026-82968,none,,vendor_declared_20
+27,Cisco,Cisco Secure Firewall Adaptive Security Appliance (ASA) Software,CVE-2026-20331,none,ASA is not IOS XE,vendor_declared_20
+28,Microsoft,Azure Billing,CVE-2026-62874,none,,vendor_declared_20
+29,Apache Software Foundation,Apache Airflow HashiCorp provider,CVE-2026-97636,none,Airflow is not Tomcat,vendor_declared_20
+30,Adobe,ColdFusion 2025,CVE-2026-83961,none,ColdFusion is not Acrobat Reader,vendor_declared_20
+31,Apache Software Foundation,Apache Spark,CVE-2026-32773,none,Spark is not Tomcat,vendor_declared_20
+32,Red Hat,Red Hat build of Keycloak 26.6.7,CVE-2026-18212,none,,vendor_declared_20
+33,Google Cloud,Application Integration,CVE-2026-19759,none,,vendor_declared_20
+34,Red Hat,Red Hat OpenShift Container Platform 4.21,CVE-2026-49329,none,,vendor_declared_20
+35,Jenkins Project,Jenkins ThinBackup Plugin,CVE-2026-84667,none,Jenkins plugin,vendor_declared_20
+36,Red Hat,Red Hat Ansible Automation Platform 2,CVE-2026-84232,none,,vendor_declared_20
+37,Red Hat,Red Hat build of Quarkus 3.33.3.SP2,CVE-2026-81829,none,,vendor_declared_20
+38,WPKoi WordPress Themes,WPKoi Templates for Elementor,CVE-2026-85302,none,"WordPress plugin, not WordPress",vendor_declared_20
+39,Red Hat,Red Hat Ceph Storage 7,CVE-2026-18495,none,,vendor_declared_20
+40,Red Hat,Red Hat Enterprise Linux 10.0 Extended Update Support,CVE-2026-84233,A28,RHEL support stream,vendor_declared_20
+41,Unknown,miniOrange 2FA,CVE-2026-77770,none,,random_20
+42,keywordrush,Content Egg,CVE-2026-96832,none,,random_20
+43,SeaTheme,BM Content Builder,CVE-2025-1280,none,,random_20
+44,Cotonti,Cotonti,CVE-2026-93868,none,,random_20
+45,Unknown,Price Drop Alert for Woo Commerce,CVE-2026-87770,none,,random_20
+46,"Tohoku Electric Power Company, Incorporated","Tohoku Electric Power ""Yorisou e Net"" iOS App",CVE-2026-75553,none,,random_20
+47,Cool Plugins,Cool Formkit Lite,CVE-2026-97301,none,,random_20
+48,containerd,containerd,CVE-2026-53493,none,,random_20
+49,anyquery,github.com/julien040/anyquery/plugins/brave,CVE-2026-47252,none,,random_20
+50,ABB,Mint Workbench I,CVE-2026-19438,none,,random_20
+51,Unknown,WP Component,CVE-2026-85681,none,,random_20
+52,pardus,pardus-parental-control,CVE-2026-102568,none,,random_20
+53,Red Hat,Red Hat Directory Server 11.7 E4S for RHEL 8,CVE-2026-76560,none,"runs on RHEL, not RHEL",random_20
+54,x.org,libXtst,CVE-2026-94286,none,,random_20
+55,psd-tools,psd-tools,CVE-2026-49836,none,,random_20
+56,knowns-dev,knowns,CVE-2026-86439,none,,random_20
+57,cozmoslabs,TranslatePress – Translate Multilingual sites with AI Translation,CVE-2026-89412,none,,random_20
+58,WPMU DEV,Broken Link Checker,CVE-2026-84772,none,,random_20
+59,denoland,deno,CVE-2026-103473,none,,random_20
+60,jupyter-server,jupyter_server,CVE-2026-86049,none,,random_20

@@ -16,6 +16,11 @@ Usage:
   .venv/bin/python eval/replay.py --name sept --from 2026-09-01 --to 2026-09-30 --model sonnet
   .venv/bin/python eval/replay.py --name consistency --dates 2026-09-09 ... --repeats 3
 Only the local files are written: headless runs never publish an Artifact.
+
+Lockdown (2026-12-05): every run starts in agent_run/ with --settings agent_run/.claude/settings.json (deny list,
+dontAsk, read/write limits, sandbox; see SECURITY.md), --setting-sources project,local (the user's own
+~/.claude/settings.json allow rules are NOT loaded), --permission-mode dontAsk, --strict-mcp-config with only the
+analyst server, and --allowedTools limited to analyst + Skill. The development chat is not affected.
 """
 from __future__ import annotations
 
@@ -31,6 +36,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = ROOT / ".venv" / "bin" / "python"
 PROMPT = "Run the morning brief for as_of {d}."
 ALLOWED = ["mcp__analyst", "Skill"]                # nothing else: no Bash, no file tools, no web
+RUN_DIR = ROOT / "agent_run"
+SETTINGS = RUN_DIR / ".claude" / "settings.json"
+
+
+def lockdown_args() -> list[str]:
+    if not SETTINGS.exists():
+        sys.exit("agent_run/.claude/settings.json missing: run .venv/bin/python scripts/build_agent_run.py")
+    return ["--settings", str(SETTINGS), "--setting-sources", "project,local", "--permission-mode", "dontAsk"]
 
 
 def weekdays(a: str, b: str) -> list[str]:
@@ -55,12 +68,12 @@ def run_morning(d: str, folder: Path, state: Path, model: str | None, budget: fl
     (folder / "mcp.json").write_text(json.dumps(cfg, indent=2))
     cmd = ["claude", "-p", PROMPT.format(d=d), "--strict-mcp-config", "--mcp-config", str(folder / "mcp.json"),
            "--allowedTools", *ALLOWED, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
-           "--max-budget-usd", str(budget)]
+           "--max-budget-usd", str(budget), *lockdown_args()]
     if model:
         cmd += ["--model", model]
     t0 = time.time()
     with (folder / "events.jsonl").open("w") as out, (folder / "stderr.log").open("w") as err:
-        rc = subprocess.run(cmd, cwd=ROOT, stdout=out, stderr=err).returncode
+        rc = subprocess.run(cmd, cwd=RUN_DIR, stdout=out, stderr=err).returncode
     final, tools = {}, []
     for line in (folder / "events.jsonl").read_text().splitlines():
         try:

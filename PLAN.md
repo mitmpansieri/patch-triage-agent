@@ -290,3 +290,19 @@ MCP Apps (optional) dropped.
 - **Scheduled task:** `schedule/ENABLE.md`, created by the user with schedule Manual (= disabled).
 - **Evaluation harness:** `eval/replay.py`, `eval/metrics.py`, `eval/injection.py`, `eval/matching_eval.py`,
   `eval/gold_asset_pairs.csv` (130 pairs, labelled by name before running the matcher).
+
+## 11. Changes agreed 2026-12-05 (Saturday, before the full replay)
+
+- **Injection mitigation:** description wording and exploit-like links are tagged "unverified CNA claim" by
+  `cve_signals` / `score_cves` unless KEV or EPSS (percentile >= 0.90) corroborates them; `save_brief` refuses a
+  brief that cites an uncorroborated claim without saying "unverified"; the same frozen model re-scores the
+  description without the exploitation sentences, and when that drops the CVE to a lower section the brief and
+  console show "score relies on unverified description text". 22 Sep = pre-mitigation result (stays in the main
+  replay); a new set (v2: 24 and 29 Sep, new texts and fields) measures the mitigation.
+- **Plugin rule:** a plugin / extension / add-on / theme / module of X is not X (support-stream exception).
+  Old gold set (130 pairs) reported as tuned; new gold set (60 pairs, `scripts/sample_gold_v2.py`, labelled by
+  name before running the matcher) gives the honest number.
+- **Agent-run lockdown:** `agent_run/` (built by `scripts/build_agent_run.py`) with its own settings, used by the
+  scheduled task (Local folder) and by `eval/replay.py` (`--settings`, `--setting-sources project,local`,
+  `--permission-mode dontAsk`). The development chat is not locked down. `analyst/net.py` refuses any host but
+  NVD, CISA KEV and FIRST EPSS. `SECURITY.md` has the threat model.

@@ -110,6 +110,8 @@ def shortlist(prof, as_of, s, u, capacity_override=None, explain_top: int | None
             rows.append({**{k: r[k] for k in ("cve_id", "published", "vendor", "product", "cna", "cna_cvss", "score",
                                               "percentile", "probability_pct", "x_base_rate", "tier_global",
                                               "tier_global_label", "reasons", "notes", "cna_warning")},
+                         "wording_day0": r["wording_day0"],
+                         "unverified_text": scoring.text_reliance(r["percentile"], r["percentile_without_wording"], th),
                          "asset_id": a["asset_id"], "asset": f"{a['vendor']} {a['product']}", "exposure": a["exposure"],
                          "criticality": a["criticality"], "owner_team": a["owner_team"],
                          "also_matches": mm.at[r["cve_id"], "also_matches"] if "also_matches" in mm else [],
@@ -130,8 +132,10 @@ def safety_net(prof, as_of, s, u):
     if not top.empty:   # reasons only for the few that made it
         expl, _ = scored(df, top["cve_id"].tolist(), as_of, prof, len(top), "safety_explain")
         top = expl
-    items = [{k: r[k] for k in ("cve_id", "vendor", "product", "cna", "cna_cvss", "score", "percentile",
-                                "probability_pct", "tier_global_label", "reasons", "cna_warning")}
+    th = scoring.thresholds()
+    items = [{**{k: r[k] for k in ("cve_id", "vendor", "product", "cna", "cna_cvss", "score", "percentile",
+                                   "probability_pct", "tier_global_label", "reasons", "cna_warning", "wording_day0")},
+              "unverified_text": scoring.text_reliance(r["percentile"], r["percentile_without_wording"], th)}
              for r in top.to_dict("records")]
     above = int((res["percentile"] >= sn["min_percentile"]).sum())
     return items, {"unmatched_scored": len(res), "above_threshold": above, **sn}

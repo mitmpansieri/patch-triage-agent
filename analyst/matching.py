@@ -16,6 +16,8 @@ Platform rule (2026-12-05): a product that runs ON an asset is not that asset. I
 only after "for" / "on" in the CVE's product ("Agent for Windows Server", "SQL Server on Windows Server"), the
 pair never matches or becomes a candidate for that asset ("Firefox for iOS" still matches Firefox: the asset
 name comes first).
+Add-on rule (2026-12-05): a plugin / extension / add-on / theme / module of X is not X ("Jenkins Gradle Plugin" is
+not Jenkins, a "WordPress plugin" is not WordPress), unless the declared asset is itself such an add-on.
 Candidates are NOT counted as matches: Claude decides (decide_match), citing the evidence.
 Out of scope (limitation): version-level matching. A match means "same product", not "vulnerable version".
 """
@@ -67,6 +69,22 @@ def runs_on(product_key: str | None, asset_key: str | None) -> bool:
     return want <= tail and not want <= head
 
 
+_ADDON = re.compile(r"\b(?:plug ?ins?|extensions?|add ?ons?|themes?|modules?)\b")
+
+
+_SUPPORT_STREAM = re.compile(r"\bsupport\b")
+
+
+def is_addon(product_key: str | None, asset_key: str | None) -> bool:
+    """True if the CVE's product is an add-on (plugin, extension, ...) and the declared asset is not.
+
+    A vendor *support stream* sold as an add-on ("RHEL 8.4 Extended Update Support Long-Life Add-On") ships the
+    product itself, so it is not an add-on here. (This exception was added after scoring the old, tuned gold set.)"""
+    if not product_key or _SUPPORT_STREAM.search(product_key):
+        return False
+    return bool(_ADDON.search(product_key) and not _ADDON.search(asset_key or ""))
+
+
 def _alias_vendor_key(raw: str) -> str | None:
     raw = raw.strip()
     return raw.lower() if raw.lower().startswith("cna:") else vkey(raw)
@@ -114,7 +132,7 @@ class Matcher:
         # layer 2: fuzzy
         best, vendor_declared = None, False
         for a in self.assets:
-            if runs_on(p, a["pkey"]):
+            if runs_on(p, a["pkey"]) or is_addon(p, a["pkey"]):
                 continue
             if vc == a["vkey"]:
                 vs = 100.0
@@ -152,7 +170,7 @@ class Matcher:
             return {"status": "none", "evidence": f"vendor of '{shown}' is declared, but not this product"}
         if self.retriever is not None:
             hit = self.retriever.query(f"{vendor or ''} {product or ''}".strip())
-            if hit and runs_on(p, self.profile_pkeys.get(hit["asset_id"])):
+            if hit and (runs_on(p, self.profile_pkeys.get(hit["asset_id"])) or is_addon(p, self.profile_pkeys.get(hit["asset_id"]))):
                 return {"status": "none", "evidence": f"'{shown}' runs on {hit['asset_id']} but is not that asset"}
             if hit:
                 return self._hit("candidate", hit["asset_id"], "retrieval", hit["similarity"], hit["evidence"])

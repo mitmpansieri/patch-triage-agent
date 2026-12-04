@@ -77,6 +77,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .find input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px;width:min(320px,100%)}
 .dis{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
 .empty{color:var(--mute);font-size:14px}
+.warn{color:var(--cd);font-weight:700}
 footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-size:13px;color:var(--mute)}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:2}.main{display:contents}#board-sec{order:1}.rest{order:3}}
 @media(max-width:600px){.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
@@ -112,6 +113,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
       <section><h2 id="pn-h">Emergency patch (PATCH NOW)</h2><div id="pn"></div></section>
       <section><h2 id="cd-h">CISO decision</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
       <section><h2 id="nc-h">Next patch cycle, prioritised</h2><div id="nc"></div></section>
+      <section id="rel-sec"><h2>Scores that rely on unverified description text</h2><p class="note">The CNA's description claims exploitation, no independent source (CISA KEV, FIRST EPSS) confirms it, and without that wording the model would place the CVE lower. A claim, not evidence: CVE text can be written by an attacker.</p><ul id="rel"></ul></section>
       <section><h2>Where the agent disagrees with the model</h2><p class="note">The model ranks; Claude investigates and may recommend another section, citing tool output; you decide.</p><div id="dis"></div></section>
       <section><h2>Investigations</h2><div class="scroll"><table class="stack" id="inv"></table></div></section>
       <section><h2>What changed since the last brief</h2><ul id="chg"></ul></section>
@@ -215,7 +217,7 @@ function patchCard(p, kind) {
   const b = B(), byId = new Map(b.rows.map(r => [r.cve_id, r])), lead = byId.get(p.cves[0]);
   const key = b.brief_id + '__patch__' + p.asset_id, d = decisions[key];
   const tk = (b.tickets || []).find(t => t.asset_id === p.asset_id);
-  const ids = p.cves.slice(0, 12).map(c => esc(c) + ' (' + pct(byId.get(c).percentile) + ', ' + esc(verdict(byId.get(c))) + ')').join(', ');
+  const ids = p.cves.slice(0, 12).map(c => esc(c) + ' (' + pct(byId.get(c).percentile) + ', ' + esc(verdict(byId.get(c))) + (byId.get(c).relies ? ', <b class="warn">score relies on unverified description text</b>' : '') + ')').join(', ');
   const more = p.cves.length > 12 ? ', … +' + (p.cves.length - 12) + ' more' : '';
   const due = kind === 'PATCH NOW' ? b.due_pn : (kind === 'CISO DECISION' ? b.due_pn + ' if approved' : b.capacity.next_cycle_date);
   const act = kind === 'NEXT CYCLE' ? '' : '<div class="act">' + (d ? '<span class="st ' + esc(d.decision) + '">' + (d.decision === 'approved' ? 'Approved' : 'Rejected') + '</span> ' : '')
@@ -235,7 +237,7 @@ function renderList(t) {
   $(k).innerHTML = '<thead><tr><th>#</th><th>CVE</th><th>Asset</th><th>Owner</th><th class="r">Percentile</th><th>Note</th></tr></thead><tbody>'
     + all.slice(0, shown[t]).map(r => '<tr><td data-l="#">' + r.order + '</td><td class="cve" data-l="CVE">' + esc(r.cve_id) + '</td><td data-l="Asset">' + esc(r.asset)
       + '</td><td data-l="Owner">' + esc(r.owner_team) + '</td><td class="r" data-l="Percentile">' + pct(r.percentile) + '</td><td data-l="Note">'
-      + (cut.patchOfAsset[r.asset_id] ? 'also fixed by ' + esc(cut.patchOfAsset[r.asset_id]) : '') + '</td></tr>').join('') + '</tbody>';
+      + (cut.patchOfAsset[r.asset_id] ? 'also fixed by ' + esc(cut.patchOfAsset[r.asset_id]) : '') + (r.relies ? ' <b class="warn">score relies on unverified description text</b>' : '') + '</td></tr>').join('') + '</tbody>';
   $(k + '-more').hidden = all.length <= shown[t];
 }
 function render() {
@@ -287,6 +289,10 @@ function render() {
     $(id).innerHTML = ps.map(p => patchCard(p, t)).join('') || '<p class="empty">None.</p>';
   }
   $('cd-note').textContent = 'Emergency-level patches over today\'s limit (max ' + ctl.cmax + '). Approve an extra emergency patch, or it goes first into the ' + cap.next_cycle_date + ' cycle.';
+  /* unverified description text */
+  const rel = b.rows.filter(r => r.relies).concat(b.safety_net.filter(x => x.unverified_text && x.unverified_text.relies).map(x => ({cve_id: x.cve_id, asset: x.vendor + ' / ' + x.product, relies: x.unverified_text.note})));
+  $('rel-sec').hidden = !rel.length;
+  $('rel').innerHTML = rel.map(r => '<li><b>' + esc(r.cve_id) + '</b> · ' + esc(r.asset) + ': ' + esc(r.relies) + '</li>').join('');
   /* disagreements */
   $('dis').innerHTML = b.disagreements.map(d => {
     const key = b.brief_id + '__disagreement__' + d.cve_id, dd = decisions[key];
@@ -306,7 +312,7 @@ function render() {
   $('sn-rule').textContent = b.safety_net_rule;
   $('sn').innerHTML = '<thead><tr><th>CVE</th><th>Vendor / product</th><th class="r">CNA CVSS</th><th class="r">Percentile</th><th>Why the model ranks it high</th></tr></thead><tbody>'
     + b.safety_net.map(s => '<tr><td class="cve" data-l="CVE">' + esc(s.cve_id) + '</td><td data-l="Product">' + esc(s.vendor + ' / ' + s.product) + '</td><td class="r" data-l="CNA CVSS">' + esc(s.cna_cvss ?? '–')
-      + '</td><td class="r" data-l="Percentile">' + Number(s.percentile).toFixed(2) + '</td><td data-l="Why">' + (s.reasons || []).map(esc).join('; ') + '</td></tr>').join('') + '</tbody>';
+      + '</td><td class="r" data-l="Percentile">' + Number(s.percentile).toFixed(2) + '</td><td data-l="Why">' + (s.unverified_text && s.unverified_text.relies ? '<b class="warn">' + esc(s.unverified_text.note) + '</b>; ' : '') + (s.reasons || []).map(esc).join('; ') + '</td></tr>').join('') + '</tbody>';
   $('um').innerHTML = b.unmatched.map(u => '<li><b>' + esc(u.cve_id) + '</b>: ' + esc(u.evidence) + '</li>').join('') || '<li class="empty">None.</li>';
   $('uns').innerHTML = b.uncertainties.map(u => '<li>' + esc(u) + '</li>').join('') || '<li class="empty">Nothing noted.</li>';
   $('tk').innerHTML = '<thead><tr><th>Ticket</th><th>Patch</th><th>Asset</th><th>Owner</th><th>Due</th><th class="r">CVEs</th><th>Status</th></tr></thead><tbody>'

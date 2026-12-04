@@ -204,10 +204,18 @@ def score_cves(as_of: str | None = None, scope: str = "shortlist", cve_ids: list
 def _row(r: dict) -> dict:
     keep = ("order", "cve_id", "asset_id", "asset", "exposure", "criticality", "owner_team", "vendor", "product",
             "cna", "tier", "tier_label", "patch_id", "also_fixed_by_patch", "due_date", "due_date_if_approved", "cycle_rank", "recheck_by", "note",
-            "order_note", "tier_global_label", "reasons", "cna_warning", "notes")
+            "order_note", "tier_global_label", "reasons", "cna_warning", "notes", "wording_day0")
     out = {k: r[k] for k in keep if k in r and r[k] not in (None, "", [])}
     out.update(percentile=_r(r.get("percentile")), probability_pct=_r(r.get("probability_pct")),
                cna_cvss=_r(r.get("cna_cvss"), 1))
+    if r.get("wording_day0"):                            # attacker-controllable: tagged until KEV / EPSS corroborate
+        out["wording_day0"] = (f"{', '.join(r['wording_day0'])} (unverified CNA claim: description text; "
+                               "evidence only if kev_status or epss corroborates)")
+    u = r.get("unverified_text")
+    if u:
+        out["unverified_text"] = u["note"]
+        if u["relies"]:
+            out["warning"] = "score relies on unverified description text"
     if r.get("match"):
         out["match"] = f"{r['match']['layer']} ({r['match']['confidence']})"
     return out
@@ -283,9 +291,18 @@ def cve_signals(cve_id: str, as_of: str | None = None) -> dict:
     h = sig["vendor_kev_history"]
     sig["summary"] = (f"{c}: CNA CVSS {sig['cna_cvss']}, {sig['cvss_in_words'].get('attack vector', 'n/a')} attack vector; "
                       f"vendor has {h['kev_entries']} earlier KEV entries ({h['ransomware_known']} with ransomware use); "
-                      f"{'exploitation wording at day 0' if sig['exploitation_wording_day0'] else 'no exploitation wording'}; "
-                      f"{len(sig['cna_references']['exploit_like_links'])} exploit-like link(s).")
+                      f"{_wording_summary(sig)}; {len(sig['cna_references']['exploit_like_links'])} exploit-like link(s)"
+                      f"{' (' + sig['cna_references']['exploit_like_links_status'] + ')' if sig['cna_references'].get('exploit_like_links_status') else ''}.")
     return sig
+
+
+def _wording_summary(sig: dict) -> str:
+    w = sig["exploitation_wording_day0"]
+    if not w.get("phrases"):
+        return "no exploitation wording"
+    if w["status"] == "corroborated":
+        return f"exploitation wording at day 0, corroborated by {'; '.join(w['corroborated_by'])}"
+    return "exploitation wording at day 0 = UNVERIFIED CNA CLAIM (not corroborated by KEV or EPSS; not evidence)"
 
 
 @server.tool()
@@ -375,7 +392,9 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
     }
     judgement = {"headlines": headlines, "investigations": investigations, "what_changed": what_changed,
                  "uncertainties": uncertainties, "ticket_ids": ticket_ids or []}
-    out = briefs.save_brief(judgement, computed, KNOWN)
+    unverified = {r["cve_id"] for r in rows + sn if r.get("wording_day0")
+                  and not signals.corroboration(r["cve_id"], ts, prof.tz)["corroborated_by"]}
+    out = briefs.save_brief(judgement, computed, KNOWN, unverified)
     try:
         html, html_note = str(console.build()), ""
     except Exception as exc:                              # the brief is saved even if the console fails

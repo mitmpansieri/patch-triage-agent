@@ -29,6 +29,8 @@ def slim_brief(b: dict) -> dict:
         x = {k: r[k] for k in ROW_KEYS if r.get(k) not in (None, "", [])}
         x["percentile"] = round(r["p1"]["percentile"], 2)
         x["emergency"] = bool(r.get("emergency_level"))
+        if (r.get("unverified_text") or {}).get("relies"):
+            x["relies"] = r["unverified_text"]["note"]
         if r.get("investigation"):
             i = r["investigation"]
             x["inv"] = {"verdict": i["verdict"], "recommended_tier": i.get("recommended_tier"), "reasons": i.get("reasons", [])}

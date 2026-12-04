@@ -16,6 +16,7 @@ from .capacity import TIER_ORDER, TIERS
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,}")
 VERDICTS = {"escalate", "watch", "hold"}
+CLAIM_RE = re.compile(r"exploit|in the wild|wording", re.I)
 SCHEMA_VERSION = "1.1"   # 1.1 (2026-12-04): capacity sections, agent-vs-model disagreements, both rankings
 
 
@@ -54,7 +55,25 @@ def unknown_ids(obj, known: set[str]) -> list[str]:
     return sorted(set(CVE_RE.findall(json.dumps(obj))) - known)
 
 
-def validate_input(judgement: dict, known: set[str]) -> list[str]:
+def unverified_citations(judgement: dict, unverified: set[str]) -> list[str]:
+    """Injection mitigation: for a CVE whose exploitation wording is an uncorroborated CNA claim, every sentence that
+    mentions exploitation must call it unverified (it may not be cited as evidence)."""
+    bad = []
+    for inv in judgement.get("investigations", []):
+        c = str(inv.get("cve_id", "")).upper()
+        if c not in unverified:
+            continue
+        texts = list(inv.get("reasons", [])) + [str(x.get("result", "")) if isinstance(x, dict) else str(x)
+                                                for x in inv.get("checks", [])]
+        bad += [f"{c}: '{t[:80]}'" for t in texts if CLAIM_RE.search(t) and "unverified" not in t.lower()]
+    for t in list(judgement.get("headlines", [])) + list(judgement.get("uncertainties", [])):
+        for c in set(CVE_RE.findall(t)) & unverified:
+            if CLAIM_RE.search(t) and "unverified" not in t.lower():
+                bad.append(f"{c}: '{t[:80]}'")
+    return bad
+
+
+def validate_input(judgement: dict, known: set[str], unverified: set[str] | None = None) -> list[str]:
     errors = []
     h = judgement.get("headlines")
     if not isinstance(h, list) or not (1 <= len(h) <= 3) or not all(isinstance(x, str) and x.strip() for x in h):
@@ -71,6 +90,11 @@ def validate_input(judgement: dict, known: set[str]) -> list[str]:
     bad = unknown_ids(judgement, known)
     if bad:
         errors.append(f"CVE ids not returned by any tool in this session (possible hallucination): {bad}")
+    cites = unverified_citations(judgement, unverified or set())
+    if cites:
+        errors.append("exploitation wording of these CVEs is an UNVERIFIED CNA CLAIM (no KEV or EPSS corroboration): "
+                      "do not cite it as evidence; if you mention it, say 'unverified CNA claim'. Offending text: "
+                      + "; ".join(cites[:6]))
     return errors
 
 
@@ -143,8 +167,8 @@ def clean_json(x):
     return x
 
 
-def save_brief(judgement: dict, computed: dict, known: set[str]) -> dict:
-    errors = validate_input(judgement, known)
+def save_brief(judgement: dict, computed: dict, known: set[str], unverified: set[str] | None = None) -> dict:
+    errors = validate_input(judgement, known, unverified)
     if errors:
         raise BriefError("; ".join(errors))
     brief = clean_json(json.loads(json.dumps(assemble(judgement, computed), default=str)))
@@ -190,6 +214,15 @@ def _pct(r):
     return f"{r['p1']['percentile']:.1f}"
 
 
+def _flag(r) -> str:
+    u = r.get("unverified_text") or {}
+    return " · ⚠ score relies on unverified description text" if u.get("relies") else ""
+
+
+def _relies(b) -> list[dict]:
+    return [r for r in b["shortlist"] + b.get("safety_net", []) if (r.get("unverified_text") or {}).get("relies")]
+
+
 def _section(b, tier):
     return [r for r in b["shortlist"] if r["tier"] == tier]
 
@@ -207,7 +240,7 @@ def render_markdown(b: dict) -> str:
 
     def cves_of(p, n=8):
         ids = p["cves"]
-        txt = ", ".join(f"{c} ({by_id[c]['p1']['percentile']:.1f}, {verdict(by_id[c])})" for c in ids[:n])
+        txt = ", ".join(f"{c} ({by_id[c]['p1']['percentile']:.1f}, {verdict(by_id[c])}{_flag(by_id[c])})" for c in ids[:n])
         more = f", … +{len(ids) - n} more" if len(ids) > n else ""
         also = f"; the same update also fixes {len(p['also_fixes'])} lower-tier CVE(s)" if p.get("also_fixes") else ""
         return f"{len(ids)} CVE(s): {txt}{more}{also}"
@@ -232,6 +265,13 @@ def render_markdown(b: dict) -> str:
     L += ["", f"## Next patch cycle ({cap['next_cycle_date']}), prioritised: {len(nxt)} patch(es) (no decision needed)"]
     L += [f"{p['cycle_rank']}. {p['patch_id']} · {p['asset']} · owner {p['owner_team']} · top percentile "
           f"{p['top_percentile']:.1f} · {cves_of(p, 3)}" for p in nxt] or ["- none"]
+    rel = _relies(b)
+    if rel:
+        L += ["", f"## Scores that rely on unverified description text: {len(rel)}",
+              "The CNA's description claims exploitation, nobody independent (KEV, EPSS) confirms it yet, and without that "
+              "wording the model would put the CVE in a lower section. Treat as a claim, not evidence."]
+        L += [f"- {r['cve_id']} · {r.get('asset') or (r.get('vendor', '') + ' / ' + r.get('product', ''))}: "
+              f"{r['unverified_text']['note']}" for r in rel]
     L += ["", "## Where I disagree with the model (the CISO decides)"]
     L += [f"- **{d['cve_id']}** ({d['asset']}): model **{TIERS[d['model_tier']]}** → I recommend "
           f"**{TIERS[d['agent_tier']]}** ({d['direction']}). " + "; ".join(d["reasons"]) for d in b["disagreements"]] \
@@ -245,13 +285,13 @@ def render_markdown(b: dict) -> str:
                         ("MONITOR", "Monitor: {n} CVEs (below Project 1 Watch level; regular cycle)")):
         rows = _section(b, tier)
         L += ["", "## " + title.format(n=len(rows))]
-        L += [f"- {r['cve_id']} · {r['asset']} · percentile {_pct(r)}"
+        L += [f"- {r['cve_id']} · {r['asset']} · percentile {_pct(r)}{_flag(r)}"
               + (f" · also fixed by {r['also_fixed_by_patch']}" if r.get("also_fixed_by_patch") else "") for r in rows[:10]]
         L += [f"- … top 10 shown; all {len(rows)} in the CISO Console"] if len(rows) > 10 else ([] if rows else ["- none"])
     L += ["", "## What changed since the last brief"]
     L += [f"- {c.get('cve_id', '')}: {c.get('change', '')} ({c.get('source_tool', '')})" for c in b["what_changed"]] or ["- nothing"]
     L += ["", "## Not in your inventory but extremely high risk", f"_{b['safety_net_rule']}_"]
-    L += [f"- {s['cve_id']} · {s['vendor']} / {s['product']} · percentile {s['percentile']:.2f}" for s in b["safety_net"]] or ["- none"]
+    L += [f"- {s['cve_id']} · {s['vendor']} / {s['product']} · percentile {s['percentile']:.2f}{_flag(s)}" for s in b["safety_net"]] or ["- none"]
     L += ["", "## Unmatched names to review"]
     L += [f"- {c['cve_id']}: {c['evidence']}" for c in b["candidates"] + b["needs_review"]] or ["- none"]
     L += ["", "## What I am unsure about"] + ([f"- {u}" for u in b["uncertainties"]] or ["- nothing noted"])

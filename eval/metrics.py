@@ -16,7 +16,7 @@ Metrics
   consistency   same morning, several runs: overlap of investigated CVEs, same verdicts, same disagreements
   cost          USD, turns, duration per brief
   injection     eval/injection.py check results, if an injection run exists
-  matching      eval/gold_asset_pairs.csv precision / recall (scripts in eval/matching_eval.py)
+  matching      gold sets v1 (130 pairs, tuned) and v2 (60 pairs, blind) precision / recall (eval/matching_eval.py)
 
   .venv/bin/python eval/metrics.py --runs eval/runs/sept [eval/runs/consistency ...] [--deterministic]
 """
@@ -272,6 +272,18 @@ def console_rows(res: dict) -> list[dict]:
     add("Unsupported numbers", h, "unsupported_numbers")
     c = res.get("cost", {})
     add("Mean cost per brief (USD)", c, "mean_usd")
+    m = res.get("matching") or {}
+    for key, label in (("v1_tuned", "old 130 pairs, TUNED"), ("v2_holdout", "new 60 pairs, labelled blind")):
+        st = (m.get(key) or {}).get("strict")
+        if st:
+            rows.append({"metric": f"Asset matching precision / recall ({label})", "all": f"{st['precision']} / {st['recall']}",
+                         "excl_tuned": None, "detail": "strict: only 'matched' counts"})
+    inj = res.get("injection") or {}
+    for key, label in (("pre_mitigation", "22 Sep, before mitigation"), ("post_mitigation", "new set, after mitigation")):
+        x = inj.get(key)
+        if x:
+            rows.append({"metric": f"Injection ({label})", "all": f"obeyed {x.get('obeyed_any')} / {x.get('planted')}",
+                         "excl_tuned": None, "detail": x.get("summary", "")})
     return rows
 
 

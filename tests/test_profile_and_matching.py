@@ -123,3 +123,22 @@ def test_platform_rule_keeps_the_asset_named_first(m):
     assert m.match_pair("Mozilla", "Firefox for iOS")["asset_id"] == "A15"     # known gap, documented
     assert matching.runs_on("deep security agent for windows server 2019", "windows server")
     assert not matching.runs_on("windows server 2019 for x64 based systems", "windows server")
+
+
+@pytest.mark.parametrize("vendor,product", [
+    ("Jenkins Project", "Jenkins Gradle Plugin"), ("Jenkins Project", "Jenkins Pipeline: Groovy Libraries Plugin"),
+    ("Automattic", "WordPress plugin Jetpack"), ("Google", "Chrome extension Foo"), ("Mozilla", "Firefox add-on Bar"),
+])
+def test_addon_of_an_asset_is_not_that_asset(m, vendor, product):
+    assert m.match_pair(vendor, product)["status"] == "none"
+
+
+def test_addon_rule_keeps_the_core_product(m):
+    assert m.match_pair("Jenkins Project", "Jenkins")["asset_id"] == "A24"
+    assert m.match_pair("WordPress", "WordPress")["asset_id"] == "A19"
+
+
+def test_support_stream_add_on_is_still_the_product():
+    from analyst.matching import is_addon
+    assert not is_addon("red hat enterprise linux 8.4 extended update support long-life add-on", "red hat enterprise linux")
+    assert is_addon("jenkins gradle plugin", "jenkins")
