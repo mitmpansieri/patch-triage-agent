@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 
 from analyst import console  # noqa: E402
 
+REPO_URL = "https://github.com/mitmpansieri/patch-triage-agent"    # shown on the public demo only ("What is this?")
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -24,7 +26,8 @@ def main():
     ap.add_argument("--max-briefs", type=int, default=20)
     a = ap.parse_args()
     out = a.out or (ROOT / "docs" / "index.html" if a.demo else None)
-    p = console.build(a.state, out, mode="demo" if a.demo else "local", max_briefs=a.max_briefs)
+    p = console.build(a.state, out, mode="demo" if a.demo else "local", max_briefs=a.max_briefs,
+                      repo_url=REPO_URL if a.demo else None)
     print(p, p.stat().st_size, "bytes")
 
 

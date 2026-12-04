@@ -60,6 +60,9 @@ def test_explanations_are_reproducible(day):
 
 
 @pytest.mark.slow
+@pytest.mark.skipif(not (ROOT / "p1_source" / "ciso_tool.py").exists(),
+                    reason="p1_source/ (local clone of the Project 1 repo, not committed) missing; "
+                           "the saved result is p1_model/equivalence_report.json")
 def test_exact_match_with_project1(tmp_path):
     """Runs Project 1's own ciso_tool.py (unchanged, in a separate process) and compares every column."""
     r = subprocess.run([sys.executable, str(ROOT / "p1_model" / "verify_equivalence.py"), "--explain-top", "5",

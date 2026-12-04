@@ -9,8 +9,11 @@ No AI here; the page only re-cuts the brief's own numbers (sidebar what-ifs) and
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
+
+import pandas as pd
 
 from . import config
 from .briefs import clean_json
@@ -27,18 +30,81 @@ ROW_KEYS = ("cve_id", "order", "tier", "asset_id", "asset", "exposure", "critica
             "due_date", "cycle_rank", "order_note", "in_kev", "also_fixed_by_patch")
 
 
-def slim_brief(b: dict) -> dict:
-    """What the page needs from one brief (the full JSON stays on disk)."""
+# Plain words for the page (2026-12-06, presentation only: the brief JSON on disk keeps Claude's exact text, which
+# cites tools by name for the evaluation's hallucination check). A CISO should read "CISA KEV", not "kev_status".
+PLAIN = [
+    (r"\bscore_cves:\s*percentile\b", "risk percentile"), (r"\bscore_cves\s+(?=\d)", "risk percentile "),
+    (r"\bscore_cves\b", "risk model"), (r"\bkev_status\b", "CISA KEV"), (r"\bcve_signals\b", "CVE details"),
+    (r"\bepss\b", "EPSS"), (r"\bmatch_assets\b", "asset matching"), (r"\b[Ww]atchlist_read\b", "the watch-list check"),
+    (r"\b[Ww]atchlist_write\b", "the watch-list update"), (r"\bplan_capacity\b", "the capacity plan"),
+    (r"\bfetch_new_cves\b", "the CVE feed"), (r"\bsave_brief\b", "the brief"), (r"\bsave_ticket\b", "the ticket"),
+    (r"\brecord_decisions\b", "the decision record"), (r"\bshortlist\b(?=\()", "the shortlist"),
+    (r"\blast_epss and now_epss fields\b", "previous and current EPSS scores"), (r"\blast_epss\b", "previous EPSS"),
+    (r"\bnow_epss\b", "current EPSS"), (r"\bcna_warning\b", "publisher warning"), (r"\bneeds_review\b", "needs review"),
+    (r"\bas_of\b", "the brief time"), (r"\bin_kev\b", "in CISA KEV"),
+    (r"\b([a-z]+)_([a-z_]+)\b", lambda m: m.group(0).replace("_", " ")),        # any other snake_case name
+    (r"\s*->\s*", " → "),
+]
+TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
+              "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")
+
+
+def plain(t):
+    if not isinstance(t, str):
+        return t
+    for rx, sub in PLAIN:
+        t = re.sub(rx, sub, t)
+    return t
+
+
+def _asset_names() -> dict:
+    import csv
+    f = config.company_dir() / "assets.csv"
+    if not f.exists():
+        return {}
+    with f.open(newline="", encoding="utf-8") as fh:
+        return {r["asset_id"]: f"{r['vendor']} {r['product']}".strip() for r in csv.DictReader(fh)}
+
+
+def kev_on_assets(b: dict, watch: dict | None = None) -> list[dict] | None:
+    """Every CVE on a declared asset that is ALREADY in CISA KEV at the brief's own as_of: today's matched CVEs and the
+    watch-list CVEs live at that moment (same cut as kev_status, so a replayed brief never shows a later listing).
+    None when the catalog is not available (the page then says so). Presentation only: tiers are not changed."""
+    from . import kev
+    if not b.get("as_of"):
+        return None
+    as_of = pd.Timestamp(b["as_of"])
+    try:
+        rows, _ = kev.entries_before(as_of, b["settings"].get("timezone", "America/New_York"))
+    except Exception:
+        return None
+    added = {v.get("cveID", "").upper(): v.get("dateAdded") for v in rows}
+    out = [{"cve_id": r["cve_id"], "asset": r.get("asset"), "asset_id": r.get("asset_id"), "added": added[r["cve_id"].upper()],
+            "source": "today"} for r in b["shortlist"] if r["cve_id"].upper() in added]
+    names = _asset_names() | {r.get("asset_id"): r.get("asset") for r in b["shortlist"]}
+    seen = {x["cve_id"] for x in out}
+    for c, e in ((watch or {}).get("entries") or {}).items():
+        live = pd.Timestamp(e.get("added_on", "9999")) < as_of and not (e.get("removed_on") and pd.Timestamp(e["removed_on"]) <= as_of)
+        if live and c.upper() in added and c not in seen:
+            out.append({"cve_id": c, "asset": names.get(e.get("asset_id")) or e.get("asset_id"), "asset_id": e.get("asset_id"),
+                        "added": added[c.upper()], "source": "watch list"})
+    return out
+
+
+def slim_brief(b: dict, watch: dict | None = None) -> dict:
+    """What the page needs from one brief (the full JSON stays on disk). Text written by Claude is passed through
+    plain() so the page shows no tool names; numbers are not touched."""
     rows = []
     for r in b["shortlist"]:
         x = {k: r[k] for k in ROW_KEYS if r.get(k) not in (None, "", [])}
         x["percentile"] = round(r["p1"]["percentile"], 2)
         x["emergency"] = bool(r.get("emergency_level"))
         if (r.get("unverified_text") or {}).get("relies"):
-            x["relies"] = r["unverified_text"]["note"]
+            x["relies"] = plain(r["unverified_text"]["note"])
         if r.get("investigation"):
             i = r["investigation"]
-            x["inv"] = {"verdict": i["verdict"], "recommended_tier": i.get("recommended_tier"), "reasons": i.get("reasons", [])}
+            x["inv"] = {"verdict": i["verdict"], "recommended_tier": i.get("recommended_tier"),
+                        "reasons": [plain(t) for t in i.get("reasons", [])]}
         rows.append(x)
     cap = {k: v for k, v in b["capacity"].items() if k != "patches"}
     due_pn = next((r.get("due_date_if_approved") or r.get("due_date") for r in b["shortlist"]
@@ -49,33 +115,47 @@ def slim_brief(b: dict) -> dict:
     return {"brief_id": b["brief_id"], "as_of_local": b["as_of_local"], "window": b["window"], "counts": b["counts"],
             "settings": b["settings"], "capacity": cap, "due_pn": due_pn,
             "thresholds": b["provenance"].get("p1_thresholds", {}), "provenance": b["provenance"],
-            "headlines": b["headlines"], "rows": rows, "disagreements": b.get("disagreements", []),
-            "what_changed": b.get("what_changed", []),
-            "safety_net": [{k: x[k] for k in SAFETY_NET_KEYS if k in x} for x in b.get("safety_net", [])],
-            "safety_net_rule": b.get("safety_net_rule", ""),
-            "unmatched": [{k: x[k] for k in UNMATCHED_KEYS if k in x} for x in b.get("candidates", []) + b.get("needs_review", [])],
-            "uncertainties": b.get("uncertainties", []),
-            "tickets": [{k: t.get(k) for k in ("ticket_id", "cve_id", "asset_id", "asset", "owner_team", "due_date", "patch_id",
-                                               "covers", "summary", "status")} for t in b.get("tickets", [])]}
+            "headlines": [plain(h) for h in b["headlines"]], "rows": rows,
+            "disagreements": [{**{k: d.get(k) for k in ("cve_id", "asset", "model_tier", "agent_tier", "direction")},
+                               "reasons": [plain(t) for t in d.get("reasons", [])]} for d in b.get("disagreements", [])],
+            "what_changed": [{"cve_id": c.get("cve_id"), "change": plain(c.get("change"))} for c in b.get("what_changed", [])],
+            "safety_net": [_sn(x) for x in b.get("safety_net", [])],
+            "safety_net_rule": plain(b.get("safety_net_rule", "")),
+            "unmatched": [{k: plain(x[k]) for k in UNMATCHED_KEYS if k in x} for x in b.get("candidates", []) + b.get("needs_review", [])],
+            "uncertainties": [plain(u) for u in b.get("uncertainties", [])],
+            "kev_on_assets": kev_on_assets(b, watch),
+            "tickets": [{k: (plain(t.get(k)) if k == "summary" else t.get(k)) for k in
+                         ("ticket_id", "cve_id", "asset_id", "asset", "owner_team", "due_date", "patch_id", "covers", "summary", "status")}
+                        for t in b.get("tickets", [])]}
+
+
+def _sn(x: dict) -> dict:
+    y = {k: x[k] for k in SAFETY_NET_KEYS if k in x}
+    y["reasons"] = [plain(t) for t in y.get("reasons", [])]
+    if isinstance(y.get("unverified_text"), dict):
+        y["unverified_text"] = {**y["unverified_text"], "note": plain(y["unverified_text"].get("note"))}
+    return y
 
 
 def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "local", evaluation: dict | None = None,
-          max_briefs: int = 20) -> Path:
+          max_briefs: int = 20, repo_url: str | None = None) -> Path:
     state_dir = Path(state_dir) if state_dir else config.state_dir()
     bdir = state_dir / "briefs"
     idx = json.loads((bdir / "index.json").read_text()) if (bdir / "index.json").exists() else []
     briefs = []
+    wl = state_dir / "watchlist.json"
+    watch = json.loads(wl.read_text()) if wl.exists() else None
     for e in sorted(idx, key=lambda e: e["until"])[-max_briefs:]:
         p = bdir / f"{e['brief_id']}.json"
         if p.exists():
-            briefs.append(slim_brief(json.loads(p.read_text())))
+            briefs.append(slim_brief(json.loads(p.read_text()), watch))
     if not briefs:
         raise ValueError(f"no briefs in {bdir}")
     if evaluation is None:
         ev = ROOT / "eval" / "results.json"
         evaluation = json.loads(ev.read_text()).get("console") if ev.exists() else None
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
-                       "briefs": briefs, "evaluation": evaluation})
+                       "repo_url": repo_url, "briefs": briefs, "evaluation": evaluation})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")
     assert html.count(PLACEHOLDER) == 1

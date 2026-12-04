@@ -18,13 +18,16 @@ The agent never takes action itself: no scans, no patches, no tickets sent.
 **Live demo** (September 2026 replay, saved data): **[CISO Console demo](https://mitmpansieri.github.io/patch-triage-agent/)**
 (placeholder: GitHub Pages serves `docs/index.html`).
 
-**Run it in four commands** (details in [Setup](#setup) and [How to run a brief](#how-to-run-a-brief)):
+**Run it** (Python 3.13; details in [Setup](#setup) and [How to run a brief](#how-to-run-a-brief)):
 ```bash
 python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/build_cpe_index.py && .venv/bin/python scripts/build_agent_run.py
-.venv/bin/python -m pytest
-claude    # in this folder, approve the analyst MCP server, then: "run the morning brief for as_of 2026-09-15"
+.venv/bin/python scripts/install_sample_data.py    # shipped September 2026 data (~8 MB), no downloads
+.venv/bin/python scripts/build_agent_run.py
+.venv/bin/python -m pytest                         # all tests, offline, ~30 s
+# a real brief needs Claude Code (logged in): replay 15 Sep 2026 offline from the sample data, ~2 min, ~$0.65
+.venv/bin/python eval/replay.py --name try --dates 2026-09-15 --model claude-opus-5-5 --offline --budget 3
 ```
+Then open `eval/runs/try/seq1/state/console.html` (or `docs/index.html`) in a browser.
 
 ## The honest headline
 
@@ -116,13 +119,16 @@ You need Python 3.13 and Claude Code (CLI or desktop app).
 
 ```bash
 python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt   # scikit-learn 1.9.1 exactly (saved model)
-.venv/bin/python scripts/build_cpe_index.py   # once, ~45 min: NVD CPE vendor/product names (matching layer 3)
+.venv/bin/python scripts/install_sample_data.py   # unpacks data/sample_cache.tar.gz into data/cache/
 .venv/bin/python scripts/build_agent_run.py   # (re)generates agent_run/, publish_run/ and .mcp.json
-.venv/bin/python -m pytest                    # ~140 tests, ~25 s, offline
+.venv/bin/python -m pytest                    # ~140 tests, ~30 s, offline
 ```
 
-- **CPE index:** `data/cache/` (including the CPE index) is not committed. `scripts/build_cpe_index.py` rebuilds it
-  from the NVD CPE API.
+- **Sample data:** `data/sample_cache.tar.gz` (~8 MB) holds the public data the September evaluation used: NVD CVE
+  records of 31 Aug – 30 Sep 2026, the EPSS scores looked up, the CISA KEV catalog of 2026-12-04 and the CPE
+  vendor/product names. Without it, 6 tests skip and replays need the network.
+- **CPE index:** for live use, `.venv/bin/python scripts/build_cpe_index.py` rebuilds the vendor/product names from
+  the NVD CPE API (once, ~45 min). `data/cache/` itself is not committed.
 - **NVD API key:** optional. It goes in `.env`, which is never committed and never read by the agent.
 - **MCP config:** every `.mcp.json` uses relative paths (`${CLAUDE_PROJECT_DIR:-.}`), so the repo works in any
   folder.
@@ -161,7 +167,8 @@ To rebuild the outbox copy without re-running the agent: `.venv/bin/python scrip
 
 ```bash
 # one morning, locked down, fixed clock (ANALYST_AS_OF), its own state folder under eval/runs/<name>/
-.venv/bin/python eval/replay.py --name demo --dates 2026-09-15 --model claude-opus-5-5 --budget 3
+# (--offline: NVD/EPSS/KEV from data/cache only, i.e. the sample data; omit it to download)
+.venv/bin/python eval/replay.py --name demo --dates 2026-09-15 --model claude-opus-5-5 --offline --budget 3
 # the full September evaluation (resumable, $40 cap across all runs)
 eval/run_september.sh
 # metrics, injection test, asset-matching precision/recall
