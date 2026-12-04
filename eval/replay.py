@@ -106,6 +106,10 @@ def main():
     ap.add_argument("--budget", type=float, default=3.0, help="max USD per morning (claude --max-budget-usd)")
     ap.add_argument("--offline", action="store_true", help="NVD/KEV/EPSS from cache only")
     ap.add_argument("--fixtures", default=None, help="folder of extra NVD records to overlay (injection test)")
+    ap.add_argument("--cap-usd", type=float, default=None,
+                    help="stop before the next morning once the running total of these runs passes this amount")
+    ap.add_argument("--cap-includes", nargs="*", default=[],
+                    help="other run names whose cost counts towards --cap-usd (one evaluation = one budget)")
     args = ap.parse_args()
     dates = args.dates or weekdays(args.start, args.end)
     if any(d <= "2026-08-20" for d in dates):
@@ -113,18 +117,42 @@ def main():
     base = ROOT / "eval" / "runs" / args.name
     log = base / "runs.jsonl"
     base.mkdir(parents=True, exist_ok=True)
+    progress = base / "progress.json"
+
+    def spent() -> float:
+        tot = 0.0
+        for n in {args.name, *args.cap_includes}:
+            f = ROOT / "eval" / "runs" / n / "runs.jsonl"
+            if f.exists():
+                tot += sum(json.loads(x).get("total_cost_usd") or 0 for x in f.read_text().splitlines() if x.strip())
+        return round(tot, 2)
+
+    todo = [(k, d) for k in range(1, args.repeats + 1) for d in dates]
+
+    def write_progress(status: str, current: str | None = None):
+        done = [(k, d) for k, d in todo if (base / f"seq{k}" / "state" / "briefs" / f"{d}.json").exists()]
+        progress.write_text(json.dumps({"name": args.name, "status": status, "current": current, "done": len(done),
+                                        "total": len(todo), "spent_usd_including": spent(), "cap_usd": args.cap_usd,
+                                        "cap_includes": args.cap_includes, "model": args.model or "default",
+                                        "updated": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=2))
+    write_progress("running")
     for k in range(1, args.repeats + 1):
         state = base / f"seq{k}" / "state"
         for d in dates:
             if (state / "briefs" / f"{d}.json").exists():
                 print(f"seq{k} {d}: already done, skipped", flush=True)
                 continue
+            if args.cap_usd is not None and spent() >= args.cap_usd:
+                write_progress(f"STOPPED: cost cap ${args.cap_usd} reached")
+                sys.exit(f"cost cap reached: ${spent()} >= ${args.cap_usd}")
+            write_progress("running", f"seq{k} {d}")
             r = run_morning(d, base / f"seq{k}" / d, state, args.model, args.budget, args.offline, args.fixtures)
             r.update(seq=k, fixtures=args.fixtures)
             with log.open("a") as f:
                 f.write(json.dumps(r) + "\n")
             print(f"seq{k} {d}: error={r['is_error']} turns={r['num_turns']} cost=${r['total_cost_usd']} "
                   f"{r['duration_s']}s brief={'yes' if r['brief'] else 'NO'}", flush=True)
+    write_progress("finished")
 
 
 if __name__ == "__main__":

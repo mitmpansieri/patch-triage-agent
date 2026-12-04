@@ -196,3 +196,26 @@ def test_record_decisions_validates_and_counts_capacity():
     assert briefs.load_ticket("T-2026-09-15-01")["status"] == "approved"
     assert capacity.budget(prof, t("2026-09-16"))["used_before"] == 1
     assert decisions.record(items[:1], prof, t("2026-09-16"))["unchanged"] == ["2026-09-15__patch__A01"]
+
+
+def test_save_ticket_is_idempotent_per_brief_asset_patch():
+    """Regression (scheduled re-test, 2026-12-04): re-running the same morning drafted a second Veeam ticket."""
+    prof = profile.load()
+    known = {"CVE-2026-1000", "CVE-2026-1001"}
+    mk = lambda cve, s, pid="P1", aid="A10": {"cve_id": cve, "asset_id": aid, "patch_id": pid, "summary": s, "evidence": ["e"]}
+    first = briefs.save_ticket(mk("CVE-2026-1000", "first run"), known, prof, t("2026-12-04"), "2026-12-11")
+    again = briefs.save_ticket(mk("CVE-2026-1000", "second run"), known, prof, t("2026-12-04") + pd.Timedelta(minutes=30), "2026-12-11")
+    assert again["ticket_id"] == first["ticket_id"] and again["summary"] == "second run" and "updated_as_of" in again
+    renum = briefs.save_ticket(mk("CVE-2026-1000", "second run", pid="P2"), known, prof, t("2026-12-04"), None)
+    assert renum["ticket_id"] == first["ticket_id"] and renum["patch_id"] == "P2"      # re-run renumbered the patch
+    other = briefs.save_ticket(mk("CVE-2026-1001", "other patch", pid="P2", aid="A04"), known, prof, t("2026-12-04"), None)
+    assert other["ticket_id"] != first["ticket_id"]
+    from analyst import config
+    assert len(list((config.state_dir() / "tickets").glob("T-2026-12-04-*.json"))) == 2
+    # a ticket a human approved is never overwritten by a re-run
+    p = config.state_dir() / "tickets" / f"{first['ticket_id']}.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "status": "approved"}))
+    third = briefs.save_ticket(mk("CVE-2026-1000", "third run"), known, prof, t("2026-12-04"), None)
+    assert third["status"] == "approved" and json.loads(p.read_text())["summary"] == "second run"
+    # next day: a new ticket, numbering restarts
+    assert briefs.save_ticket(mk("CVE-2026-1000", "next day"), known, prof, t("2026-12-07"), None)["ticket_id"] == "T-2026-12-07-01"

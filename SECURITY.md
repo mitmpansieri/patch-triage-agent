@@ -58,8 +58,8 @@ text as evidence unless something independent confirms it.
    dontAsk --strict-mcp-config` with only the analyst server. Contents:
    - `defaultMode: "dontAsk"`: anything not on the allow list is refused, never prompted. Bypass and auto
      modes are disabled.
-   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`, and `mcp__claude-artifacts__` `get_artifact`,
-     `publish_files`, `declare_capabilities`, `db_list`.
+   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`. No Artifact tools since
+     2026-12-05: the whole claude-artifacts server is denied here and publishing is step 2 (layer 12).
    - **deny** (a deny at any level cannot be overridden by an allow at another level):
      - Built-in tools: `Bash`, `PowerShell`, `Monitor`, `WebFetch`, `WebSearch`, `Write`, `Edit`,
        `NotebookEdit`, `Glob`, `Grep`, `Agent`, `Workflow`, and the cron / remote-trigger / plugin-publishing tools.
@@ -108,7 +108,7 @@ text as evidence unless something independent confirms it.
      So that job saves local files only.
 10. **The agent reads one file only.** Its only working folder is `agent_run/`. `save_brief` copies the live
    console to `agent_run/publish/console.html` (live store only; never in replays or tests), and that is the
-   file it publishes. `state/` (briefs, tickets, approvals, decisions) stays out of reach of the file tools.
+   only file the separate publish step (layer 12) reads and publishes. `state/` (briefs, tickets, approvals, decisions) stays out of reach of the file tools.
    Allow rules cannot reach outside the working folders while the read block is on ("No allow rule lets
    Claude's file tools through either block", settings reference), so this is enforced, not requested.
 11. **Live and replay decisions are kept apart.** Each console decision is stored with its brief date and a mode.
@@ -116,7 +116,20 @@ text as evidence unless something independent confirms it.
    spend the live emergency budget. (Found in the scheduled test: a click on the September pilot brief
    had used one of December's 4 patches. The pilot decisions were archived to `state/archive/` and deleted
    from the live store and the Artifact's database.)
-12. **Humans decide.** The agent never acts. PATCH NOW and CISO DECISION are recommendations, and tickets are
+12. **Publishing is a separate, attended step (2026-12-05).** In the second scheduled test the claude-artifacts
+   tools were gone. The server is supplied by the desktop app (absent from every `claude -p` session, even
+   with connectors on), and most likely one of the new desktop deny rules, probably the bare `Artifact` deny,
+   hid it too. That could not be confirmed outside the desktop app. Re-enabling a desktop tool to get it back
+   would loosen the unattended run, so instead:
+   - the 08:00 run has no Artifact tools at all (the whole server is denied) and saves locally;
+   - the CISO publishes with `/publish-console` in `publish_run/`, a session that allows only the four
+     Artifact tools and reads only `agent_run/publish/`;
+   - its deny list keeps Bash, web, file edits, the analyst/kev servers, terminal and session-management tools
+     and connectors out. Anything else prompts the CISO, who is present.
+
+   Trade-off: the console is published when the CISO asks, not automatically at 08:00, and console decisions
+   are recorded by an interactive analyst session.
+13. **Humans decide.** The agent never acts. PATCH NOW and CISO DECISION are recommendations, and tickets are
    drafts for a person to approve in the console.
 
 What the locked-down runs showed (2026-12-05, `eval/runs/injection_v2_0924` and `_0929`):

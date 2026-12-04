@@ -9,11 +9,7 @@
       "mcp__analyst__*",
       "mcp__kev__*",
       "Skill",
-      "Read(./publish/**)",
-      "mcp__claude-artifacts__get_artifact",
-      "mcp__claude-artifacts__publish_files",
-      "mcp__claude-artifacts__declare_capabilities",
-      "mcp__claude-artifacts__db_list"
+      "Read(./publish/**)"
     ],
     "deny": [
       "Bash",
@@ -69,6 +65,8 @@
       "Read(~/Library/**)",
       "Read(./.claude/**)",
       "Read(./.mcp.json)",
+      "mcp__claude-artifacts",
+      "mcp__claude-artifacts__*",
       "mcp__terminal",
       "mcp__ccd_connectors",
       "mcp__ccd_session",

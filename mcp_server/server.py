@@ -12,6 +12,7 @@ Replay: start with env ANALYST_AS_OF=<moment> and ANALYST_STATE_DIR=<folder>; no
 from __future__ import annotations
 
 import functools
+import json
 import sys
 import threading
 from pathlib import Path
@@ -409,6 +410,10 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
             pdir.mkdir(parents=True, exist_ok=True)
             publish = pdir / "console.html"
             publish.write_text(Path(html).read_text(encoding="utf-8"), encoding="utf-8")
+            art = config.state_dir() / "console_artifact.json"
+            if art.exists():                              # the slug only, for the separate publish step
+                slug = json.loads(art.read_text()).get("slug")
+                (pdir / "artifact.json").write_text(json.dumps({"slug": slug}))
             publish = str(publish)
     except Exception as exc:                              # the brief is saved even if the console fails
         html, html_note = None, f"console HTML not built: {type(exc).__name__}: {exc}"

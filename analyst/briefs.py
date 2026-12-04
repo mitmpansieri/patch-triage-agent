@@ -194,8 +194,22 @@ def save_ticket(t: dict, known: set[str], prof, as_of: pd.Timestamp, due_date: s
         raise BriefError("summary and evidence (tool results) are required")
     day = as_of.tz_convert(prof.tz).strftime("%Y-%m-%d")
     d = _dir("tickets")
-    n = len(list(d.glob(f"T-{day}-*.json"))) + 1
-    ticket = {"ticket_id": f"T-{day}-{n:02d}", "status": "draft", "created_as_of": as_of.isoformat(),
+    # Idempotent (2026-12-05): ONE ticket per (brief date, asset, patch). Re-running the same morning updates the
+    # existing draft instead of adding a second one; a ticket a human already decided is never changed.
+    same = []
+    for f in sorted(d.glob(f"T-{day}-*.json")):
+        old = json.loads(f.read_text())
+        # a patch = one vendor update on one asset per day, so (date, asset) identifies it even if a re-run
+        # renumbers the patches (P1 -> P2); a ticket without a patch matches only another one without
+        if old.get("asset_id") == a["asset_id"] and bool(old.get("patch_id")) == bool(t.get("patch_id")):
+            same.append(old)
+    if same and same[0].get("status") != "draft":
+        return {**same[0], "note": f"Already decided by a human ({same[0]['status']}); not changed by this re-run."}
+    nums = [int(f.stem.rsplit("-", 1)[1]) for f in d.glob(f"T-{day}-*.json") if f.stem.rsplit("-", 1)[1].isdigit()]
+    tid = same[0]["ticket_id"] if same else f"T-{day}-{max(nums, default=0) + 1:02d}"
+    ticket = {"ticket_id": tid, "status": "draft",
+              "created_as_of": same[0].get("created_as_of", as_of.isoformat()) if same else as_of.isoformat(),
+              **({"updated_as_of": as_of.isoformat()} if same else {}),
               "cve_id": cve, "asset_id": a["asset_id"], "asset": f"{a['vendor']} {a['product']}",
               "owner_team": a["owner_team"], "due_date": due_date, "patch_id": t.get("patch_id"),
               "covers": t.get("covers") or [cve], "summary": t["summary"],

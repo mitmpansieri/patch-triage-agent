@@ -32,9 +32,8 @@ DESKTOP_SERVERS = {"terminal", "ccd_connectors", "ccd_session", "ccd_session_mgm
                    "ccd_view", "ccd_window", "ccd_sidebar", "ccd_pr", "Claude_Code_iOS_Simulator", "mcp-registry",
                    "visualize", "easel"}
 MUST_DENY |= {f"mcp__{x}" for x in DESKTOP_SERVERS} | {f"mcp__{x}__*" for x in DESKTOP_SERVERS}
-EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "Read(./publish/**)", "mcp__claude-artifacts__get_artifact",
-               "mcp__claude-artifacts__publish_files", "mcp__claude-artifacts__declare_capabilities",
-               "mcp__claude-artifacts__db_list"}
+EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "Read(./publish/**)"}   # no Artifact tools (two-step publish)
+MUST_DENY = MUST_DENY | {"mcp__claude-artifacts", "mcp__claude-artifacts__*"}
 
 
 # ------------------------------------------------------------------ 1. agent-run settings
@@ -183,3 +182,24 @@ def test_publish_copy_only_from_the_live_store(tmp_path, monkeypatch):
     monkeypatch.setenv("ANALYST_AS_OF", "2026-09-24")
     assert config.publish_dir() is None                                  # replay clock: never
     assert (RUN / "publish").resolve().is_relative_to(RUN.resolve())
+
+
+# ------------------------------------------------------------------ step 2: the CISO-triggered publish session
+PUB = json.loads((ROOT / "publish_run" / ".claude" / "settings.json").read_text())["permissions"]
+
+
+def test_publish_session_allows_only_the_four_artifact_tools():
+    assert set(PUB["allow"]) == {"Skill", "mcp__claude-artifacts__get_artifact", "mcp__claude-artifacts__publish_files",
+                                 "mcp__claude-artifacts__declare_capabilities", "mcp__claude-artifacts__db_list"}
+    for d in ("Bash", "WebFetch", "WebSearch", "Write", "Edit", "Agent", "mcp__analyst", "mcp__analyst__*", "mcp__kev__*",
+              "mcp__terminal__*", "mcp__ccd_session_mgmt__*", "mcp__claude_ai_Microsoft_365__*",
+              "mcp__claude-artifacts__delete_artifact", "mcp__claude-artifacts__db_write", "Read(//**/.env)"):
+        assert d in PUB["deny"], d
+    assert PUB["additionalDirectories"] == [str(RUN / "publish")]
+    assert PUB["blockReadsOutsideWorkingDirectories"] and PUB["blockWritesOutsideWorkingDirectories"]
+
+
+def test_scheduled_run_keeps_its_full_lockdown():
+    """Publishing was moved out of the scheduled run; its lockdown was not loosened to make it work."""
+    assert "Artifact" in P["deny"] and S["disableClaudeAiConnectors"] is True
+    assert "additionalDirectories" not in P

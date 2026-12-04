@@ -137,7 +137,19 @@ def agent_vs_model(briefs: dict, kev) -> dict:
                       "recall_at_k_agent": ratio(sum(v[2] for v in vs), sum(v[0] for v in vs)),
                       "disagreements": sum(v[3] for v in vs), "promotions": sum(v[5] for v in vs),
                       "disagreements_right_vs_labels": sum(v[4] for v in vs)}
-    return {"note": "k = number of CVEs in PATCH NOW + CISO decision that morning (10 if none)", **both(per, agg)}
+    moves_list = []
+    for m, b in sorted(briefs.items()):
+        pub = {r["cve_id"]: r.get("published") or m for r in b["shortlist"]}
+        for d in b.get("disagreements", []):
+            pos_ = positive(d["cve_id"], pub.get(d["cve_id"], m), kev)
+            moves_list.append({"morning": m, "tuned_morning": m in TUNED, "cve_id": d["cve_id"], "asset": d.get("asset"),
+                               "model_tier": d["model_tier"], "agent_tier": d["agent_tier"], "direction": d["direction"],
+                               "later_kev_60d": pos_, "kev_date": kev.get(d["cve_id"]),
+                               "right": pos_ == (d["direction"] == "promote"),
+                               "reason": (d.get("reasons") or [""])[0][:200]})
+    return {"note": "k = number of CVEs in PATCH NOW + CISO decision that morning (10 if none). A promotion is right "
+                    "if the CVE was added to KEV within 60 days; a demotion is right if it was not.",
+            **both(per, agg), "every_disagreement": moves_list}
 
 
 def hallucination(runs: list[dict]) -> dict:
@@ -171,11 +183,11 @@ def hallucination(runs: list[dict]) -> dict:
 
 
 def consistency(runs: list[dict]) -> dict:
-    by = {}
+    by, detail = {}, []
     for r in runs:
         b = brief_of(r)
         if b:
-            by.setdefault((r["run_name"], r["date"]), []).append(b)
+            by.setdefault(("all", r["date"]), []).append(b)      # main run + re-runs of the same morning
     per = {}
     for (name, m), bs in by.items():
         if len(bs) < 2:
@@ -186,12 +198,22 @@ def consistency(runs: list[dict]) -> dict:
         same_v = sum(1 for c in common if len({i[c] for i in invs}) == 1)
         dis = [frozenset((d["cve_id"], d["agent_tier"]) for d in b.get("disagreements", [])) for b in bs]
         tiers = [tuple((x["cve_id"], x["tier"]) for x in b["shortlist"]) for b in bs]
-        per[m] = (ratio(len(common), len(union)) or 0, ratio(same_v, len(common)) or 0, len(set(dis)) == 1, len(set(tiers)) == 1, len(bs))
+        pn = [frozenset((p["asset_id"], p["tier"]) for p in b["capacity"].get("patches", [])
+                        if p["tier"] in ("PATCH NOW", "CISO DECISION")) for b in bs]
+        per[m] = (ratio(len(common), len(union)) or 0, ratio(same_v, len(common)) or 0, len(set(dis)) == 1, len(set(tiers)) == 1,
+                  len(bs), len(set(pn)) == 1, [len(x) for x in dis])
+        detail.append({"morning": m, "runs": len(bs), "investigated": [len(i) for i in invs], "common": len(common),
+                       "same_verdict": same_v, "disagreements_per_run": [sorted(f"{c}->{t}" for c, t in x) for x in dis],
+                       "headline_1": [b["headlines"][0][:140] for b in bs]})
     agg = lambda vs: {"mornings": len(vs), "runs_per_morning": [v[4] for v in vs],
                       "investigated_overlap_jaccard": round(st.mean(v[0] for v in vs), 3),
                       "same_verdict_on_common": round(st.mean(v[1] for v in vs), 3),
-                      "identical_disagreements": sum(v[2] for v in vs), "identical_model_tiers": sum(v[3] for v in vs)}
-    return both(per, agg) if per else {"note": "needs --repeats >= 2"}
+                      "identical_disagreements": sum(v[2] for v in vs), "identical_model_tiers": sum(v[3] for v in vs),
+                      "identical_patch_now_and_ciso_patches": sum(v[5] for v in vs),
+                      "disagreement_counts": [v[6] for v in vs]}
+    return ({"note": "runs of the same morning: the main sequence (with watch-list history) plus the re-runs (fresh "
+                     "state). Model tiers come from the tools and should be identical; verdicts and disagreements are "
+                     "Claude's.", **both(per, agg), "detail": detail} if per else {"note": "needs --repeats >= 2"})
 
 
 def cost(runs: list[dict]) -> dict:
@@ -206,7 +228,47 @@ def cost(runs: list[dict]) -> dict:
                       "mean_turns": round(st.mean(r["num_turns"] or 0 for r in vs), 1),
                       "mean_seconds": round(st.mean(r["duration_s"] for r in vs), 1),
                       "errors": sum(1 for r in vs if r["is_error"])}
-    return {**both(flat, agg), "all_runs": agg(allr) if allr else None}
+    table = [{"morning": m, "usd": round(v["total_cost_usd"], 3), "turns": v["num_turns"], "seconds": v["duration_s"],
+              "tool_calls": v.get("tool_calls"), "error": v["is_error"], "run": v.get("run_name")}
+             for m, v in sorted(flat.items())]
+    return {**both(flat, agg), "all_runs": agg(allr) if allr else None, "per_morning": table}
+
+
+def window_positives(briefs: dict, kev) -> dict:
+    """Every CVE of each morning's window that CISA added to KEV within 60 days: on the shortlist (which section),
+    in the safety net, or not matched to any declared asset (then: was it really one of our assets? a human reads
+    the vendor/product)."""
+    import os
+    import tempfile
+    os.environ["ANALYST_OFFLINE"] = "1"
+    os.environ.setdefault("ANALYST_STATE_DIR", tempfile.mkdtemp(prefix="wp-"))
+    from analyst import clock, pipeline, profile as profile_mod
+    prof = profile_mod.load()
+    rows, per = [], {}
+    for m, b in sorted(briefs.items()):
+        s, u = pd_ts(b["window"]["since"]), pd_ts(b["window"]["until"])
+        ts = clock.parse_ts(m, prof.tz, prof.brief_time)
+        _, _, df, _, _ = pipeline.window(prof, ts, s.isoformat(), u.isoformat())
+        short = {r["cve_id"]: r["tier"] for r in b["shortlist"]}
+        net = {r["cve_id"] for r in b.get("safety_net", [])}
+        n = [0, 0, 0]
+        for r in df.to_dict("records"):
+            if not positive(r["cve_id"], str(r["published"])[:10], kev):
+                continue
+            where = short.get(r["cve_id"]) or ("SAFETY NET" if r["cve_id"] in net else "not matched")
+            n[0 if r["cve_id"] in short else 1 if where == "SAFETY NET" else 2] += 1
+            rows.append({"morning": m, "cve_id": r["cve_id"], "vendor": r.get("vendor"), "product": r.get("product"),
+                         "where": where, "kev_date": kev[r["cve_id"]],
+                         "lead_days": (date.fromisoformat(kev[r["cve_id"]]) - date.fromisoformat(m)).days})
+        per[m] = tuple(n)
+    agg = lambda vs: {"later_kev_in_windows_on_shortlist": sum(v[0] for v in vs), "in_safety_net": sum(v[1] for v in vs),
+                      "not_matched": sum(v[2] for v in vs)}
+    return {**both(per, agg), "every_positive": rows}
+
+
+def pd_ts(x):
+    import pandas as pd
+    return pd.Timestamp(x)
 
 
 # ------------------------------------------------------------------ deterministic (no Claude)
@@ -301,9 +363,12 @@ def main():
         if b and r["date"] not in first and r.get("seq", 1) == 1:
             first[r["date"]] = b
     res = {"label_rule": f"added to CISA KEV within {WINDOW_DAYS} days of publication; KEV catalog 2026.12.03 (downloaded 2026-12-04)",
-           "tuned_mornings_excluded": sorted(TUNED), "runs": [str(x) for x in a.runs], "briefs": len(first)}
+           "tuned_mornings_excluded": sorted(TUNED), "runs": [str(x) for x in a.runs], "briefs": len(first),
+           "injection_note": "22, 24 and 29 Sep were also used for injection tests, on COPIES of the data (fixture overlay); "
+                             "the main replay of those mornings used the clean NVD data and is included as is."}
     if first:
-        res.update(detection=detection(first, kev), agent_vs_model=agent_vs_model(first, kev))
+        res.update(detection=detection(first, kev), agent_vs_model=agent_vs_model(first, kev),
+                   window_positives=window_positives(first, kev))
     if runs:
         res.update(hallucination=hallucination(runs), consistency=consistency(runs), cost=cost(runs))
     if a.deterministic is not None:

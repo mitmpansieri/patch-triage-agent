@@ -72,6 +72,8 @@ Contents: brief, tiers, what changed, safety net, tickets with Approve/Reject, h
 Project-1-style sidebar where every number is dynamic (emergency patches/month, hours per patch, $/hour)
 and re-cuts the ranked shortlist in the page, showing hours and cost.
 - **Publishing rule:** interactive sessions publish the Artifact; `claude -p` runs only save HTML + JSON locally.
+  Since 2026-12-05 also the scheduled run saves locally only; the CISO publishes with `/publish-console` in
+  `publish_run/` (only the 4 Artifact tools). See SECURITY.md layer 12.
 - The 08:00 run uses a desktop-app Scheduled task and **ships DISABLED**, with documented steps to enable it.
 - **Never use the Claude Docs connector for the console.**
 
