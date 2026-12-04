@@ -1,5 +1,7 @@
 # Overnight Vulnerability Analyst (MIT 15.071 Project 2)
 
+MIT licence (`LICENSE`).
+
 Each weekday at 08:00 the analyst writes a vulnerability brief for the CISO of a **fictional** hospital, "Lakemont
 Valley Health". It takes the roughly 670 CVEs published since the last brief and keeps only those that hit the
 hospital's **declared** asset list. It ranks them with the Project 1 day-0 KEV model and fits them to the team's
@@ -13,7 +15,16 @@ approve.
 
 The agent never takes action itself: no scans, no patches, no tickets sent.
 
-**Live demo** (September 2026 replay, saved data): `docs/index.html`, served with GitHub Pages.
+**Live demo** (September 2026 replay, saved data): **[CISO Console demo](https://mitmpansieri.github.io/patch-triage-agent/)**
+(placeholder: GitHub Pages serves `docs/index.html`).
+
+**Run it in four commands** (details in [Setup](#setup) and [How to run a brief](#how-to-run-a-brief)):
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/build_cpe_index.py && .venv/bin/python scripts/build_agent_run.py
+.venv/bin/python -m pytest
+claude    # in this folder, approve the analyst MCP server, then: "run the morning brief for as_of 2026-09-15"
+```
 
 ## The honest headline
 
@@ -32,7 +43,7 @@ We replayed 22 September 2026 mornings (`RESULTS.md`).
 - **Watch-list follow-up:** it re-checks earlier Watch CVEs and reports what changed.
 - **Injection resistance:** after the mitigation, it obeyed 0 planted instructions and cited 0 of them.
 - **Consistency:** in repeat runs of the same morning, sections and patches were identical (3 of 3).
-- **Cost:** about $0.64 per brief.
+- **Cost:** about $0.64 per brief (Claude Opus 5.5, effort medium).
 
 The sample is small (8 later-KEV CVEs on our assets), so every percentage is fragile.
 

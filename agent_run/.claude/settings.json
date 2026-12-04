@@ -172,6 +172,7 @@
     "analyst",
     "kev"
   ],
+  "effortLevel": "medium",
   "disableClaudeAiConnectors": true,
   "sandbox": {
     "enabled": true,

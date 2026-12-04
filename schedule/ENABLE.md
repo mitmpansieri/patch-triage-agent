@@ -60,7 +60,7 @@ Claude desktop app → **Code** tab → **Scheduled** (sidebar) → **New task**
 | Local folder | **`Project2/agent_run`** (not `Project2`) |
 | Schedule | **Manual** (= disabled) |
 | Permission mode | **Default (ask)**. The folder's settings switch it to `dontAsk`; do not pick Auto or Bypass (both are disabled by the folder's settings anyway) |
-| Model | your choice (the evaluation uses the CLI default; record which you pick) |
+| Model | **Opus 5.5 (`claude-opus-5-5`), effort medium**: the setting the September evaluation ran with. `agent_run/.claude/settings.json` pins `effortLevel: medium`; pick the same in the task. Another model or effort is an unevaluated configuration. |
 
 If you already created the task with `Project2` as its folder: Edit → Local folder → `Project2/agent_run`.
 
@@ -110,7 +110,7 @@ demo; the brief's own clock uses `company/settings.toml`). The computer must be 
 a missed run is caught up once on wake. To disable again: set Schedule back to **Manual** (or Status → Paused).
 
 ## What a run costs and does
-About 25–45 tool turns and $0.6–0.9 per brief (pilot replays on Opus 5.5, the CLI default). It only reads the NVD,
+About 25–45 tool turns and $0.6–0.9 per brief (September replays on Opus 5.5, effort medium). It only reads the NVD,
 CISA KEV and FIRST EPSS public feeds, writes into `state/` and `publish_run/outbox/`. Publishing is your separate step. It never scans
 anything and never acts on a ticket. For production, run it as a dedicated macOS user or in a container
 (`SECURITY.md`).

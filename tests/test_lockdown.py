@@ -234,3 +234,16 @@ def test_write_publish_copy_writes_console_and_slug_into_outbox(tmp_path, monkey
     out = console.write_publish_copy(html, st)
     assert out == tmp_path / "outbox" / "console.html" and out.read_text() == "<html>console</html>"
     assert json.loads((tmp_path / "outbox" / "artifact.json").read_text()) == {"slug": "abc"}   # the slug only
+
+
+def test_publish_session_switches_project_mcp_servers_off():
+    s = json.loads((ROOT / "publish_run" / ".claude" / "settings.json").read_text())
+    assert s["enableAllProjectMcpServers"] is False and s["enabledMcpjsonServers"] == []
+    assert set(s["disabledMcpjsonServers"]) == {"analyst", "kev"}
+    assert {d["serverName"] for d in s["deniedMcpServers"]} == {"analyst", "kev"}
+    assert not (ROOT / "publish_run" / ".mcp.json").exists()
+
+
+def test_effort_is_pinned_to_the_evaluated_setting():
+    assert S["effortLevel"] == "medium"
+    assert '"--effort", EFFORT' in (ROOT / "eval" / "replay.py").read_text() and 'EFFORT = "medium"' in (ROOT / "eval" / "replay.py").read_text()

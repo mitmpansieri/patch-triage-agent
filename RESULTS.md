@@ -10,7 +10,11 @@ All numbers come from `eval/results.json` (built by `eval/metrics.py`), `eval/in
 - **Consistency:** 3 clean mornings (10, 17, 23 Sep) run 2 more times each, in fresh state folders
   (`eval/runs/consistency_*`).
 - **How each run was set up:**
-  - `claude -p`, model `claude-opus-5-5` (the CLI default, as in the pilot and injection runs);
+  - `claude -p`, model `claude-opus-5-5` (the CLI default, as in the pilot and injection runs), **effort
+    `medium`**. No `--effort` flag, `effortLevel` setting or `CLAUDE_CODE_EFFORT_LEVEL` was set, so each run used
+    Opus 5.5's documented default, medium (docs: model-config). The run logs do not print the level; this is
+    read from the configuration, not from the logs. Since 2026-12-06 `eval/replay.py` passes `--effort medium`
+    and `agent_run/` settings pin `effortLevel: medium`, so later runs and the 08:00 task use the same setting;
   - started from the locked-down `agent_run/` folder: only the analyst tools and Skill, no Bash, web or file
     edits, `dontAsk` mode;
   - the server clock was fixed to each morning (`ANALYST_AS_OF`), so nothing dated later could reach the agent.

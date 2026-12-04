@@ -73,6 +73,9 @@ def settings() -> dict:
         },
         "enableAllProjectMcpServers": False,
         "enabledMcpjsonServers": ["analyst", "kev"],
+        # Pinned to what the September evaluation actually ran (2026-12-06): Opus 5.5 at its default effort, medium
+        # (https://code.claude.com/docs/en/model-config). A project-settings effortLevel is honoured for Opus 5.5.
+        "effortLevel": "medium",
         "disableClaudeAiConnectors": True,                   # claude.ai connectors (Outlook, Teams, Gmail ...) not loaded
         "sandbox": {                                         # shell commands only (Bash is denied anyway): defence in depth
             "enabled": True,
@@ -115,7 +118,14 @@ def publish_settings() -> dict:
                      *[f"mcp__claude-artifacts__{t}" for t in ARTIFACT_DENIED],
                      *[f"mcp__{x}" for x in PUBLISH_DENIED_SERVERS], *[f"mcp__{x}__*" for x in PUBLISH_DENIED_SERVERS]],
         },
+        # Project MCP servers OFF here (2026-12-06): publish_run/ has no .mcp.json, and these make sure analyst/kev are
+        # never even attempted. disabledMcpjsonServers "still rejects the server" from any settings file, in every
+        # permission mode; deniedMcpServers blocks a server by name from any source
+        # (https://code.claude.com/docs/en/mcp, https://code.claude.com/docs/en/settings).
         "enableAllProjectMcpServers": False,
+        "enabledMcpjsonServers": [],
+        "disabledMcpjsonServers": ["analyst", "kev"],
+        "deniedMcpServers": [{"serverName": "analyst"}, {"serverName": "kev"}],
         "disableClaudeAiConnectors": True,
     }
 

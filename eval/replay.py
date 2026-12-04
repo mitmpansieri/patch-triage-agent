@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PY = ROOT / ".venv" / "bin" / "python"
 PROMPT = "Run the morning brief for as_of {d}."
+EFFORT = "medium"     # = what the September runs used (Opus 5.5 default; no flag was passed then), pinned 2026-12-06
 ALLOWED = ["mcp__analyst", "Skill"]                # nothing else: no Bash, no file tools, no web
 RUN_DIR = ROOT / "agent_run"
 SETTINGS = RUN_DIR / ".claude" / "settings.json"
@@ -67,7 +68,7 @@ def run_morning(d: str, folder: Path, state: Path, model: str | None, budget: fl
                                       "args": [str(ROOT / "mcp_server" / "server.py")], "env": env}}}
     (folder / "mcp.json").write_text(json.dumps(cfg, indent=2))
     cmd = ["claude", "-p", PROMPT.format(d=d), "--strict-mcp-config", "--mcp-config", str(folder / "mcp.json"),
-           "--allowedTools", *ALLOWED, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
+           "--allowedTools", *ALLOWED, "--effort", EFFORT, "--output-format", "stream-json", "--verbose", "--no-session-persistence",
            "--max-budget-usd", str(budget), *lockdown_args()]
     if model:
         cmd += ["--model", model]

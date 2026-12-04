@@ -150,5 +150,18 @@
     ]
   },
   "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": [],
+  "disabledMcpjsonServers": [
+    "analyst",
+    "kev"
+  ],
+  "deniedMcpServers": [
+    {
+      "serverName": "analyst"
+    },
+    {
+      "serverName": "kev"
+    }
+  ],
   "disableClaudeAiConnectors": true
 }
