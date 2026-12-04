@@ -1,0 +1,113 @@
+{
+  "rows_p1": 1559,
+  "rows_p2": 1559,
+  "columns": {
+    "rank": {
+      "identical_rows": 1559
+    },
+    "cve_id": {
+      "identical_rows": 1559
+    },
+    "published": {
+      "identical_rows": 1559
+    },
+    "vendor": {
+      "identical_rows": 1559
+    },
+    "product": {
+      "identical_rows": 1559
+    },
+    "cna": {
+      "identical_rows": 1559
+    },
+    "cna_status": {
+      "identical_rows": 1559
+    },
+    "cna_cvss": {
+      "identical_rows": 1559,
+      "max_abs_diff": 0.0
+    },
+    "cvss_vector": {
+      "identical_rows": 1559
+    },
+    "score": {
+      "identical_rows": 1559,
+      "max_abs_diff": 0.0
+    },
+    "percentile": {
+      "identical_rows": 1559,
+      "max_abs_diff": 0.0
+    },
+    "probability_%": {
+      "identical_rows": 1559,
+      "max_abs_diff": 0.0
+    },
+    "x_base_rate": {
+      "identical_rows": 1559,
+      "max_abs_diff": 0.0
+    },
+    "decision": {
+      "identical_rows": 1559
+    },
+    "notes": {
+      "identical_rows": 1559
+    },
+    "reason_1": {
+      "identical_rows": 1559
+    },
+    "reason_2": {
+      "identical_rows": 1559
+    },
+    "reason_3": {
+      "identical_rows": 1559
+    }
+  },
+  "same_columns": true,
+  "all_identical": true,
+  "day": "2026-09-08",
+  "snapshot": "p1_source/data/nvd_tool_cache/day_20260908.json.gz",
+  "p1_kev_file": "kev_20261120.csv",
+  "explain_top": 20,
+  "decisions": {
+    "MONITOR": 814,
+    "WATCH": 563,
+    "PATCH NOW": 182
+  },
+  "top5": [
+    {
+      "cve_id": "CVE-2026-12744",
+      "vendor": "Ivanti",
+      "product": "Neurons for ITSM",
+      "percentile": 99.9795312659912,
+      "decision": "PATCH NOW"
+    },
+    {
+      "cve_id": "CVE-2026-12745",
+      "vendor": "Ivanti",
+      "product": "Neurons for ITSM",
+      "percentile": 99.9795312659912,
+      "decision": "PATCH NOW"
+    },
+    {
+      "cve_id": "CVE-2026-83527",
+      "vendor": "Ivanti",
+      "product": "Sentry",
+      "percentile": 99.9795312659912,
+      "decision": "PATCH NOW"
+    },
+    {
+      "cve_id": "CVE-2026-82004",
+      "vendor": "Adobe",
+      "product": "Adobe Campaign Classic",
+      "percentile": 99.89765632995599,
+      "decision": "PATCH NOW"
+    },
+    {
+      "cve_id": "CVE-2026-26084",
+      "vendor": "Fortinet",
+      "product": "FortiSandbox",
+      "percentile": 99.77484392590318,
+      "decision": "PATCH NOW"
+    }
+  ]
+}

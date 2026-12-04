@@ -1,0 +1,21 @@
+alias_vendor,alias_product,asset_id,source,note
+apache foundation,,A12,p1_clean_vendor,"""Apache Software Foundation"" after Project 1 cleaning (605 training CVEs)"
+progress coproration,,A06,p1_clean_vendor,NVD typo seen in Project 1 training data
+zoom video communications,,A17,p1_clean_vendor,106 training CVEs
+jenkins project,,A24,p1_clean_vendor,668 training CVEs
+linux kernel organization,,A21,p1_clean_vendor,
+linux kernel,,A21,p1_clean_vendor,
+wordpress org,,A19,p1_clean_vendor,
+wordpress foundation,,A19,p1_clean_vendor,
+vmware tanzu,,A05,kev_alias,Project 1 KEV_VENDOR_ALIASES
+paloaltonetworks,,A08,cpe_spelling,CPE/KEV spelling
+gehealthcare,,A23,cpe_spelling,CPE spelling
+cna:psirt@fortinet.com,,A01,p1_clean_vendor,vendor not stated; Fortinet's own CNA
+cna:security@vmware.com,,A05,p1_clean_vendor,vendor not stated; VMware's own CNA (188 training CVEs)
+cna:security@mozilla.org,,A15,p1_clean_vendor,vendor not stated; Mozilla's own CNA
+cloud software group,,A02,ciso,Citrix owner; NetScaler advisories
+broadcom,,A05,ciso,VMware owner
+Linux,Linux,A21,ciso,"the kernel CNA writes vendor ""Linux"", product ""Linux"""
+Citrix,NetScaler Gateway,A02,ciso,same appliance as NetScaler ADC
+Cloud Software Group,NetScaler ADC,A02,ciso,
+Microsoft,Microsoft 365 Apps for Enterprise,A25,ciso,

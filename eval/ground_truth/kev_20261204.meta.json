@@ -1,0 +1,10 @@
+{
+  "file": "kev_20261204.json",
+  "source": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+  "downloaded_at": "2026-12-04T03:46:54Z",
+  "catalogVersion": "2026.12.03",
+  "dateReleased": "2026-12-03T17:50:29.3601Z",
+  "count": 1811,
+  "sha256": "cf802584edacc12bcf938fd46d9d7ee7c4c892e6a7abc677ab9e3198fa71b54f",
+  "label_rule": "positive = CVE added to KEV within 60 days of its NVD publication (same window for every replayed morning)"
+}

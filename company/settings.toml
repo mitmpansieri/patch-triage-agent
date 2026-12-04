@@ -1,0 +1,17 @@
+# Company profile settings. The CISO edits this file. Every number here is also adjustable in the CISO Console sidebar.
+company = "Lakemont Valley Health (FICTIONAL demo hospital)"
+timezone = "America/New_York"
+brief_time = "08:00"                 # weekday brief time, local
+emergency_patches_per_month = 8      # capacity: out-of-cycle patches the team can do per month
+hours_per_patch = 6
+cost_per_hour_usd = 120
+investigate_top = 15                 # CVEs Claude investigates in depth each morning
+tiebreak_band_pct = 1.0              # CVEs within the same 1-point percentile band are ordered by exposure, then criticality
+
+[due_days]                           # calendar days from the brief to the due date
+patch_now = 7
+watch = 30
+
+[safety_net]                         # "Not in your inventory but extremely high risk"
+min_percentile = 99.5                # vs Project 1's July 2026 reference month
+max_items = 5

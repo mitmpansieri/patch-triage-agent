@@ -1,0 +1,29 @@
+asset_id,vendor,product,exposure,criticality,owner_team,cpe,notes
+A01,Fortinet,FortiOS,internet-facing,high,Network,fortinet:fortios,SSL-VPN for remote clinicians
+A02,Citrix,NetScaler ADC,internet-facing,high,Network,citrix:netscaler_application_delivery_controller*;citrix:netscaler_gateway*;citrix:application_delivery_controller*,
+A03,Microsoft,Exchange Server,internet-facing,high,Messaging,microsoft:exchange_server*,
+A04,Microsoft,Windows Server,internal,high,Infrastructure,microsoft:windows_server*,
+A05,VMware,ESXi,internal,high,Infrastructure,vmware:esxi*,
+A06,Progress,MOVEit Transfer,internet-facing,high,Data Exchange,progress:moveit_transfer*,lab results transfer
+A07,Ivanti,Connect Secure,internet-facing,high,Network,ivanti:connect_secure*;pulsesecure:pulse_connect_secure*,
+A08,Palo Alto Networks,PAN-OS,internet-facing,high,Network,paloaltonetworks:pan-os*,
+A09,Cisco,IOS XE,internal,medium,Network,cisco:ios_xe*,
+A10,Veeam,Backup & Replication,internal,high,Infrastructure,veeam:veeam_backup*replication*;veeam:backup*replication*,
+A11,Oracle,Database Server,internal,high,Database,oracle:database_server*,
+A12,Apache,Tomcat,internal,medium,Applications,apache:tomcat*,
+A13,Atlassian,Confluence Data Center,internal,medium,IT Service,atlassian:confluence*,
+A14,Google,Chrome,internal,medium,Endpoint,google:chrome,
+A15,Mozilla,Firefox,internal,low,Endpoint,mozilla:firefox*,
+A16,Adobe,Acrobat Reader,internal,medium,Endpoint,adobe:acrobat_reader*;adobe:acrobat;adobe:acrobat_dc*,
+A17,Zoom,Workplace,internal,low,Endpoint,zoom:workplace*;zoom:zoom*,telehealth
+A18,SonicWall,SMA 100,internet-facing,medium,Network,sonicwall:sma_100*,
+A19,WordPress,WordPress,internet-facing,medium,Web,wordpress:wordpress,patient portal website
+A20,OpenSSL,OpenSSL,internal,medium,Infrastructure,openssl:openssl,
+A21,Linux,Linux kernel,internal,medium,Infrastructure,linux:linux_kernel,
+A22,Philips,IntelliSpace,internal,high,Clinical Engineering,philips:intellispace*,imaging
+A23,GE HealthCare,Centricity,internal,high,Clinical Engineering,gehealthcare:centricity*;ge:centricity*,
+A24,Jenkins,Jenkins,internal,low,Applications,jenkins:jenkins,
+A25,Microsoft,Office,internal,medium,Endpoint,microsoft:office;microsoft:office_long_term_servicing_channel*;microsoft:365_apps*,
+A26,Apple,iOS and iPadOS,internal,medium,Endpoint,apple:iphone_os*;apple:ipados*,clinician iPhones and iPads
+A27,Apple,macOS,internal,low,Endpoint,apple:macos*;apple:mac_os_x*,
+A28,Red Hat,Enterprise Linux,internal,high,Infrastructure,redhat:enterprise_linux*,EHR application servers

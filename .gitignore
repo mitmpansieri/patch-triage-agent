@@ -1,0 +1,26 @@
+# secrets
+.env
+*.env
+
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+data/cache/
+
+# read-only Project 1 clone (p1_model/ holds the copied subset + PROVENANCE.md)
+p1_source/
+
+# feasibility test cache
+test_mcp/kev_cache.json
+
+# local Claude settings
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# evaluation run folders (logs, replay state); results are summarised into eval/RESULTS.md
+eval/runs/
+.claude/settings.local.json

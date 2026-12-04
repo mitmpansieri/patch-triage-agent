@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "kev": {
+      "type": "stdio",
+      "command": "/Users/michaelpansieri/Documents/AI Edge/Project2/.venv/bin/python",
+      "args": [
+        "/Users/michaelpansieri/Documents/AI Edge/Project2/test_mcp/kev_server.py"
+      ],
+      "env": {}
+    },
+    "analyst": {
+      "type": "stdio",
+      "command": "/Users/michaelpansieri/Documents/AI Edge/Project2/.venv/bin/python",
+      "args": [
+        "/Users/michaelpansieri/Documents/AI Edge/Project2/mcp_server/server.py"
+      ],
+      "env": {}
+    }
+  }
+}
