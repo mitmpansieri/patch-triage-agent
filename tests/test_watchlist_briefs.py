@@ -141,9 +141,42 @@ def test_ticket_is_draft_with_owner_and_due_date():
                            {"CVE-2026-1000"}, prof, t("2026-09-15"), None)
 
 
+def _brief_file(brief_id, replay):
+    from analyst import config
+    d = config.state_dir() / "briefs"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{brief_id}.json").write_text(json.dumps({"brief_id": brief_id, "provenance": {"replay": replay}}))
+
+
+def test_pilot_decisions_never_spend_the_live_budget():
+    """Regression (scheduled test, 2026-12-04): approving a patch on the September PILOT brief in the console
+    counted against December's live emergency budget."""
+    from analyst import capacity, decisions
+    prof = profile.load()
+    dec = t("2026-12-07")                                     # a live Monday morning in December
+    _brief_file("2026-09-08", replay=True)                    # replayed pilot brief shown in the console
+    _brief_file("2026-12-04", replay=False)                   # real live brief
+    pilot = [{"key": "2026-09-09__patch__A25", "kind": "patch", "decision": "approved", "asset_id": "A25",
+              "decided_at": "2026-12-04T15:45:26Z"},          # brief not in this state folder at all
+             {"key": "2026-09-08__patch__A01", "kind": "patch", "decision": "approved", "asset_id": "A01",
+              "decided_at": "2026-12-04T15:46:00Z"}]          # replay brief
+    r = decisions.record(pilot, prof, dec)
+    assert set(r["modes"].values()) == {"replay"}
+    assert capacity.budget(prof, dec)["used_before"] == 0
+    live = [{"key": "2026-12-04__patch__A10", "kind": "patch", "decision": "approved", "asset_id": "A10",
+             "decided_at": "2026-12-04T16:00:00Z"}]
+    assert decisions.record(live, prof, dec)["modes"] == {"2026-12-04__patch__A10": "live"}
+    assert capacity.budget(prof, dec)["used_before"] == 1
+    rows = capacity.approvals()
+    assert [(x["brief_id"], x["mode"]) for x in rows] == [("2026-09-09", "replay"), ("2026-09-08", "replay"),
+                                                          ("2026-12-04", "live")]
+    assert capacity.budget(prof, t("2027-01-04"))["used_before"] == 0          # a new month starts empty
+
+
 def test_record_decisions_validates_and_counts_capacity():
     from analyst import capacity, decisions
     prof = profile.load()
+    _brief_file("2026-09-15", replay=False)                    # a live brief in this state folder
     briefs.save_ticket({"cve_id": "CVE-2026-1000", "asset_id": "A01", "summary": "Patch FortiOS",
                         "evidence": ["score_cves: percentile 99.1"]}, {"CVE-2026-1000"}, prof, t("2026-09-15"), "2026-09-22")
     items = [

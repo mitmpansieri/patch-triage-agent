@@ -46,6 +46,9 @@ python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
   rows (A26-A28) were added after the first 15 Sep smoke test, before any labels; the list is frozen since.
   The evaluation therefore reports every metric with and without the mornings whose windows we inspected
   (2026-09-08, 2026-09-09, which holds the 8 Sep Patch Tuesday CVEs, and 2026-09-15).
+- **Other products of the same family can still match (not fixed on purpose):** in the first scheduled test
+  (2026-12-04) "Red Hat Directory Server" was matched as Red Hat Enterprise Linux (A28); Claude flagged it as a
+  weak match in the brief. The matcher was not changed for it, so the evaluation is not tuned on that case.
 - **Add-on rule, tuned on the old gold set (2026-12-05):** "a plugin / extension / add-on / theme / module of X is
   not X" (Jenkins plugins, WordPress plugins), with an exception for vendor support streams sold as add-ons (RHEL
   "Extended Update Support Long-Life Add-On"). Both were written after seeing the old 130 pairs' errors, so

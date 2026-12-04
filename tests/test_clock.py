@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from analyst import clock
 
@@ -58,3 +59,31 @@ def test_clamp_date_with_lag():
     assert str(d) == "2026-09-14" and note
     d, note = clock.clamp_date(None, as_of, TZ, lag_days=1)
     assert str(d) == "2026-09-14" and not note
+
+
+# ------------------------------------------------------------------ weekends (America/New_York, not UTC)
+NY = "America/New_York"
+
+
+@pytest.mark.parametrize("utc,weekend", [
+    ("2026-12-04T13:00:00Z", False),   # Fri 08:00 New York
+    ("2026-12-05T03:30:00Z", False),   # Fri 22:30 New York = already SATURDAY in UTC: still a weekday here
+    ("2026-12-05T13:00:00Z", True),    # Sat 08:00 New York
+    ("2026-12-06T13:00:00Z", True),    # Sun 08:00 New York
+    ("2026-12-07T04:30:00Z", True),    # Sun 23:30 New York = Monday in UTC: still the weekend here
+    ("2026-12-07T13:00:00Z", False),   # Mon 08:00 New York
+])
+def test_weekends_are_skipped_in_new_york_time(utc, weekend):
+    ts = clock.parse_ts(utc, NY)
+    assert (clock.weekend_note(ts, NY) is not None) == weekend
+
+
+def test_server_skips_weekend_brief(monkeypatch):
+    import importlib, sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mcp_server"))
+    server = importlib.import_module("server")
+    r = server.fetch_new_cves(as_of="2026-12-05")               # Saturday 08:00 New York
+    assert r["weekend"] is True and r["count"] == 0 and "Saturday" in r["summary"]
+    s = server.save_brief(headlines=["a", "b", "c"], investigations=[], what_changed=[], uncertainties=[], as_of="2026-12-06")
+    assert s["weekend"] is True and s["saved"] is False

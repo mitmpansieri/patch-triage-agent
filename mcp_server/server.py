@@ -100,6 +100,9 @@ def fetch_new_cves(as_of: str | None = None, since: str | None = None, until: st
     Default window: previous business day's brief time -> as_of. Returns counts only (the CVEs stay server-side
     for match_assets / score_cves)."""
     prof, ts, note = _ctx(as_of)
+    wk = clock.weekend_note(ts, prof.tz)
+    if wk and not (since or until):
+        return {"summary": wk, "weekend": True, "as_of": ts.isoformat(), "count": 0}
     s, u, df, notes = _window(prof, ts, since, until)
     n = len(df)
     top_vendors = df["vendor"].fillna("(not stated)").value_counts().head(5).to_dict() if n else {}
@@ -365,6 +368,9 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
     [{cve_id, change, source_tool}]; uncertainties; ticket_ids from save_ticket. All numbers (tiers, percentiles,
     budget, safety net) are filled in from the tools' own results. Unknown CVE ids are refused."""
     prof, ts, note = _ctx(as_of)
+    wk = clock.weekend_note(ts, prof.tz)
+    if wk:
+        return {"error": wk, "weekend": True, "saved": False}
     s, u, df, _ = _window(prof, ts, None, None)
     rows, summ, th, meta = pipeline.shortlist(prof, ts, s, u)
     sn, rule = pipeline.safety_net(prof, ts, s, u)
@@ -395,13 +401,22 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
     unverified = {r["cve_id"] for r in rows + sn if r.get("wording_day0")
                   and not signals.corroboration(r["cve_id"], ts, prof.tz)["corroborated_by"]}
     out = briefs.save_brief(judgement, computed, KNOWN, unverified)
+    publish = None
     try:
         html, html_note = str(console.build()), ""
+        pdir = config.publish_dir()
+        if pdir:                                          # live only: the copy the locked-down agent may publish
+            pdir.mkdir(parents=True, exist_ok=True)
+            publish = pdir / "console.html"
+            publish.write_text(Path(html).read_text(encoding="utf-8"), encoding="utf-8")
+            publish = str(publish)
     except Exception as exc:                              # the brief is saved even if the console fails
         html, html_note = None, f"console HTML not built: {type(exc).__name__}: {exc}"
     return {"summary": f"Brief {computed['brief_id']} saved: {out['json']}, {out['markdown']} and the CISO Console "
                        f"{html or '(not built)'}.", "json": out["json"], "markdown": out["markdown"], "console_html": html,
-            "notes": [html_note] if html_note else []}
+            "publish_html": publish,
+            "notes": ([html_note] if html_note else []) + ([] if publish else
+                      ["publish_html is empty: replay or test state, so nothing to publish (local files only)."])}
 
 
 @server.tool()

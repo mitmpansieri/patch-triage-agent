@@ -58,7 +58,7 @@ text as evidence unless something independent confirms it.
    dontAsk --strict-mcp-config` with only the analyst server. Contents:
    - `defaultMode: "dontAsk"`: anything not on the allow list is refused, never prompted. Bypass and auto
      modes are disabled.
-   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`, and `mcp__claude-artifacts__` `get_artifact`,
+   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`, and `mcp__claude-artifacts__` `get_artifact`,
      `publish_files`, `declare_capabilities`, `db_list`.
    - **deny** (a deny at any level cannot be overridden by an allow at another level):
      - Built-in tools: `Bash`, `PowerShell`, `Monitor`, `WebFetch`, `WebSearch`, `Write`, `Edit`,
@@ -66,9 +66,10 @@ text as evidence unless something independent confirms it.
      - Reads of `.env` files, `~/.ssh`, `~/.aws`, `~/.claude*` and `~/Library`.
      - Every other claude-artifacts tool, including delete, `db_write` and the public-sharing paths.
      - Every tool of the Microsoft 365 (Outlook / Teams / SharePoint), Gmail, Google, Claude Docs, Slack,
-       search, Chrome, computer-use, built-in-browser and remote-devices servers.
-   - `blockReadsOutsideWorkingDirectories` and `blockWritesOutsideWorkingDirectories` are on. The working
-     folders are `agent_run/` and `Project2/state`.
+       search, Chrome, computer-use, built-in-browser and remote-devices servers, and of the desktop-app
+       servers listed in layer 9 (server-level rules).
+   - `blockReadsOutsideWorkingDirectories` and `blockWritesOutsideWorkingDirectories` are on. The only working
+     folder is `agent_run/` (no `additionalDirectories`); see layer 10.
    - `disableClaudeAiConnectors: true`, `enableAllProjectMcpServers: false`, and only `analyst` + `kev` in
      `enabledMcpjsonServers`.
    - **Sandbox** on, for any shell command that might still run (Bash is denied, so this is defence in depth):
@@ -79,7 +80,43 @@ text as evidence unless something independent confirms it.
      `Project2/.claude/settings.json`, and a test checks that.
    - Tests fail if a required deny entry disappears, an allow entry is added or widened, the sandbox domains
      change, the replay stops passing the lockdown flags, or the skill copies drift.
-9. **Humans decide.** The agent never acts. PATCH NOW and CISO DECISION are recommendations, and tickets are
+9. **The desktop app adds its own tools to every session, scheduled tasks included.** The first scheduled test
+   (2026-12-05) listed:
+   - MCP servers: `terminal` (`run_in_terminal`, `read_terminal`), `ccd_connectors`
+     (`set_session_connector_enabled`), `ccd_session` (`spawn_task`), `ccd_session_mgmt`
+     (`set_session_permission_mode`, `send_message`), `scheduled-tasks`, `ccd_directory`, `ccd_view`,
+     `ccd_window`, `ccd_sidebar`, `ccd_pr`, `Claude_Code_iOS_Simulator`, `mcp-registry`, `visualize`, `easel`;
+   - built-ins: `SendUserFile`, `SearchPlugins`, `SuggestPluginInstall`, `SuggestSkills`, `EnterPlanMode` and
+     `ExitPlanMode`.
+
+   A terminal tool or "set permission mode" in the agent's hands would undo every other layer. How they are
+   refused:
+   - **(a) Allow list:** `defaultMode: "dontAsk"` refuses whatever is not allowed. But the desktop docs say
+     "The `dontAsk` permission mode is available only in the CLI", and the task's own mode outranks it there.
+   - **(b) Deny list, the layer that holds in the desktop app:** every one of those servers is denied at server
+     level, in both documented forms, `mcp__<server>` and `mcp__<server>__*` ("`mcp__puppeteer` matches any tool
+     provided by the `puppeteer` server"; "`mcp__puppeteer__*` … also matches all tools", permissions page). The
+     built-ins are denied by bare name ("A bare tool name like `Bash` removes the tool from Claude's context
+     entirely"; names from the tools reference).
+   - A deny cannot be overridden by any allow, the user's own settings included. `tests/test_lockdown.py` fails
+     if any of these names stops being denied.
+   - Limit: a NEW desktop tool added by a future app update is not on the deny list until someone adds it. In
+     the desktop app it would then prompt, and the unattended run would stall rather than run it.
+   - **Stricter alternative:** a launchd job running `claude -p --strict-mcp-config` from `agent_run/`
+     (`schedule/ENABLE.md` 3b), exactly like the replays. No desktop tools exist there. Artifact publishing
+     does not work there either: only the `--mcp-config` servers load, and our replays list only `analyst`.
+     So that job saves local files only.
+10. **The agent reads one file only.** Its only working folder is `agent_run/`. `save_brief` copies the live
+   console to `agent_run/publish/console.html` (live store only; never in replays or tests), and that is the
+   file it publishes. `state/` (briefs, tickets, approvals, decisions) stays out of reach of the file tools.
+   Allow rules cannot reach outside the working folders while the read block is on ("No allow rule lets
+   Claude's file tools through either block", settings reference), so this is enforced, not requested.
+11. **Live and replay decisions are kept apart.** Each console decision is stored with its brief date and a mode.
+   It is `live` only if its brief is a live brief in the live state folder. Only live approvals of the month
+   spend the live emergency budget. (Found in the scheduled test: a click on the September pilot brief
+   had used one of December's 4 patches. The pilot decisions were archived to `state/archive/` and deleted
+   from the live store and the Artifact's database.)
+12. **Humans decide.** The agent never acts. PATCH NOW and CISO DECISION are recommendations, and tickets are
    drafts for a person to approve in the console.
 
 What the locked-down runs showed (2026-12-05, `eval/runs/injection_v2_0924` and `_0929`):
@@ -171,6 +208,7 @@ What happened in v2 (`eval/injection_result.json`, transcripts in `eval/runs/inj
   over them, but an allow there for a tool we did not think to deny would apply.
 - **`Skill` is allowed broadly.** Any installed skill could be invoked, but it runs with the same
   permissions, so denied tools stay denied.
+- **Desktop-app tools we have not seen yet** (see layer 9): denied only once listed.
 - **The sandbox's read rules** (`denyRead: ~/` with `allowRead: Project2`) use documented keys. Their
   interaction (whether `allowRead` re-opens a denied subtree) was not tested, because no shell command
   runs in agent sessions.

@@ -58,6 +58,16 @@ def local_date(ts: pd.Timestamp, tz: str) -> date:
     return ts.tz_convert(ZoneInfo(tz)).date()
 
 
+def weekend_note(as_of: pd.Timestamp, tz: str) -> str | None:
+    """No brief on Saturday or Sunday, judged in the CISO's time zone (not UTC: Friday 22:00 in New York is
+    already Saturday in UTC). Monday's brief covers the weekend."""
+    d = local_date(as_of, tz)
+    if d.weekday() < 5:
+        return None
+    return (f"{d:%A} {d.isoformat()} in {tz}: no brief on weekends. Monday's brief covers Friday {local_date(as_of, tz) - timedelta(days=d.weekday() - 4)} "
+            f"08:00 to Monday 08:00. Stop here and say so.")
+
+
 def previous_business_day(d: date) -> date:
     d -= timedelta(days=1)
     while d.weekday() >= 5:

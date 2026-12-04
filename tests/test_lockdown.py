@@ -23,8 +23,16 @@ MUST_DENY = {"Bash", "WebFetch", "WebSearch", "Write", "Edit", "NotebookEdit", "
              "mcp__outlook__*", "mcp__teams__*", "mcp__sharepoint__*",
              "mcp__claude-artifacts__delete_artifact", "mcp__claude-artifacts__db_write",
              "mcp__claude-artifacts__publish_version", "mcp__claude-artifacts__edit_version",
-             "PublishPlugin", "ShareOnboardingGuide", "SendFeedback", "CronCreate", "RemoteTrigger"}
-EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "mcp__claude-artifacts__get_artifact",
+             "PublishPlugin", "ShareOnboardingGuide", "SendFeedback", "CronCreate", "RemoteTrigger",
+             # desktop-app built-ins seen in the scheduled session (2026-12-05)
+             "SendUserFile", "SearchPlugins", "SuggestPluginInstall", "SuggestSkills", "EnterPlanMode", "ExitPlanMode",
+             "Read(./.claude/**)"}
+# desktop-app MCP server families seen in the scheduled session: both server-level forms must be denied
+DESKTOP_SERVERS = {"terminal", "ccd_connectors", "ccd_session", "ccd_session_mgmt", "scheduled-tasks", "ccd_directory",
+                   "ccd_view", "ccd_window", "ccd_sidebar", "ccd_pr", "Claude_Code_iOS_Simulator", "mcp-registry",
+                   "visualize", "easel"}
+MUST_DENY |= {f"mcp__{x}" for x in DESKTOP_SERVERS} | {f"mcp__{x}__*" for x in DESKTOP_SERVERS}
+EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "Read(./publish/**)", "mcp__claude-artifacts__get_artifact",
                "mcp__claude-artifacts__publish_files", "mcp__claude-artifacts__declare_capabilities",
                "mcp__claude-artifacts__db_list"}
 
@@ -33,6 +41,18 @@ EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "mcp__claude-artifacts
 def test_deny_list_is_not_weakened():
     missing = MUST_DENY - set(P["deny"])
     assert not missing, f"deny list weakened, missing: {sorted(missing)}"
+
+
+@pytest.mark.parametrize("tool", ["mcp__terminal__run_in_terminal", "mcp__terminal__read_terminal",
+                                  "mcp__ccd_connectors__set_session_connector_enabled", "mcp__ccd_session__spawn_task",
+                                  "mcp__ccd_session_mgmt__set_session_permission_mode", "mcp__ccd_session_mgmt__send_message",
+                                  "mcp__scheduled-tasks__update_scheduled_task", "mcp__ccd_window__open_session_in",
+                                  "mcp__visualize__anything", "mcp__easel__anything", "mcp__mcp-registry__search"])
+def test_desktop_app_tools_are_denied(tool):
+    """Every desktop-app tool seen in the scheduled session is matched by a server-level deny rule."""
+    server = tool.split("__")[1]
+    assert f"mcp__{server}" in P["deny"] and f"mcp__{server}__*" in P["deny"]
+    assert not any(a.startswith(f"mcp__{server}") for a in P["allow"])
 
 
 def test_allow_list_is_exactly_the_agent_tools():
@@ -45,7 +65,7 @@ def test_permission_mode_and_scope_limits():
     assert P["defaultMode"] == "dontAsk"
     assert P["disableBypassPermissionsMode"] == "disable" and P["disableAutoMode"] == "disable"
     assert P["blockReadsOutsideWorkingDirectories"] is True and P["blockWritesOutsideWorkingDirectories"] is True
-    assert all(Path(d).resolve().is_relative_to(ROOT) for d in P["additionalDirectories"])
+    assert "additionalDirectories" not in P            # the agent's only working folder is agent_run/ (not state/)
     assert S["disableClaudeAiConnectors"] is True and S["enableAllProjectMcpServers"] is False
     assert set(S["enabledMcpjsonServers"]) == {"analyst", "kev"}
 
@@ -151,3 +171,15 @@ def test_kev_server_fetches_only_its_constant():
     reqs = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "Request"]
     assert reqs and all(isinstance(r.args[0], ast.Name) and r.args[0].id == "KEV_URL" for r in reqs)
     assert 'KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"' in src
+
+
+def test_publish_copy_only_from_the_live_store(tmp_path, monkeypatch):
+    """The locked-down agent publishes agent_run/publish/console.html; replays and test/eval state never write it."""
+    from analyst import config
+    monkeypatch.delenv("ANALYST_PUBLISH_DIR", raising=False)
+    assert config.publish_dir() is None                                  # tests use a tmp state folder
+    monkeypatch.setenv("ANALYST_STATE_DIR", str(ROOT / "state"))
+    assert config.publish_dir() == RUN / "publish"                       # live store
+    monkeypatch.setenv("ANALYST_AS_OF", "2026-09-24")
+    assert config.publish_dir() is None                                  # replay clock: never
+    assert (RUN / "publish").resolve().is_relative_to(RUN.resolve())

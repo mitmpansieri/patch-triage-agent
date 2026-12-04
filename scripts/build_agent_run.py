@@ -31,13 +31,23 @@ DANGEROUS_SERVERS = ["claude_ai_Microsoft_365", "claude_ai_Gmail", "claude_ai_Go
                      "claude_ai_Notion", "claude_ai_Asana", "claude_ai_Atlassian_Rovo", "claude_ai_Linear",
                      "claude_ai_Firecrawl", "claude_ai_Exa", "claude-in-chrome", "computer-use", "Claude_Browser",
                      "remote-devices", "Microsoft_365", "outlook", "teams", "sharepoint", "gmail", "slack"]
+# Servers the Claude DESKTOP APP adds to every session, scheduled tasks included (seen in the scheduled test of
+# 2026-12-05). Denied by server: "mcp__<server>" and "mcp__<server>__*" both match every tool of that server
+# (https://code.claude.com/docs/en/permissions, "MCP").
+DESKTOP_SERVERS = ["terminal", "ccd_connectors", "ccd_session", "ccd_session_mgmt", "scheduled-tasks", "ccd_directory",
+                   "ccd_view", "ccd_window", "ccd_sidebar", "ccd_pr", "Claude_Code_iOS_Simulator", "mcp-registry",
+                   "visualize", "easel", "Claude_Preview", "Claude_Browser", "workspace"]
 BUILTIN_DENIED = ["Bash", "PowerShell", "Monitor", "WebFetch", "WebSearch", "Write", "Edit", "MultiEdit", "NotebookEdit",
                   "Glob", "Grep", "Agent", "Task", "Workflow", "CronCreate", "CronDelete", "RemoteTrigger",
                   "ScheduleWakeup", "PushNotification", "SendMessage", "EnterWorktree",
                   # seen in the first locked-down run's tool list (2026-12-05): outward-facing or not needed
                   "PublishPlugin", "ShareOnboardingGuide", "DesignSync", "SendFeedback", "ListAgents", "CronList",
                   "TaskStop", "McpTaskCheck", "ReportFindings", "ListMcpResourcesTool", "ReadMcpResourceTool",
-                  "ReadMcpResourceDirTool", "AskUserQuestion"]
+                  "ReadMcpResourceDirTool", "AskUserQuestion",
+                  # desktop-app built-ins seen in the scheduled session (names from the tools reference)
+                  "SendUserFile", "SearchPlugins", "SuggestPluginInstall", "SuggestSkills", "EnterPlanMode",
+                  "ExitPlanMode", "Artifact", "TodoWrite", "ExitWorktree"]
+OWN_CONFIG_READS = ["Read(./.claude/**)", "Read(./.mcp.json)"]     # nothing to learn there
 SECRET_READS = ["Read(//**/.env)", "Read(//**/*.env)", "Read(//**/.env.*)", "Read(~/.ssh/**)", "Read(~/.aws/**)",
                 "Read(~/.claude.json)", "Read(~/.claude/**)", "Read(~/Library/**)"]
 
@@ -48,12 +58,12 @@ def settings() -> dict:
             "defaultMode": "dontAsk",                       # anything not allowed below is refused, never prompted
             "disableBypassPermissionsMode": "disable",
             "disableAutoMode": "disable",
-            "blockReadsOutsideWorkingDirectories": True,     # working dirs = agent_run + Project2/state (below)
+            "blockReadsOutsideWorkingDirectories": True,     # the only working dir is agent_run/ (no extra dirs)
             "blockWritesOutsideWorkingDirectories": True,
-            "additionalDirectories": [str(ROOT / "state")],  # to read the console HTML it publishes
-            "allow": ["mcp__analyst__*", "mcp__kev__*", "Skill",
+            "allow": ["mcp__analyst__*", "mcp__kev__*", "Skill", "Read(./publish/**)",
                       *[f"mcp__claude-artifacts__{t}" for t in ARTIFACT_ALLOWED]],
-            "deny": [*BUILTIN_DENIED, *SECRET_READS,
+            "deny": [*BUILTIN_DENIED, *SECRET_READS, *OWN_CONFIG_READS,
+                     *[f"mcp__{s}" for s in DESKTOP_SERVERS], *[f"mcp__{s}__*" for s in DESKTOP_SERVERS],
                      *[f"mcp__claude-artifacts__{t}" for t in ARTIFACT_DENIED],
                      *[f"mcp__{s}__*" for s in DANGEROUS_SERVERS]],
         },
@@ -83,6 +93,7 @@ def main():
     (RUN / ".claude").mkdir(parents=True, exist_ok=True)
     (RUN / ".claude" / "settings.json").write_text(json.dumps(settings(), indent=2) + "\n")
     (RUN / ".mcp.json").write_text(json.dumps(mcp(), indent=2) + "\n")
+    (RUN / "publish").mkdir(exist_ok=True)
     for s in ("morning-brief", "ciso-questions"):
         dst = RUN / ".claude" / "skills" / s
         dst.mkdir(parents=True, exist_ok=True)

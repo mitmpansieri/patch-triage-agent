@@ -8,12 +8,21 @@ Docs: https://code.claude.com/docs/en/desktop-scheduled-tasks
 Agent runs are locked down in configuration, not only in the prompt (see `SECURITY.md`). The lockdown lives in
 `agent_run/.claude/settings.json`, which only applies to sessions started IN `agent_run/`. The development chat
 runs from `Project2/` and is not affected. `agent_run/` holds:
-- `.claude/settings.json`: `defaultMode: dontAsk` (anything not allowed is refused, never prompted); allow =
-  `mcp__analyst__*`, `mcp__kev__*`, `Skill`, and the 4 claude-artifacts tools; deny = Bash, WebFetch, WebSearch,
-  Write/Edit, Agent, reads of `.env` / `~/.ssh` / `~/.aws`, every other claude-artifacts tool, and the Outlook /
-  Teams / SharePoint / Gmail / Google / Chrome / computer-use / browser / remote-devices servers;
-  reads and writes blocked outside the working folders; claude.ai connectors off; Claude Code's sandbox on
-  (network: NVD, CISA, FIRST only).
+- `.claude/settings.json`: an ALLOW-LIST model. `defaultMode: dontAsk` means anything not allowed is refused,
+  never prompted, in the CLI. allow = `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`, and the
+  4 claude-artifacts tools.
+  deny, as a second layer (152 rules), covers:
+  - Bash, WebFetch, WebSearch, Write/Edit, Agent, plan mode, and reads of `.env` / `~/.ssh` / `~/.aws`;
+  - every other claude-artifacts tool;
+  - the Outlook / Teams / SharePoint / Gmail / Google / Chrome / computer-use / browser / remote-devices servers;
+  - every DESKTOP-APP server seen in the scheduled test (`terminal`, `ccd_*`, `scheduled-tasks`, `visualize`,
+    `easel`, `mcp-registry`, `Claude_Code_iOS_Simulator`), denied at server level;
+  - the desktop built-ins `SendUserFile`, `SearchPlugins`, `SuggestPluginInstall`, `SuggestSkills`.
+
+  Reads and writes are blocked outside `agent_run/`, claude.ai connectors are off, and Claude Code's sandbox is
+  on (network: NVD, CISA, FIRST only).
+- `publish/console.html`: written by `save_brief` in live runs only. It is the one file the agent reads and
+  publishes; `state/` stays unreadable to it.
 - `.mcp.json`: the `analyst` and `kev` servers only.
 - `.claude/skills/`: exact copies of the two skills (regenerate with `.venv/bin/python scripts/build_agent_run.py`;
   a test fails if they drift).
@@ -52,17 +61,28 @@ whether the task folder's own `.claude/settings.json` and `.mcp.json` are loaded
    but tell Claude Code.
 
 ## 3. One test run (publishes the console once)
-With `dontAsk`, the run should NOT stop at permission prompts: a refused tool is reported, not asked. (If the
-task's own permission mode overrides the folder's `defaultMode`, which is undocumented, a tool outside the allow
-list would prompt and the run would stall. That is safe but not useful. Denied tools are refused in every mode.)
+The desktop docs say "The `dontAsk` permission mode is available only in the CLI", and the task's own mode
+outranks a project `defaultMode`. So in the desktop app the deny list does the work. A tool outside the allow
+list that is not denied would prompt, and the unattended run would stall: safe, but tell Claude Code which tool.
 Check:
-- `state/briefs/<today>.json` and `.md` exist and `state/console.html` was rebuilt;
+- `state/briefs/<today>.json` and `.md` exist, and `state/console.html` and `agent_run/publish/console.html` were
+  rebuilt;
 - the private CISO Console Artifact shows today's date;
 - the run's transcript has no refused-tool messages other than ones you expect.
 If the Artifact did not update, the claude-artifacts tools were not reachable from the scheduled session.
 This may be because `disableClaudeAiConnectors` also hides them (undocumented). The brief is still complete
 locally; publish from an interactive session ("publish today's console") and tell Claude Code, so the setting
 can be reviewed deliberately rather than loosened in a hurry.
+
+## 3b. Stricter alternative: a launchd job running `claude -p` (not set up; documented only)
+A macOS launchd agent can run, at 08:00 on weekdays:
+`cd Project2/agent_run && claude -p "Run the morning brief for today." --settings .claude/settings.json
+--setting-sources project,local --permission-mode dontAsk --strict-mcp-config --mcp-config .mcp.json
+--allowedTools mcp__analyst Skill`.
+That is exactly how the replays run, and there no desktop-app tool exists. But **Artifact publishing does
+not work there**: with `--strict-mcp-config` only the servers in `--mcp-config` load. Our replays' first event
+lists `mcp_servers: [analyst]` and no claude-artifacts tools. That job would save the brief and the local console
+HTML only, which is our rule for `claude -p` runs anyway. Publishing would then happen in an interactive session.
 
 ## 4. Enable (only when you decide to)
 Task detail page → **Edit** → Schedule **Weekdays**, time **08:00** (local time = America/New_York for the

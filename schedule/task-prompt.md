@@ -1,5 +1,6 @@
 Run the CISO morning brief for the FICTIONAL demo hospital (Lakemont Valley Health) for today, using the
-`morning-brief` skill, then publish the CISO Console as the skill's "Publishing (Console)" section says
+`morning-brief` skill, then publish the CISO Console (the file `save_brief` returns as `publish_html`, in
+`agent_run/publish/`) as the skill's "Publishing (Console)" section says
 (update the existing private "CISO Console" Artifact; never change who can see it).
 
 Rules for this unattended run (the folder's `.claude/settings.json` enforces them; these lines only repeat them):

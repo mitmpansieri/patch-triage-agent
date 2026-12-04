@@ -15,12 +15,16 @@ Rules (agreed 2026-12-03, sections reshaped 2026-12-04):
 Ordering: by risk band (percentile in bands of `tiebreak_band_pct`, default 1 point), then exposure
 (internet-facing first), then criticality (high first), then exact score. When the tiebreak moves a CVE ahead
 of a higher-scoring one, the reason is written next to it.
-Used capacity = approvals recorded in the state folder (approvals.csv) BEFORE as_of in as_of's month.
+Used capacity = approvals recorded in the state folder (approvals.csv) BEFORE as_of in as_of's month, of the
+SAME mode (2026-12-05): a live brief counts only approvals of live briefs, a replay only approvals of replayed
+briefs. (A click on a September pilot brief in the console must never spend December's live budget.) Rows
+without a mode (written before this rule) are not counted.
 """
 from __future__ import annotations
 
 import csv
 import math
+from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -47,22 +51,39 @@ def approvals() -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def record_approval(approved_at: str, ticket_id: str, cve_id: str, asset_id: str) -> None:
+def current_mode() -> str:
+    """'replay' when the server's clock is fixed to a past morning (ANALYST_AS_OF), else 'live'."""
+    return "replay" if config.replay_as_of() else "live"
+
+
+APPROVAL_COLUMNS = ["approved_at", "ticket_id", "cve_id", "asset_id", "brief_id", "mode"]
+
+
+def record_approval(approved_at: str, ticket_id: str, cve_id: str, asset_id: str, brief_id: str = "",
+                    mode: str | None = None) -> None:
     path = config.state_dir() / "approvals.csv"
+    if path.exists():
+        with path.open(newline="") as f:
+            header = next(csv.reader(f), [])
+        if header != APPROVAL_COLUMNS:                 # old 4-column file: keep it, start a new one
+            path.rename(path.with_name(f"approvals_old_format_{datetime.now(timezone.utc):%Y%m%dT%H%M%S}.csv"))
     new = not path.exists()
     with path.open("a", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["approved_at", "ticket_id", "cve_id", "asset_id"])
-        w.writerow([approved_at, ticket_id, cve_id, asset_id])
+            w.writerow(APPROVAL_COLUMNS)
+        w.writerow([approved_at, ticket_id, cve_id, asset_id, brief_id, mode or current_mode()])
 
 
 def used_this_month(as_of: pd.Timestamp, tz: str) -> int:
     """Emergency patches used this month before as_of: one per asset per day (approvals of several CVEs on the
     same asset on the same day are one vendor update)."""
     month = clock.local_date(as_of, tz).strftime("%Y-%m")
+    mode = current_mode()
     used = set()
     for a in approvals():
+        if a.get("mode") != mode:
+            continue
         ts = pd.Timestamp(a["approved_at"])
         ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts
         if ts < as_of and clock.local_date(ts, tz).strftime("%Y-%m") == month:

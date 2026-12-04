@@ -4,6 +4,11 @@ In an interactive session Claude reads them from the Artifact's db and passes th
 DATA from a shared store, so every field is validated. Approved patches are appended to approvals.csv (which
 capacity.used_this_month counts, one patch per asset per day); tickets get the decision as their status.
 The agent still takes no action: recording a human's decision is bookkeeping.
+
+Mode (2026-12-05): each decision stores its brief date (from the key) and a mode. It is 'live' only when this
+server runs live AND the brief it refers to exists in this state folder as a live brief (provenance.replay false);
+anything else (a pilot / replay brief shown in the console, an unknown brief) is 'replay'. Only live decisions of
+the month spend the live emergency budget (capacity.used_this_month).
 """
 from __future__ import annotations
 
@@ -20,6 +25,17 @@ KEY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}__(patch|disagreement)__[A-Za-z0-9-]{1,4
 
 def _path():
     return config.state_dir() / "decisions.json"
+
+
+def mode_of(brief_id: str) -> str:
+    if capacity.current_mode() == "replay":
+        return "replay"
+    p = config.state_dir() / "briefs" / f"{brief_id}.json"
+    try:
+        live = p.exists() and json.loads(p.read_text())["provenance"].get("replay") is False
+    except (ValueError, KeyError, TypeError):
+        live = False
+    return "live" if live else "replay"
 
 
 def load() -> dict:
@@ -40,7 +56,8 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
             ts = ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
             if ts > as_of:
                 raise ValueError(f"decided_at {ts.isoformat()} is after as_of")
-            rec = {"key": key, "kind": kind, "decision": dec, "decided_at": ts.isoformat(), "brief_id": key[:10]}
+            rec = {"key": key, "kind": kind, "decision": dec, "decided_at": ts.isoformat(), "brief_id": key[:10],
+                   "mode": mode_of(key[:10])}
             if kind == "patch":
                 aid = str(d.get("asset_id", ""))
                 if not prof.asset(aid):
@@ -63,11 +80,14 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
         have[key] = rec
         done.append(key)
         if kind == "patch" and dec == "approved":
-            capacity.record_approval(rec["decided_at"], rec["ticket_id"] or "", (rec["cves"] or [""])[0], rec["asset_id"])
+            capacity.record_approval(rec["decided_at"], rec["ticket_id"] or "", (rec["cves"] or [""])[0], rec["asset_id"],
+                                     brief_id=rec["brief_id"], mode=rec["mode"])
         if kind == "patch" and rec["ticket_id"]:
             t = briefs.load_ticket(rec["ticket_id"])
             if t:
                 t.update(status=dec, approved_by="CISO (console)" if dec == "approved" else None, decided_at=rec["decided_at"])
                 (config.state_dir() / "tickets" / f"{t['ticket_id']}.json").write_text(json.dumps(t, indent=2))
     _path().write_text(json.dumps(have, indent=2))
-    return {"recorded": done, "unchanged": skipped, "errors": errors, "total": len(have)}
+    return {"recorded": done, "unchanged": skipped, "errors": errors, "total": len(have),
+            "modes": {k: have[k]["mode"] for k in done},
+            "note": "only 'live' approvals of live briefs count against this month's live emergency budget"}

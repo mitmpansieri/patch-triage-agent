@@ -32,6 +32,19 @@ def state_dir() -> Path:
     return _dir("ANALYST_STATE_DIR", ROOT / "state")
 
 
+def publish_dir() -> Path | None:
+    """Where save_brief puts the ONE file an agent run may read and publish: agent_run/publish/console.html.
+    The locked-down agent can read only inside agent_run/, never state/. Only the LIVE store is copied there:
+    replays (ANALYST_AS_OF) and any other state folder (tests, eval runs) never touch it, unless
+    ANALYST_PUBLISH_DIR names a folder explicitly."""
+    env = os.environ.get("ANALYST_PUBLISH_DIR")
+    if env:
+        return Path(env)
+    if replay_as_of() or state_dir().resolve() != (ROOT / "state").resolve():
+        return None
+    return ROOT / "agent_run" / "publish"
+
+
 def cache_dir(sub: str = "") -> Path:
     base = _dir("ANALYST_CACHE_DIR", ROOT / "data" / "cache")
     if not sub:
