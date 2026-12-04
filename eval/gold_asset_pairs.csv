@@ -1,0 +1,131 @@
+pair_id,vendor,product,example_cve,expected_asset,note,stratum
+1,Apache Software Foundation,Apache Airflow Google provider,CVE-2026-81914,none,,random_100
+2,SUSE,SUSE Liberty Linux 9,CVE-2026-44950,none,SUSE Liberty Linux is a RHEL clone by another vendor,random_100
+3,Red Hat,Red Hat Enterprise Linux 9,CVE-2026-18743,A28,,random_100
+4,Red Hat,Red Hat Ansible Automation Platform 2.4 for RHEL 8,CVE-2026-84474,none,"runs on RHEL, not RHEL",random_100
+5,Microsoft,Entra,CVE-2026-83711,none,,random_100
+6,Red Hat,Red Hat Quay 3,CVE-2026-85469,none,,random_100
+7,jetmonsters,JetFormBuilder — Dynamic Blocks Form Builder,CVE-2026-12793,none,,random_100
+8,virtio-win,kvm-guest-drivers-windows,CVE-2026-46655,none,,random_100
+9,Mozilla,Thunderbird,CVE-2026-84118,none,Thunderbird is not Firefox,random_100
+10,Red Hat,Red Hat Process Automation 7,CVE-2026-10832,none,,random_100
+11,Red Hat,Red Hat Enterprise Linux 8.8 Telecommunications Update Service,CVE-2026-84268,A28,,random_100
+12,Unknown,WPForms,CVE-2026-74991,none,,random_100
+13,Red Hat,Red Hat Cost Management On-Premise 1,CVE-2026-78408,none,,random_100
+14,Red Hat,Red Hat Directory Server 12.2 E4S for RHEL 9,CVE-2026-76560,none,runs on RHEL,random_100
+15,icegram,"Email Subscribers & Newsletters – Email Marketing, Post Notifications & Newsletter Plugin for WordPress",CVE-2026-12757,none,"WordPress plugin, not WordPress core",random_100
+16,Google,Chrome,CVE-2026-84323,A14,,random_100
+17,Acronis,Acronis Backup extension for Plesk,CVE-2026-87886,none,,random_100
+18,anyquery,github.com/julien040/anyquery/plugins/chrome,CVE-2026-47252,none,,random_100
+19,Red Hat,Red Hat build of Apache Camel 4 for Quarkus 3,CVE-2026-84218,none,,random_100
+20,Microsoft,Microsoft Office LTSC 2021,CVE-2026-70125,A25,,random_100
+21,Red Hat,Red Hat AMQ Clients,CVE-2026-93488,none,,random_100
+22,Jenkins Project,Jenkins Warnings Plugin,CVE-2026-92134,none,"Jenkins plugin, not Jenkins core",random_100
+23,Jenkins Project,Jenkins Parameterized Remote Trigger Plugin,CVE-2026-84676,none,"Jenkins plugin, not Jenkins core",random_100
+24,Red Hat,streams for Apache Kafka 3,CVE-2026-96740,none,,random_100
+25,rabbitmq,rabbitmq-server,CVE-2026-66070,none,,random_100
+26,libXfont,libXfont,CVE-2026-44950,none,,random_100
+27,Adobe,Adobe Experience Manager 6.5 LTS,CVE-2026-84397,none,,random_100
+28,Open Source Robotics Foundation,Robot Operating System 2 (ROS 2),CVE-2024-42002,none,,random_100
+29,SUSE,SUSE Linux Enterprise Server 15 SP6-LTSS,CVE-2026-44950,none,,random_100
+30,Microsoft,Microsoft 365 Copilot's Business Chat,CVE-2026-78501,none,Copilot is not the Office apps,random_100
+31,parse-community,parse-server,CVE-2026-100631,none,,random_100
+32,Cisco,Cisco Secure Firewall Management Center (FMC),CVE-2026-20331,none,,random_100
+33,Unknown,Temporary Login Without Password,CVE-2026-77752,none,,random_100
+34,chenhg5,cc-connect,CVE-2026-92801,none,,random_100
+35,Dell,Dell OpenManage Server Administrator Managed Node for RHEL 9.4,CVE-2026-66269,none,agent for RHEL,random_100
+36,Delinea,Secret Server (On-Prem),CVE-2026-19117,none,,random_100
+37,Apache Software Foundation,Apache Doris,CVE-2026-31377,none,,random_100
+38,Cisco,Cisco Catalyst SD-WAN Manager,CVE-2026-76504,none,,random_100
+39,Microsoft,Microsoft Copilot Studio,CVE-2026-80098,none,,random_100
+40,IBM,App Connect Enterprise,CVE-2026-81832,none,,random_100
+41,CODESYS,Edge Gateway for Windows,CVE-2026-76992,none,"product for Windows, not Windows Server",random_100
+42,Seetong,T8108,CVE-2026-100886,none,,random_100
+43,Red Hat,Red Hat Directory Server 12.6 EUS for RHEL 9,CVE-2026-19843,none,,random_100
+44,Apache Software Foundation,Apache Artemis,CVE-2026-49362,none,,random_100
+45,Red Hat,Red Hat build of Debezium 3,CVE-2026-89058,none,,random_100
+46,specialk,"Simple Ajax Chat – Add a Fast, Secure Chat Box",CVE-2026-81825,none,,random_100
+47,Apache Software Foundation,Apache Airflow Keycloak provider,CVE-2026-76186,none,,random_100
+48,B&R Industrial Automation GmbH,mapp Services,CVE-2026-79679,none,,random_100
+49,Manacle Technologies,Multi-tenant ERP System,CVE-2026-84147,none,,random_100
+50,_DeLeeuw_,Share-one-Drive | OneDrive & SharePoint plugin for WordPress,CVE-2026-93031,none,,random_100
+51,Red Hat,Red Hat Satellite 6.19 for RHEL 9,CVE-2026-42784,none,runs on RHEL,random_100
+52,SUSE,SUSE Linux Enterprise Server 15 SP7,CVE-2026-44950,none,,random_100
+53,Microsoft,Microsoft Copilot,CVE-2026-55946,none,,random_100
+54,horilla,horilla-hr,CVE-2026-63431,none,,random_100
+55,Imprivata,Imprivata Enterprise Access Management,CVE-2026-82356,none,,random_100
+56,Red Hat,Red Hat OpenShift Container Platform 4.18,CVE-2026-49329,none,OpenShift is not RHEL,random_100
+57,Optimole,Optimole,CVE-2026-102375,none,,random_100
+58,designthemes,"DT LMS – elearning,  WordPress LMS Plugin",CVE-2026-11355,none,"WordPress plugin, not WordPress core",random_100
+59,SEPPmail AG,SEPPmail Secure Email Gateway (SEG),CVE-2026-84831,none,,random_100
+60,Google,OSV-SCALIBR,CVE-2026-102252,none,,random_100
+61,Google,MCP Toolbox for Databases,CVE-2026-102242,none,,random_100
+62,Red Hat,Red Hat OpenShift Container Platform 4,CVE-2026-18743,none,,random_100
+63,Microsoft,Microsoft Fabric,CVE-2026-70178,none,,random_100
+64,IBM,DataStage on Cloud Pak for Data,CVE-2026-80378,none,,random_100
+65,zopefoundation,RestrictedPython,CVE-2026-76825,none,,random_100
+66,eat-pray-ai,yutu,CVE-2026-50158,none,,random_100
+67,litespeedtech,LiteSpeed Web Server,CVE-2026-93903,none,,random_100
+68,axllent,mailpit,CVE-2026-84697,none,,random_100
+69,Red Hat,Red Hat OpenShift AI 3.4,CVE-2026-96512,none,,random_100
+70,Red Hat,Red Hat build of Apicurio Registry 3,CVE-2026-81829,none,,random_100
+71,ash-project,ash,CVE-2026-82734,none,,random_100
+72,Red Hat,Red Hat Enterprise Linux 8.4 Extended Update Support Long-Life Add-On,CVE-2026-84268,A28,,random_100
+73,Bosch Sensortec,BME690 SensorAPI (C),CVE-2026-42806,none,,random_100
+74,Apache Software Foundation,Apache MINA,CVE-2026-47321,none,,random_100
+75,openremote,openremote,CVE-2026-49439,none,,random_100
+76,Red Hat,Red Hat Ansible Automation Platform 2.6,CVE-2026-84470,none,,random_100
+77,Unidata,netcdf-c,CVE-2026-86095,none,,random_100
+78,Red Hat,Red Hat OpenShift Container Platform 4.15,CVE-2026-49329,none,,random_100
+79,NVIDIA,ConnectX LTS24,CVE-2025-33207,none,,random_100
+80,Apache Software Foundation,Apache Sling XSS,CVE-2026-73192,none,,random_100
+81,Dell,Dell OpenManage Server Administrator Managed Node for SLES 15,CVE-2026-66269,none,,random_100
+82,Red Hat,Red Hat Certificate System 9,CVE-2026-11873,none,,random_100
+83,Cisco,Cisco Nexus Dashboard,CVE-2026-20322,none,,random_100
+84,MyPresta,Google Merchant Center Feed,CVE-2026-85520,none,,random_100
+85,Arista Networks,VeloCloud Edge,CVE-2026-86108,none,,random_100
+86,Dell,Secure Connect Gateway 5.0 - Appliance,CVE-2026-61409,none,,random_100
+87,Citrix,Citrix Workspace app for Windows,CVE-2026-78547,none,Workspace app is not NetScaler,random_100
+88,Adobe,Adobe Campaign Classic,CVE-2026-73369,none,,random_100
+89,Red Hat,StreamsHub Console for Apache Kafka®,CVE-2026-96740,none,,random_100
+90,Dell,OpenManage Server Administrator Managed Node for Ubuntu 22.04,CVE-2026-81438,none,,random_100
+91,Unknown,"WPvivid — Backup, Migration & Staging",CVE-2026-82182,none,,random_100
+92,Red Hat,Red Hat Satellite 6.18 for RHEL 9,CVE-2026-42784,none,,random_100
+93,Shenzhen Dbit Network Equipment,T-CPE301K 4G Mini WiFi Router,CVE-2026-7192,none,,random_100
+94,Red Hat,Red Hat Enterprise Linux AI (RHEL AI) 3,CVE-2026-87742,none,"RHEL AI appliance image, a different product",random_100
+95,HP Inc.,HP Linux Imaging and Printing Software (HPLIP),CVE-2026-91097,none,,random_100
+96,Unknown,Secure Custom Fields,CVE-2026-92403,none,,random_100
+97,Reader Tools,PDF Reader App,CVE-2026-84852,none,,random_100
+98,Palo Alto Networks,Cortex XDR Broker VM,CVE-2026-0304,none,Cortex XDR is not PAN-OS,random_100
+99,WordPress,WordPress,CVE-2026-87902,A19,,random_100
+100,codesupplyco,Powerkit – Supercharge your WordPress Site,CVE-2026-2390,none,,random_100
+101,Red Hat,Red Hat Enterprise Linux 8.4 Advanced Mission Critical Update Support,CVE-2026-84268,A28,,declared_vendor_and_product_word_30
+102,Cisco,Cisco IOS XR Software,CVE-2026-20274,none,IOS XR is not IOS XE,declared_vendor_and_product_word_30
+103,Red Hat,Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 9,CVE-2026-86404,none,runs on RHEL,declared_vendor_and_product_word_30
+104,Palo Alto Networks,PAN-OS,CVE-2026-0308,A08,,declared_vendor_and_product_word_30
+105,Jenkins Project,Jenkins OWASP Dependency-Check Plugin,CVE-2026-92136,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+106,Jenkins Project,Jenkins Gradle Plugin,CVE-2026-92132,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+107,Jenkins Project,Jenkins,CVE-2026-84645,A24,,declared_vendor_and_product_word_30
+108,Red Hat,Red Hat Enterprise Linux 6,CVE-2026-18743,A28,,declared_vendor_and_product_word_30
+109,Jenkins Project,Jenkins Customizable Header Plugin,CVE-2026-84673,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+110,Apple,iOS and iPadOS,CVE-2026-86950,A26,,declared_vendor_and_product_word_30
+111,Jenkins Project,Jenkins Bitbucket Push and Pull Request Plugin,CVE-2026-92139,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+112,Jenkins Project,Jenkins Pipeline: Groovy Libraries Plugin,CVE-2026-84663,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+113,Red Hat,Red Hat Enterprise Linux 8,CVE-2026-18743,A28,,declared_vendor_and_product_word_30
+114,Apache Software Foundation,Apache Tomcat,CVE-2026-73581,A12,,declared_vendor_and_product_word_30
+115,Jenkins Project,Jenkins TICS Plugin,CVE-2026-84675,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+116,Red Hat,Red Hat JBoss Enterprise Application Platform 7,CVE-2026-86404,none,JBoss EAP is not RHEL,declared_vendor_and_product_word_30
+117,Jenkins Project,Jenkins GitLab Plugin,CVE-2026-84664,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+118,Red Hat,Red Hat Enterprise Linux for NVIDIA 26,CVE-2026-81627,A28,RHEL variant (same product),declared_vendor_and_product_word_30
+119,Jenkins Project,Jenkins Robot Framework Plugin,CVE-2026-92137,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+120,Red Hat,Red Hat Enterprise Linux 8.6 Advanced Mission Critical Update Support,CVE-2026-84268,A28,,declared_vendor_and_product_word_30
+121,Jenkins Project,Jenkins Pipeline: Multibranch Plugin,CVE-2026-92130,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+122,Jenkins Project,Jenkins Allure Plugin,CVE-2026-84669,none,"Jenkins plugin, not Jenkins core",declared_vendor_and_product_word_30
+123,Microsoft,Microsoft Edge for Windows,CVE-2026-70341,none,"Edge browser, not Windows Server",declared_vendor_and_product_word_30
+124,Jenkins Project,Jenkins update-center2,CVE-2026-84677,none,"Jenkins update-center tool, not Jenkins core",declared_vendor_and_product_word_30
+125,Red Hat,Red Hat Enterprise Linux 6 Extended Lifecycle Support  - EXTENSION,CVE-2026-18922,A28,,declared_vendor_and_product_word_30
+126,Red Hat,Red Hat JBoss Enterprise Application Platform 8.1,CVE-2026-89058,none,JBoss EAP is not RHEL,declared_vendor_and_product_word_30
+127,Citrix NetScaler,ADC,CVE-2026-88771,A02,vendor written as 'Citrix NetScaler',declared_vendor_and_product_word_30
+128,Red Hat,Red Hat Enterprise Linux 9.4 Update Services for SAP Solutions,CVE-2026-84268,A28,,declared_vendor_and_product_word_30
+129,Red Hat,Red Hat JBoss Enterprise Application Platform 7.4.25,CVE-2026-101292,none,JBoss EAP is not RHEL,declared_vendor_and_product_word_30
+130,Red Hat,Red Hat Enterprise Linux 8.6 Extended Update Support Long-Life Add-On,CVE-2026-84268,A28,,declared_vendor_and_product_word_30

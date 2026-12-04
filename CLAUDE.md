@@ -36,6 +36,10 @@ On demand, the CISO asks questions in Claude. **Answers must come from tool call
 - **Agent vs model:** the model ranks; Claude may recommend another tier (promote/demote) with reasons citing tool
   output; the brief and console show every disagreement; the CISO decides. The brief stores both rankings (model
   and agent-adjusted) so the evaluation can test whether the investigation adds value.
+- **Capacity unit (2026-12-05):** one emergency patch = one vendor update on one asset per day; CISO decision max 5
+  patches. Brief markdown: Watch/Monitor = counts + top 10; full lists in the console.
+- **Evaluation disclosure:** the matcher was adjusted after inspecting 8 and 15 Sep (no labels). Report every metric
+  with and without the mornings 2026-09-08, 2026-09-09 and 2026-09-15. Do not tune on `eval/gold_asset_pairs.csv`.
 - **Matching is product-level:** a declared vendor's other products are never assets (retrieval layer only for
   unknown vendor spellings). Checked on 8 and 15 Sep: no vendor-only matches (`eval/matching_breakdown.json`).
 - **Safety net:** unmatched CVEs ≥ 99.5th percentile vs the July 2026 reference month, max 5.
@@ -97,6 +101,6 @@ precision/recall on ~100 hand-checked name pairs; cost per brief. **Report failu
 - Never write into `p1_source/` (run Project 1 code only with `python -I -B`; see `p1_model/verify_equivalence.py`).
 
 ## Layout
-`analyst/` tools (plain Python) · `mcp_server/server.py` MCP wrappers (13 tools) · `p1_model/` copied scorer +
+`analyst/` tools (plain Python) · `mcp_server/server.py` MCP wrappers (15 tools) · `console/` page template · `p1_model/` copied scorer +
 PROVENANCE.md · `company/` profile · `state/` live outputs · `data/cache/` downloads · `eval/` replays + ground truth ·
 `.claude/skills/morning-brief`, `.claude/skills/ciso-questions` · `scripts/` one-off data builders · `tests/`.

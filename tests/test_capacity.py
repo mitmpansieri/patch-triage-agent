@@ -11,8 +11,9 @@ def prof():
     return profile.load()
 
 
-def row(cve, pct, score, exposure="internal", crit="medium"):
-    return {"cve_id": cve, "percentile": pct, "score": score, "exposure": exposure, "criticality": crit}
+def row(cve, pct, score, exposure="internal", crit="medium", asset=None):
+    return {"cve_id": cve, "percentile": pct, "score": score, "exposure": exposure, "criticality": crit,
+            "asset_id": asset or "X-" + cve}                 # default: every CVE on its own asset
 
 
 TH = {"patch_now_percentile": 95.77, "watch_percentile": 81.01}
@@ -23,6 +24,7 @@ def test_settings_capacity_is_derived_from_team_hours(prof):
     s = prof.settings
     assert int(4 * 140 * 0.5 * 0.25 / s["hours_per_patch"]) == s["emergency_patches_per_month"] == 4
     assert s["ciso_decision_max"] == 5 and s["patch_cycle"]["weekday"] == "Saturday"
+    assert "investigate_top" not in s["patch_cycle"] and s["investigate_top"] == 15      # TOML table placement
 
 
 def test_budget_rounds_up(prof):
@@ -62,6 +64,38 @@ def test_sections_patch_now_ciso_decision_next_cycle_watch_monitor(prof):
     summ = capacity.summary(out, prof, capacity.budget(prof, as_of))
     assert (summ["patch_now"], summ["ciso_decision"], summ["next_cycle"], summ["watch"], summ["monitor"]) == (1, 5, 2, 1, 1)
     assert summ["cost_if_all_ciso_decisions_approved"] == {"patches": 6, "hours": 96.0, "cost_usd": 11520.0}
+
+
+def test_one_patch_per_asset_fixes_all_its_cves(prof):
+    """Capacity in patches: 6 Windows Server CVEs = ONE patch; lower-tier CVEs on that asset are also fixed."""
+    as_of = clock.parse_ts("2026-09-08", TZ)
+    rows = [row(f"CVE-WS{i}", 99.5 - i * 0.1, 0.09 - i * 0.001, asset="A04") for i in range(6)]
+    rows += [row("CVE-FORTI", 99.45, 0.0855, exposure="internet-facing", crit="high", asset="A01")]
+    rows += [row(f"CVE-O{i}", 97.0 - i * 0.1, 0.05 - i * 0.001, asset=f"A{10 + i}") for i in range(7)]
+    rows += [row("CVE-WS-W", 85.0, 0.01, asset="A04")]
+    out = capacity.order_and_tier(rows, prof, as_of, limit=1, th=TH)
+    by = {r["cve_id"]: r for r in out}
+    pats = capacity.patches(out)
+    # band 99: FORTI (internet-facing, high) is ordered first -> P1 PATCH NOW; all six A04 CVEs -> P2 (CISO decision)
+    assert [(p["patch_id"], p["asset_id"], p["tier"], len(p["cves"])) for p in pats[:2]] == \
+        [("P1", "A01", "PATCH NOW", 1), ("P2", "A04", "CISO DECISION", 6)]
+    assert [p["tier"] for p in pats].count("CISO DECISION") == 5 and [p["tier"] for p in pats].count("NEXT CYCLE") == 3
+    assert {by[f"CVE-WS{i}"]["tier"] for i in range(6)} == {"CISO DECISION"}
+    assert by["CVE-WS-W"]["tier"] == "WATCH" and by["CVE-WS-W"]["also_fixed_by_patch"] == "P2"
+    assert pats[1]["also_fixes"] == ["CVE-WS-W"]
+    nxt = [p for p in pats if p["tier"] == "NEXT CYCLE"]
+    assert [by[p["cves"][0]]["cycle_rank"] for p in nxt] == [1, 2, 3]
+    summ = capacity.summary(out, prof, capacity.budget(prof, as_of))
+    assert (summ["patch_now"], summ["ciso_decision"], summ["next_cycle"]) == (1, 5, 3)
+    assert summ["cves"] == {"patch_now": 1, "ciso_decision": 10, "next_cycle": 3}
+    assert summ["today_cost"]["hours"] == 16.0
+
+
+def test_used_capacity_counts_one_patch_per_asset_per_day(prof):
+    for c in ("CVE-2026-0001", "CVE-2026-0002", "CVE-2026-0003"):
+        capacity.record_approval("2026-09-10T15:00:00Z", "T-x", c, "A04")             # one Windows update
+    capacity.record_approval("2026-09-11T15:00:00Z", "T-y", "CVE-2026-0004", "A04")    # another day
+    assert capacity.budget(prof, clock.parse_ts("2026-09-15", TZ))["used_before"] == 2
 
 
 def test_below_emergency_level_never_patch_now_even_with_spare_capacity(prof):

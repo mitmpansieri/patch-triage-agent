@@ -104,3 +104,22 @@ def test_retrieval_not_used_for_other_products_of_a_declared_vendor(prof):
     r = m.match_pair("Microsoft", "Microsoft SharePoint Server Subscription Edition")
     assert r["status"] == "none" and "not this product" in r["evidence"]
     assert m.match_pair("Microsoft", "Microsoft Exchange Server 2019 CU 14")["status"] == "matched"
+
+
+@pytest.mark.parametrize("vendor,product", [
+    ("Microsoft", "SQL Server 2022 on Windows Server"),
+    ("Veritas", "Backup Exec Agent for Windows Server"),
+    ("Trend Micro", "Deep Security Agent for Windows Server 2019"),
+])
+def test_product_running_on_an_asset_is_not_that_asset(prof, vendor, product):
+    """Audit 2026-12-05: another product 'for/on Windows Server' must not count as Windows Server."""
+    m = matching.matcher_for(prof)                          # with the retrieval layer, if the index is built
+    r = m.match_pair(vendor, product)
+    assert r["status"] == "none" or r.get("asset_id") != "A04", r
+
+
+def test_platform_rule_keeps_the_asset_named_first(m):
+    assert m.match_pair("Microsoft", "Windows Server 2019 for x64-based Systems")["asset_id"] == "A04"
+    assert m.match_pair("Mozilla", "Firefox for iOS")["asset_id"] == "A15"     # known gap, documented
+    assert matching.runs_on("deep security agent for windows server 2019", "windows server")
+    assert not matching.runs_on("windows server 2019 for x64 based systems", "windows server")

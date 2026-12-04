@@ -43,15 +43,15 @@ def test_morning_flow_over_mcp(tmp_path):
                ("kev_status", {"cve_id": "CVE-2024-3400"}),
                ("save_ticket", {"cve_id": "CVE-2099-0001", "asset_id": "A01", "summary": "x", "evidence": ["y"]}),
                ("match_assets", {"vendor": "Fortinet, Inc.", "product": "FortiOS 7.4"})], tmp_path)
-    assert len(out["_tools"]) == 13
+    assert len(out["_tools"]) == 15
     f = out["fetch_new_cves"]
     assert f["count"] == 726 and f["window"] == {"since": "2026-09-14T12:00:00+00:00", "until": "2026-09-15T12:00:00+00:00"}
     assert "replay clock" in " ".join(out["fetch_new_cves_2"]["notes"])     # clamped, not leaked
     assert out["fetch_new_cves_2"]["count"] == 726
     assert out["match_assets"]["counts"]["matched"] == 255
     sl = out["score_cves"]
-    sec = sl["sections"]
-    assert sl["budget"]["today_limit"] == 1 and sum(sec.values()) == 255
+    sec = {**sl["sections"]["patches"], **{k: v for k, v in sl["sections"]["cves"].items() if k in ("watch", "monitor")}}
+    assert sl["budget"]["today_limit"] == 1 and sum(sl["sections"]["cves"].values()) == 255
     # 15 Sep: no matched CVE reaches Project 1's PATCH NOW percentile (95.77) -> no emergency patch today
     assert sec["patch_now"] == sec["ciso_decision"] == sec["next_cycle"] == 0
     assert sl["shortlist"][0]["tier_label"] == "Watch" and sl["shortlist"][0]["reasons"]

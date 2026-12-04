@@ -1,0 +1,164 @@
+{
+  "strict": {
+    "pairs": 130,
+    "positives": 19,
+    "tp": 19,
+    "fp": 14,
+    "fn": 0,
+    "tn": 97,
+    "precision": 0.576,
+    "recall": 1.0
+  },
+  "lenient": {
+    "pairs": 130,
+    "positives": 19,
+    "tp": 19,
+    "fp": 18,
+    "fn": 0,
+    "tn": 93,
+    "precision": 0.514,
+    "recall": 1.0
+  },
+  "strict_errors": [
+    {
+      "pair_id": "22",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Warnings Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins warnings plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "23",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Parameterized Remote Trigger Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins parameterized remote trigger plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "94",
+      "vendor": "Red Hat",
+      "product": "Red Hat Enterprise Linux AI (RHEL AI) 3",
+      "expected": "none",
+      "got": "A28",
+      "status": "matched",
+      "evidence": "vendor 'red hat' ~ 'red hat' (100), product 'red hat enterprise linux ai rhel ai 3' ~ 'enterprise linux' (100)",
+      "note": "RHEL AI appliance image, a different product"
+    },
+    {
+      "pair_id": "105",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins OWASP Dependency-Check Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins owasp dependency check plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "106",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Gradle Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins gradle plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "109",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Customizable Header Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins customizable header plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "111",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Bitbucket Push and Pull Request Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins bitbucket push and pull request plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "112",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Pipeline: Groovy Libraries Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins pipeline groovy libraries plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "115",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins TICS Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins tics plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "117",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins GitLab Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins gitlab plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "119",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Robot Framework Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins robot framework plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "121",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Pipeline: Multibranch Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins pipeline multibranch plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "122",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins Allure Plugin",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins allure plugin' ~ 'jenkins' (100)",
+      "note": "Jenkins plugin, not Jenkins core"
+    },
+    {
+      "pair_id": "124",
+      "vendor": "Jenkins Project",
+      "product": "Jenkins update-center2",
+      "expected": "none",
+      "got": "A24",
+      "status": "matched",
+      "evidence": "vendor 'jenkins' ~ 'jenkins' (100), product 'jenkins update center2' ~ 'jenkins' (100)",
+      "note": "Jenkins update-center tool, not Jenkins core"
+    }
+  ]
+}

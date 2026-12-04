@@ -24,13 +24,13 @@ cost_per_hour_usd = 120              # loaded engineer cost incl. after-hours pr
 ciso_decision_max = 5                # emergency-level CVEs over today's limit shown for a CISO decision (the rest
                                      # go first into the next regular cycle; no decision needed)
 
+investigate_top = 15                 # CVEs Claude investigates in depth each morning
+tiebreak_band_pct = 1.0              # CVEs within the same 1-point percentile band are ordered by exposure, then criticality
+
 [patch_cycle]                        # the regular monthly maintenance window
 week_of_month = 3                    # third Saturday: 5-11 days after Microsoft's Patch Tuesday (2nd Tuesday),
 weekday = "Saturday"                 # time to test the month's vendor updates
 regular_hours_per_month = 210        # for reference (the cycle is not counted per CVE)
-
-investigate_top = 15                 # CVEs Claude investigates in depth each morning
-tiebreak_band_pct = 1.0              # CVEs within the same 1-point percentile band are ordered by exposure, then criticality
 
 [due_days]                           # calendar days from the brief to the due date
 patch_now = 7                        # emergency patches (and CISO-approved ones)

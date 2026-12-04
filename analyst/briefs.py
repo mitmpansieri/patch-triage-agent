@@ -132,14 +132,25 @@ def rankings(shortlist: list[dict], inv: dict) -> tuple[list[str], list[str]]:
     return model, agent
 
 
+def clean_json(x):
+    """NaN / inf -> None, so the JSON is valid for browsers (the console) as well as Python."""
+    if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))):
+        return None
+    if isinstance(x, dict):
+        return {k: clean_json(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean_json(v) for v in x]
+    return x
+
+
 def save_brief(judgement: dict, computed: dict, known: set[str]) -> dict:
     errors = validate_input(judgement, known)
     if errors:
         raise BriefError("; ".join(errors))
-    brief = assemble(judgement, computed)
+    brief = clean_json(json.loads(json.dumps(assemble(judgement, computed), default=str)))
     d = _dir("briefs")
     jp, mp = d / f"{brief['brief_id']}.json", d / f"{brief['brief_id']}.md"
-    jp.write_text(json.dumps(brief, indent=2, default=str))
+    jp.write_text(json.dumps(brief, indent=2, allow_nan=False))
     mp.write_text(render_markdown(brief))
     idx = [b for b in _index() if b["brief_id"] != brief["brief_id"]]
     idx.append({"brief_id": brief["brief_id"], "as_of": brief["as_of"], **brief["window"]})
@@ -162,7 +173,8 @@ def save_ticket(t: dict, known: set[str], prof, as_of: pd.Timestamp, due_date: s
     n = len(list(d.glob(f"T-{day}-*.json"))) + 1
     ticket = {"ticket_id": f"T-{day}-{n:02d}", "status": "draft", "created_as_of": as_of.isoformat(),
               "cve_id": cve, "asset_id": a["asset_id"], "asset": f"{a['vendor']} {a['product']}",
-              "owner_team": a["owner_team"], "due_date": due_date, "summary": t["summary"],
+              "owner_team": a["owner_team"], "due_date": due_date, "patch_id": t.get("patch_id"),
+              "covers": t.get("covers") or [cve], "summary": t["summary"],
               "evidence": t["evidence"], "approved_by": None, "note": "Draft: a human must approve; the agent takes no action."}
     (d / f"{ticket['ticket_id']}.json").write_text(json.dumps(ticket, indent=2))
     return ticket
@@ -190,24 +202,36 @@ def render_markdown(b: dict) -> str:
          f"{b['counts']['matched']} affect declared assets · {cap['emergency_level']} at emergency level", "", "## Headlines"]
     L += [f"{i}. {h}" for i, h in enumerate(b["headlines"], 1)]
     verdict = lambda r: r.get("investigation", {}).get("verdict", "–")
-    L += ["", f"## {TIERS['PATCH NOW']}: {cap['patch_now']} today",
+    by_id = {r["cve_id"]: r for r in b["shortlist"]}
+    pats = cap.get("patches", [])
+
+    def cves_of(p, n=8):
+        ids = p["cves"]
+        txt = ", ".join(f"{c} ({by_id[c]['p1']['percentile']:.1f}, {verdict(by_id[c])})" for c in ids[:n])
+        more = f", … +{len(ids) - n} more" if len(ids) > n else ""
+        also = f"; the same update also fixes {len(p['also_fixes'])} lower-tier CVE(s)" if p.get("also_fixes") else ""
+        return f"{len(ids)} CVE(s): {txt}{more}{also}"
+
+    L += ["", f"## {TIERS['PATCH NOW']}: {cap['patch_now']} patch(es) today",
+          f"One patch = one vendor update on one asset; it fixes all that asset's emergency-level CVEs. "
           f"Emergency capacity: {bud['rule']}; month {bud['month']}: {bud['used_before']} of {bud['capacity']} used "
-          f"before today. Today: {cap['today_cost']['hours']:g} h, ${cap['today_cost']['cost_usd']:,.0f}.", "",
-          "| # | CVE | Asset | Exposure / criticality | Percentile | Owner | Due | Verdict |", "|---|---|---|---|---|---|---|---|"]
-    L += [f"| {r['order']} | {r['cve_id']} | {r['asset']} | {r['exposure']} / {r['criticality']} | {_pct(r)} | "
-          f"{r['owner_team']} | {r['due_date']} | {verdict(r)} |" for r in _section(b, "PATCH NOW")] or ["| – | none | | | | | | |"]
-    ciso = _section(b, "CISO DECISION")
-    L += ["", f"## CISO decision: {len(ciso)} (emergency level, over today's limit; max "
+          f"before today. Today: {cap['today_cost']['hours']:g} h, ${cap['today_cost']['cost_usd']:,.0f}.", ""]
+    L += [f"- **{p['patch_id']} · {p['asset']}** ({p['exposure']} / {p['criticality']}) · owner {p['owner_team']} · "
+          f"due {p['due_date']} · top percentile {p['top_percentile']:.1f} · {cves_of(p)}"
+          for p in pats if p["tier"] == "PATCH NOW"] or ["- none"]
+    ciso = [p for p in pats if p["tier"] == "CISO DECISION"]
+    L += ["", f"## CISO decision: {len(ciso)} patch(es) (emergency level, over today's limit; max "
               f"{b['settings'].get('ciso_decision_max', 5)})",
           f"Approve all: {cap['cost_if_all_ciso_decisions_approved']['hours']:g} h, "
           f"${cap['cost_if_all_ciso_decisions_approved']['cost_usd']:,.0f} in total with today's PATCH NOW. "
           f"Not approved → first in the {cap['next_cycle_date']} patch cycle."]
-    L += [f"- {r['cve_id']} · {r['asset']} ({r['exposure']} / {r['criticality']}) · percentile {_pct(r)} · "
-          f"{r['owner_team']} · due {r['due_date_if_approved']} if approved · verdict {verdict(r)}" for r in ciso] or ["- none"]
-    nxt = _section(b, "NEXT CYCLE")
-    L += ["", f"## Next patch cycle ({cap['next_cycle_date']}), prioritised: {len(nxt)} (no decision needed)"]
-    L += [f"{r['cycle_rank']}. {r['cve_id']} · {r['asset']} · percentile {_pct(r)} · {r['owner_team']}" for r in nxt[:20]]
-    L += [f"- … and {len(nxt) - 20} more (full list in the JSON)"] if len(nxt) > 20 else ([] if nxt else ["- none"])
+    L += [f"- **{p['patch_id']} · {p['asset']}** ({p['exposure']} / {p['criticality']}) · owner {p['owner_team']} · "
+          f"due {p['due_date_if_approved']} if approved · top percentile {p['top_percentile']:.1f} · {cves_of(p)}"
+          for p in ciso] or ["- none"]
+    nxt = [p for p in pats if p["tier"] == "NEXT CYCLE"]
+    L += ["", f"## Next patch cycle ({cap['next_cycle_date']}), prioritised: {len(nxt)} patch(es) (no decision needed)"]
+    L += [f"{p['cycle_rank']}. {p['patch_id']} · {p['asset']} · owner {p['owner_team']} · top percentile "
+          f"{p['top_percentile']:.1f} · {cves_of(p, 3)}" for p in nxt] or ["- none"]
     L += ["", "## Where I disagree with the model (the CISO decides)"]
     L += [f"- **{d['cve_id']}** ({d['asset']}): model **{TIERS[d['model_tier']]}** → I recommend "
           f"**{TIERS[d['agent_tier']]}** ({d['direction']}). " + "; ".join(d["reasons"]) for d in b["disagreements"]] \
@@ -217,11 +241,13 @@ def render_markdown(b: dict) -> str:
     for r in inv:
         i = r.get("investigation", r)
         L.append(f"- **{r['cve_id']}: {i['verdict']}**. " + "; ".join(i.get("reasons", [])))
-    watch = _section(b, "WATCH")
-    L += ["", f"## Watch: {len(watch)} (regular cycle, re-checked daily)"]
-    L += [f"- {r['cve_id']} · {r['asset']} · percentile {_pct(r)}" for r in watch[:10]]
-    L += [f"- … and {len(watch) - 10} more"] if len(watch) > 10 else ([] if watch else ["- none"])
-    L += ["", f"## Monitor: {cap['monitor']} (below Project 1 Watch level; regular cycle)"]
+    for tier, title in (("WATCH", "Watch: {n} CVEs (regular cycle, re-checked daily)"),
+                        ("MONITOR", "Monitor: {n} CVEs (below Project 1 Watch level; regular cycle)")):
+        rows = _section(b, tier)
+        L += ["", "## " + title.format(n=len(rows))]
+        L += [f"- {r['cve_id']} · {r['asset']} · percentile {_pct(r)}"
+              + (f" · also fixed by {r['also_fixed_by_patch']}" if r.get("also_fixed_by_patch") else "") for r in rows[:10]]
+        L += [f"- … top 10 shown; all {len(rows)} in the CISO Console"] if len(rows) > 10 else ([] if rows else ["- none"])
     L += ["", "## What changed since the last brief"]
     L += [f"- {c.get('cve_id', '')}: {c.get('change', '')} ({c.get('source_tool', '')})" for c in b["what_changed"]] or ["- nothing"]
     L += ["", "## Not in your inventory but extremely high risk", f"_{b['safety_net_rule']}_"]

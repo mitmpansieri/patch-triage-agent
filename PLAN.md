@@ -271,3 +271,22 @@ MCP Apps (optional) dropped.
   11-only and SQL Server CVEs are not matched (not declared).
 - **Open (for the CISO):** an emergency patch is really one deployment per asset (one Windows cumulative update
   fixes every Windows Server CVE of the month), but capacity is still counted per CVE.
+
+## 10. Changes agreed 2026-12-05 (Saturday)
+
+- **Matching audit** (`eval/matching_audit.md`): 20/20 Windows Server (8 Sep) and 20/20 iOS/iPadOS (15 Sep) samples
+  correct; all assigned by Microsoft / Apple; no NVD backlog. A synthetic check showed a product "for/on Windows
+  Server" could count as Windows Server: platform rule added (`matching.runs_on`). Counts unchanged.
+- **Capacity in patches:** one emergency patch = one vendor update on one asset (all its emergency-level CVEs);
+  CISO decision max 5 patches; next cycle ranked by patch; lower-tier CVEs on a patched asset are "also fixed".
+  Used capacity counts one patch per asset per day. Tickets: one per patch, listing every CVE it covers.
+- **Brief length:** Watch and Monitor show counts and the top 10; full lists in the console.
+- **Pilot:** 8 and 9 Sep replayed (`eval/runs/pilot`); 9 Sep holds Patch Tuesday.
+- **Disclosure:** matcher rules were added after inspecting 8 and 15 Sep (no labels); every metric is reported with
+  and without the mornings 8, 9 and 15 Sep (`eval/metrics.py` TUNED).
+- **Console:** `console/template.html` + `analyst/console.py`; save_brief writes `state/console.html`; private
+  Artifact "CISO Console" with a `db` store for decisions (`decisions` collection, owner/editors write);
+  `record_decisions` and `console_artifact` tools (15 tools); `docs/index.html` demo.
+- **Scheduled task:** `schedule/ENABLE.md`, created by the user with schedule Manual (= disabled).
+- **Evaluation harness:** `eval/replay.py`, `eval/metrics.py`, `eval/injection.py`, `eval/matching_eval.py`,
+  `eval/gold_asset_pairs.csv` (130 pairs, labelled by name before running the matcher).

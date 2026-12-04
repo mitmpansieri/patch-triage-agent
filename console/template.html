@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CISO Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a hospital CISO's morning triage, calm and exact
+   IDEA the emergency-department triage board: every vulnerability is a patient with a triage colour
+   PICTURE the board itself: one square per CVE, one row per declared asset, coloured by section, live with the sidebar
+   COLOUR white ground, ink, triage red / orange / amber / blue / grey; deep slate at night
+   TYPE Public Sans throughout, weights for hierarchy
+   LAYOUT sidebar of capacity controls left (sticky on laptops), board and sections right; phone: title, board, controls, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#14181f,#e8edf2);--mute:light-dark(#5b6573,#9aa6b4);--line:light-dark(#dfe3e8,#2a333d);--panel:light-dark(#f5f7f9,#17202a);--pn:#c8102e;--cd:#e0610e;--nc:#c99700;--wa:#2f6fd6;--mo:light-dark(#aab2bc,#5d6875);--ok:#1d7a46}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+h3{font-size:16px;margin:0}
+a{color:var(--wa)}
+.top{padding:20px max(4vw,16px) 8px;border-bottom:1px solid var(--line)}
+.meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.meta select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+.heads{margin:4px 0 0;padding-left:20px;max-width:78ch}
+.heads li{margin:2px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 8px}
+.fig1{background:var(--bg);padding:10px 12px}
+.fig1 b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding:18px max(4vw,16px) 40px;max-width:1500px}
+aside{align-self:start;position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+aside h2{font-size:17px}
+.ctl{margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--pn)}
+.res{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+.res div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.res b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+button{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
+button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+button.no{background:var(--pn);border-color:var(--pn);color:#fff}
+section{margin:0 0 30px}
+.board{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i,.sq{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle}
+.legend i{margin-right:5px}
+.arow{display:grid;grid-template-columns:200px minmax(0,1fr) 52px;gap:10px;align-items:start;padding:5px 0;border-top:1px solid var(--line)}
+.arow:first-of-type{border-top:0}
+.aname{font-size:14px;line-height:1.25}
+.aname small{display:block;color:var(--mute);font-size:13px}
+.cells{display:flex;flex-wrap:wrap;gap:2px;padding-top:3px}
+.n{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.t-PN{background:var(--pn)}.t-CD{background:var(--cd)}.t-NC{background:var(--nc)}.t-WA{background:var(--wa)}.t-MO{background:var(--mo)}
+.patch{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:12px 14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.patch .act{display:flex;gap:8px;flex-wrap:wrap;align-items:start;justify-content:end}
+.patch p{margin:2px 0;font-size:14px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.st{font-size:13px;font-weight:700}
+.st.approved{color:var(--ok)}.st.rejected{color:var(--pn)}
+.ids{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cve{white-space:nowrap;font-weight:600}
+.find{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.find input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px;width:min(320px,100%)}
+.dis{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.empty{color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-size:13px;color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:2}.main{display:contents}#board-sec{order:1}.rest{order:3}}
+@media(max-width:600px){.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.sq{transition:background-color .35s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="meta"><span id="company">Lakemont Valley Health</span><span>CISO Console</span><span id="mode"></span>
+    <label>Brief <select id="brief" aria-label="Brief date"></select></label></div>
+  <h1 id="title">Morning vulnerability brief</h1>
+  <ol class="heads" id="heads"></ol>
+  <div class="figs" id="figs"></div>
+</header>
+<div class="wrap">
+  <aside id="side">
+    <h2>Emergency capacity, what if?</h2>
+    <p class="note">Re-cuts today's emergency patches in this page only. One patch = one vendor update on one asset.</p>
+    <div class="ctl"><label for="cap">Emergency patches / month <output id="capv"></output></label><input id="cap" type="range" min="0" max="20" step="1"></div>
+    <div class="ctl"><label for="hrs">Hours per patch <output id="hrsv"></output></label><input id="hrs" type="range" min="2" max="40" step="1"></div>
+    <div class="ctl"><label for="rate">Cost per hour <output id="ratev"></output></label><input id="rate" type="range" min="50" max="300" step="5"></div>
+    <div class="ctl"><label for="cmax">CISO decisions shown (max) <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
+    <div class="res" id="res"></div>
+    <p><button id="reset" type="button">Back to the brief's settings</button></p>
+    <p class="note" id="store-note"></p>
+  </aside>
+  <div class="main">
+    <section id="board-sec">
+      <h2 id="board-title">Triage board</h2>
+      <div class="board"><div class="legend" id="legend"></div><div id="board"></div></div>
+    </section>
+    <div class="rest">
+      <section><h2 id="pn-h">Emergency patch (PATCH NOW)</h2><div id="pn"></div></section>
+      <section><h2 id="cd-h">CISO decision</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
+      <section><h2 id="nc-h">Next patch cycle, prioritised</h2><div id="nc"></div></section>
+      <section><h2>Where the agent disagrees with the model</h2><p class="note">The model ranks; Claude investigates and may recommend another section, citing tool output; you decide.</p><div id="dis"></div></section>
+      <section><h2>Investigations</h2><div class="scroll"><table class="stack" id="inv"></table></div></section>
+      <section><h2>What changed since the last brief</h2><ul id="chg"></ul></section>
+      <section><h2 id="wa-h">Watch</h2><div class="find"><input id="wa-q" type="search" placeholder="Filter by CVE, asset or owner" aria-label="Filter Watch"><span class="note" id="wa-n"></span></div><div class="scroll"><table class="stack" id="wa"></table></div><p><button id="wa-more" type="button">Show more</button></p></section>
+      <section><h2 id="mo-h">Monitor</h2><div class="find"><input id="mo-q" type="search" placeholder="Filter by CVE, asset or owner" aria-label="Filter Monitor"><span class="note" id="mo-n"></span></div><div class="scroll"><table class="stack" id="mo"></table></div><p><button id="mo-more" type="button">Show more</button></p></section>
+      <section><h2>Not in your inventory but extremely high risk</h2><p class="note" id="sn-rule"></p><div class="scroll"><table class="stack" id="sn"></table></div></section>
+      <section><h2>Unmatched names to review</h2><ul id="um"></ul></section>
+      <section><h2>What the agent is unsure about</h2><ul id="uns"></ul></section>
+      <section><h2>Draft tickets</h2><p class="note">Drafts written by the agent; nothing happens until a person approves. The agent takes no action.</p><div class="scroll"><table class="stack" id="tk"></table></div></section>
+      <section><h2>History</h2><div class="scroll"><table class="stack" id="hist"></table></div></section>
+      <section><h2>Evaluation</h2><div id="ev"></div></section>
+    </div>
+  </div>
+</div>
+<footer id="foot"></footer>
+<script id="console-data" type="application/json">__CONSOLE_DATA__</script>
+<script id="recut-js">
+/* Pure re-cut of the emergency sections for a what-if capacity (mirror of analyst/capacity.py order_and_tier;
+   tested against it in tests/test_console.py). rows: in brief order, each {cve_id, asset_id, emergency, tier}. */
+function recut(rows, o) {
+  const remaining = Math.max(0, o.capacity - o.used);
+  const limit = o.daysLeft > 0 ? Math.ceil(remaining / o.daysLeft) : remaining;
+  const patchOf = new Map(), n = {"PATCH NOW": 0, "CISO DECISION": 0, "NEXT CYCLE": 0}, tiers = {}, patches = [];
+  for (const r of rows) {
+    if (!r.emergency) { tiers[r.cve_id] = r.tier; continue; }
+    if (!patchOf.has(r.asset_id)) {
+      const t = n["PATCH NOW"] < limit ? "PATCH NOW" : (n["CISO DECISION"] < o.cisoMax ? "CISO DECISION" : "NEXT CYCLE");
+      n[t] += 1;
+      const p = {patch_id: "P" + (patches.length + 1), asset_id: r.asset_id, tier: t, cves: [], also: []};
+      patches.push(p); patchOf.set(r.asset_id, p);
+    }
+    const p = patchOf.get(r.asset_id);
+    p.cves.push(r.cve_id); tiers[r.cve_id] = p.tier;
+  }
+  for (const r of rows) if (!r.emergency && patchOf.has(r.asset_id)) patchOf.get(r.asset_id).also.push(r.cve_id);
+  return {limit, remaining, tiers, patches, counts: n};
+}
+</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('console-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const pct = x => x == null ? '–' : Number(x).toFixed(1);
+const T = {"PATCH NOW": ["PN", "Emergency patch (PATCH NOW)"], "CISO DECISION": ["CD", "CISO decision"],
+           "NEXT CYCLE": ["NC", "Next patch cycle"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]};
+const COL = {"PATCH NOW": "var(--pn)", "CISO DECISION": "var(--cd)", "NEXT CYCLE": "var(--nc)"};
+let bi = D.briefs.length - 1, ctl = {}, cut = null, decisions = {}, db = null, shown = {WATCH: 25, MONITOR: 25};
+
+/* ---------- decision store: the Artifact's db when available, else this browser only ---------- */
+const LS = 'ciso-console-decisions';
+try { decisions = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { decisions = {}; }
+$('store-note').textContent = D.mode === 'demo'
+  ? 'Public demo: decisions are kept in this browser only.' : 'Decisions are kept in this browser until the Artifact store connects.';
+async function connect() {
+  try {
+    db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+    if (!db) return;
+    const timer = setTimeout(() => { $('store-note').textContent = 'Artifact store did not answer; decisions stay in this browser.'; }, 10000);
+    db.collection('decisions').onSnapshot(snap => {
+      clearTimeout(timer);
+      const docs = snap.docs || snap;
+      for (const d of docs) { const v = d.data ? d.data() : d; if (v && v.key) decisions[v.key] = v; }
+      $('store-note').textContent = 'Decisions are saved with this Artifact; Claude reads them before the next brief.';
+      render();
+    }, () => { clearTimeout(timer); $('store-note').textContent = 'Artifact store unavailable; decisions stay in this browser.'; });
+  } catch (e) { db = null; }
+}
+async function decide(key, rec) {
+  const v = {...rec, key, decided_at: new Date().toISOString()};
+  decisions[key] = v;
+  try { localStorage.setItem(LS, JSON.stringify(decisions)); } catch (e) {}
+  render();
+  if (db) {
+    try { await db.collection('decisions').doc(key.replace(/[^A-Za-z0-9_-]/g, '_')).set(v); }
+    catch (e) { $('store-note').textContent = 'Could not save to the Artifact store (' + esc(e && e.message || 'refused') + '); kept in this browser.'; }
+  }
+}
+
+/* ---------- controls ---------- */
+const B = () => D.briefs[bi];
+function resetCtl() {
+  const s = B().settings, b = B().capacity.budget;
+  ctl = {cap: b.capacity, hrs: s.hours_per_patch, rate: s.cost_per_hour_usd, cmax: s.ciso_decision_max ?? 5};
+  for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k).value = ctl[k];
+}
+for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k).addEventListener('input', () => { ctl[k] = Number($(k).value); render(); });
+$('reset').addEventListener('click', () => { resetCtl(); render(); });
+$('brief').addEventListener('change', () => { bi = Number($('brief').value); shown = {WATCH: 25, MONITOR: 25}; resetCtl(); render(); });
+for (const t of ['WATCH', 'MONITOR']) {
+  const k = t === 'WATCH' ? 'wa' : 'mo';
+  $(k + '-q').addEventListener('input', () => renderList(t));
+  $(k + '-more').addEventListener('click', () => { shown[t] += 100; renderList(t); });
+}
+
+/* ---------- render ---------- */
+function rowsOf(t) { return B().rows.filter(r => cut.tiers[r.cve_id] === t); }
+function verdict(r) { return r.inv ? r.inv.verdict : '–'; }
+function patchCard(p, kind) {
+  const b = B(), byId = new Map(b.rows.map(r => [r.cve_id, r])), lead = byId.get(p.cves[0]);
+  const key = b.brief_id + '__patch__' + p.asset_id, d = decisions[key];
+  const tk = (b.tickets || []).find(t => t.asset_id === p.asset_id);
+  const ids = p.cves.slice(0, 12).map(c => esc(c) + ' (' + pct(byId.get(c).percentile) + ', ' + esc(verdict(byId.get(c))) + ')').join(', ');
+  const more = p.cves.length > 12 ? ', … +' + (p.cves.length - 12) + ' more' : '';
+  const due = kind === 'PATCH NOW' ? b.due_pn : (kind === 'CISO DECISION' ? b.due_pn + ' if approved' : b.capacity.next_cycle_date);
+  const act = kind === 'NEXT CYCLE' ? '' : '<div class="act">' + (d ? '<span class="st ' + esc(d.decision) + '">' + (d.decision === 'approved' ? 'Approved' : 'Rejected') + '</span> ' : '')
+    + '<button type="button" class="' + (d && d.decision === 'approved' ? 'yes' : '') + '" data-dec="approved" data-key="' + esc(key) + '" data-asset="' + esc(p.asset_id) + '">Approve</button>'
+    + '<button type="button" class="' + (d && d.decision === 'rejected' ? 'no' : '') + '" data-dec="rejected" data-key="' + esc(key) + '" data-asset="' + esc(p.asset_id) + '">Reject</button></div>';
+  return '<div class="patch" style="--c:' + COL[kind] + '"><div><h3>' + esc(p.patch_id) + ' · ' + esc(lead.asset) + '</h3>'
+    + '<p>' + esc(lead.exposure) + ' / ' + esc(lead.criticality) + ' criticality · owner ' + esc(lead.owner_team) + ' · due ' + esc(due)
+    + ' · ' + usd(ctl.hrs * ctl.rate) + ' (' + ctl.hrs + ' h)</p>'
+    + '<p><b>' + p.cves.length + ' CVE(s)</b>, top percentile ' + pct(lead.percentile) + (p.also.length ? ' · the same update also fixes ' + p.also.length + ' lower-tier CVE(s)' : '') + '</p>'
+    + '<p class="ids">' + ids + more + '</p>'
+    + (tk ? '<p>Draft ticket ' + esc(tk.ticket_id) + ': ' + esc(tk.summary) + '</p>' : '') + '</div>' + act + '</div>';
+}
+function renderList(t) {
+  const k = t === 'WATCH' ? 'wa' : 'mo', q = $(k + '-q').value.trim().toLowerCase();
+  const all = rowsOf(t).filter(r => !q || (r.cve_id + ' ' + r.asset + ' ' + r.owner_team).toLowerCase().includes(q));
+  $(k + '-n').textContent = all.length + ' shown of ' + rowsOf(t).length;
+  $(k).innerHTML = '<thead><tr><th>#</th><th>CVE</th><th>Asset</th><th>Owner</th><th class="r">Percentile</th><th>Note</th></tr></thead><tbody>'
+    + all.slice(0, shown[t]).map(r => '<tr><td data-l="#">' + r.order + '</td><td class="cve" data-l="CVE">' + esc(r.cve_id) + '</td><td data-l="Asset">' + esc(r.asset)
+      + '</td><td data-l="Owner">' + esc(r.owner_team) + '</td><td class="r" data-l="Percentile">' + pct(r.percentile) + '</td><td data-l="Note">'
+      + (cut.patchOfAsset[r.asset_id] ? 'also fixed by ' + esc(cut.patchOfAsset[r.asset_id]) : '') + '</td></tr>').join('') + '</tbody>';
+  $(k + '-more').hidden = all.length <= shown[t];
+}
+function render() {
+  const b = B(), cap = b.capacity, bud = cap.budget;
+  for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k + 'v').textContent = k === 'rate' ? usd(ctl[k]) : ctl[k];
+  cut = recut(b.rows.map(r => ({cve_id: r.cve_id, asset_id: r.asset_id, emergency: r.emergency, tier: r.tier})),
+              {capacity: ctl.cap, used: bud.used_before, daysLeft: bud.business_days_left, cisoMax: ctl.cmax});
+  cut.patchOfAsset = Object.fromEntries(cut.patches.map(p => [p.asset_id, p.patch_id]));
+  const np = cut.counts, cost = n => usd(n * ctl.hrs * ctl.rate), hrs = n => (n * ctl.hrs) + ' h';
+  const changed = ctl.cap !== bud.capacity || ctl.cmax !== (b.settings.ciso_decision_max ?? 5);
+  $('res').innerHTML = [
+    ["Today's limit", 'ceil(' + cut.remaining + ' / ' + bud.business_days_left + ' days) = ' + cut.limit],
+    ['PATCH NOW today', np['PATCH NOW'] + ' · ' + hrs(np['PATCH NOW']) + ' · ' + cost(np['PATCH NOW'])],
+    ['+ all CISO decisions', (np['PATCH NOW'] + np['CISO DECISION']) + ' · ' + cost(np['PATCH NOW'] + np['CISO DECISION'])],
+    ['Next cycle, prioritised', np['NEXT CYCLE'] + ' patch(es)'],
+    ['Month at capacity', ctl.cap + ' · ' + hrs(ctl.cap) + ' · ' + cost(ctl.cap)]
+  ].map(([a, v]) => '<div><span>' + a + '</span><b>' + esc(v) + '</b></div>').join('') + (changed ? '<p class="note">What-if: differs from the brief (' + bud.capacity + '/month).</p>' : '');
+  $('company').textContent = b.settings.company || 'Demo hospital';
+  $('mode').textContent = D.mode === 'demo' ? 'Public demo with saved data' : (b.provenance && b.provenance.replay ? 'Replay of a past morning' : 'Live');
+  $('title').textContent = b.headlines[0] || 'Morning brief ' + b.brief_id;
+  $('heads').innerHTML = b.headlines.slice(1).map(h => '<li>' + esc(h) + '</li>').join('');
+  $('heads').start = 2;
+  $('figs').innerHTML = [
+    [b.counts.new_cves.toLocaleString('en-US'), 'new CVEs, ' + b.as_of_local],
+    [b.counts.matched.toLocaleString('en-US'), 'on declared assets'],
+    [cap.emergency_level, 'at emergency level (≥ ' + pct(b.thresholds.patch_now_percentile) + ' pct)'],
+    [np['PATCH NOW'] + ' / ' + cut.limit, 'patches today / limit'],
+    [np['CISO DECISION'], 'patches for your decision'],
+    [cost(np['PATCH NOW']), 'emergency cost today'],
+    [b.disagreements.length, 'agent disagreements']
+  ].map(([v, l]) => '<div class="fig1"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
+  /* board */
+  const order = ['PATCH NOW', 'CISO DECISION', 'NEXT CYCLE', 'WATCH', 'MONITOR'];
+  $('legend').innerHTML = order.map(t => '<span><i class="t-' + T[t][0] + '"></i>' + T[t][1] + ' ' + b.rows.filter(r => cut.tiers[r.cve_id] === t).length + '</span>').join('');
+  const assets = [...new Set(b.rows.map(r => r.asset_id))];
+  const rank = a => Math.min(...b.rows.filter(r => r.asset_id === a).map(r => r.order));
+  assets.sort((x, y) => rank(x) - rank(y));
+  $('board-title').textContent = 'Triage board: ' + b.rows.length.toLocaleString('en-US') + ' CVEs on ' + assets.length + ' declared assets';
+  $('board').innerHTML = assets.map(a => {
+    const rs = b.rows.filter(r => r.asset_id === a);
+    return '<div class="arow"><div class="aname">' + esc(rs[0].asset) + '<small>' + esc(rs[0].owner_team) + ' · ' + esc(rs[0].exposure) + '</small></div><div class="cells">'
+      + rs.map(r => '<span class="sq t-' + T[cut.tiers[r.cve_id]][0] + '" title="' + esc(r.cve_id + ' · ' + T[cut.tiers[r.cve_id]][1] + ' · percentile ' + pct(r.percentile)) + '"></span>').join('')
+      + '</div><div class="n">' + rs.length + '</div></div>';
+  }).join('') || '<p class="empty">No CVE matched a declared asset in this window.</p>';
+  /* patch sections */
+  for (const [t, id] of [['PATCH NOW', 'pn'], ['CISO DECISION', 'cd'], ['NEXT CYCLE', 'nc']]) {
+    const ps = cut.patches.filter(p => p.tier === t);
+    $(id + '-h').textContent = (t === 'NEXT CYCLE' ? 'Next patch cycle (' + cap.next_cycle_date + '), prioritised' : T[t][1]) + ': ' + ps.length + ' patch(es)';
+    $(id).innerHTML = ps.map(p => patchCard(p, t)).join('') || '<p class="empty">None.</p>';
+  }
+  $('cd-note').textContent = 'Emergency-level patches over today\'s limit (max ' + ctl.cmax + '). Approve an extra emergency patch, or it goes first into the ' + cap.next_cycle_date + ' cycle.';
+  /* disagreements */
+  $('dis').innerHTML = b.disagreements.map(d => {
+    const key = b.brief_id + '__disagreement__' + d.cve_id, dd = decisions[key];
+    return '<div class="dis"><h3>' + esc(d.cve_id) + ' · ' + esc(d.asset) + '</h3><p>Model: <b>' + esc(T[d.model_tier][1]) + '</b> → agent recommends <b>' + esc(T[d.agent_tier][1]) + '</b> (' + esc(d.direction) + ').</p>'
+      + '<p class="note">' + d.reasons.map(esc).join('; ') + '</p><p>' + (dd ? '<span class="st approved">You chose: ' + (dd.decision === 'agent' ? 'agent' : 'model') + '</span> ' : '')
+      + '<button type="button" data-dec="agent" data-key="' + esc(key) + '" data-cve="' + esc(d.cve_id) + '">Side with the agent</button> '
+      + '<button type="button" data-dec="model" data-key="' + esc(key) + '" data-cve="' + esc(d.cve_id) + '">Keep the model</button></p></div>';
+  }).join('') || '<p class="empty">None: the agent agreed with the model on every CVE it investigated.</p>';
+  /* investigations */
+  const inv = b.rows.filter(r => r.inv);
+  $('inv').innerHTML = '<thead><tr><th>CVE</th><th>Asset</th><th>Section</th><th>Verdict</th><th>Reasons (citing tools)</th></tr></thead><tbody>'
+    + inv.map(r => '<tr><td class="cve" data-l="CVE">' + esc(r.cve_id) + '</td><td data-l="Asset">' + esc(r.asset) + '</td><td data-l="Section">' + esc(T[r.tier][1])
+      + (r.inv.recommended_tier && r.inv.recommended_tier !== r.tier ? ' → ' + esc(T[r.inv.recommended_tier][1]) : '') + '</td><td data-l="Verdict"><span class="chip">' + esc(r.inv.verdict)
+      + '</span></td><td data-l="Reasons">' + r.inv.reasons.map(esc).join('; ') + '</td></tr>').join('') + '</tbody>';
+  $('chg').innerHTML = b.what_changed.map(c => '<li><b>' + esc(c.cve_id) + '</b>: ' + esc(c.change) + ' <span class="note">(' + esc(c.source_tool) + ')</span></li>').join('') || '<li class="empty">Nothing changed.</li>';
+  for (const t of ['WATCH', 'MONITOR']) { $((t === 'WATCH' ? 'wa' : 'mo') + '-h').textContent = T[t][1] + ': ' + rowsOf(t).length + ' CVEs'; renderList(t); }
+  $('sn-rule').textContent = b.safety_net_rule;
+  $('sn').innerHTML = '<thead><tr><th>CVE</th><th>Vendor / product</th><th class="r">CNA CVSS</th><th class="r">Percentile</th><th>Why the model ranks it high</th></tr></thead><tbody>'
+    + b.safety_net.map(s => '<tr><td class="cve" data-l="CVE">' + esc(s.cve_id) + '</td><td data-l="Product">' + esc(s.vendor + ' / ' + s.product) + '</td><td class="r" data-l="CNA CVSS">' + esc(s.cna_cvss ?? '–')
+      + '</td><td class="r" data-l="Percentile">' + Number(s.percentile).toFixed(2) + '</td><td data-l="Why">' + (s.reasons || []).map(esc).join('; ') + '</td></tr>').join('') + '</tbody>';
+  $('um').innerHTML = b.unmatched.map(u => '<li><b>' + esc(u.cve_id) + '</b>: ' + esc(u.evidence) + '</li>').join('') || '<li class="empty">None.</li>';
+  $('uns').innerHTML = b.uncertainties.map(u => '<li>' + esc(u) + '</li>').join('') || '<li class="empty">Nothing noted.</li>';
+  $('tk').innerHTML = '<thead><tr><th>Ticket</th><th>Patch</th><th>Asset</th><th>Owner</th><th>Due</th><th class="r">CVEs</th><th>Status</th></tr></thead><tbody>'
+    + (b.tickets || []).map(t => { const d = decisions[b.brief_id + '__patch__' + t.asset_id];
+      return '<tr><td class="cve" data-l="Ticket">' + esc(t.ticket_id) + '</td><td data-l="Patch">' + esc(t.patch_id || '–') + '</td><td data-l="Asset">' + esc(t.asset) + '</td><td data-l="Owner">' + esc(t.owner_team)
+        + '</td><td data-l="Due">' + esc(t.due_date) + '</td><td class="r" data-l="CVEs">' + (t.covers || [t.cve_id]).length + '</td><td data-l="Status"><span class="st ' + (d ? esc(d.decision) : '') + '">' + (d ? esc(d.decision) : 'draft, awaiting you') + '</span></td></tr>'; }).join('') + '</tbody>';
+  $('hist').innerHTML = '<thead><tr><th>Brief</th><th class="r">New</th><th class="r">Matched</th><th class="r">Emergency CVEs</th><th class="r">Patches today</th><th class="r">CISO decisions</th><th class="r">Disagreements</th></tr></thead><tbody>'
+    + D.briefs.map((h, i) => '<tr><td data-l="Brief"><a href="#" data-bi="' + i + '">' + esc(h.brief_id) + '</a>' + (i === bi ? ' (shown)' : '') + '</td><td class="r" data-l="New">' + h.counts.new_cves + '</td><td class="r" data-l="Matched">' + h.counts.matched
+      + '</td><td class="r" data-l="Emergency">' + h.capacity.emergency_level + '</td><td class="r" data-l="Patches today">' + h.capacity.patch_now + '</td><td class="r" data-l="CISO decisions">' + h.capacity.ciso_decision
+      + '</td><td class="r" data-l="Disagreements">' + h.disagreements.length + '</td></tr>').join('') + '</tbody>';
+  const ev = D.evaluation;
+  $('ev').innerHTML = ev && ev.rows ? '<p class="note">' + esc(ev.note || '') + '</p><div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th class="r">All mornings</th><th class="r">Excluding tuned mornings</th><th>Detail</th></tr></thead><tbody>'
+    + ev.rows.map(m => '<tr><td data-l="Metric">' + esc(m.metric) + '</td><td class="r" data-l="All">' + esc(m.all) + '</td><td class="r" data-l="Excl. tuned">' + esc(m.excl_tuned) + '</td><td data-l="Detail">' + esc(m.detail || '') + '</td></tr>').join('') + '</tbody></table></div>'
+    : '<p class="empty">Evaluation results appear here after the September 2026 replay.</p>';
+  const pv = b.provenance || {};
+  $('foot').innerHTML = esc(b.settings.company) + ' is fictional. Brief ' + esc(b.brief_id) + ', window ' + esc(b.window.since) + ' → ' + esc(b.window.until) + ' (UTC). Project 1 model sha256 '
+    + esc(String(pv.p1_model_sha256 || '').slice(0, 12)) + '…, KEV catalog ' + esc(pv.kev_catalog_version) + ' (' + esc(pv.kev_cut) + '). Console built ' + esc(D.generated_at) + '. The agent recommends; it took no action.';
+  $('brief').innerHTML = D.briefs.map((h, i) => '<option value="' + i + '"' + (i === bi ? ' selected' : '') + '>' + esc(h.brief_id) + '</option>').join('');
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-dec]');
+  if (btn) {
+    const b = B(), k = btn.dataset.key;
+    if (btn.dataset.asset) {
+      const p = cut.patches.find(x => x.asset_id === btn.dataset.asset), tk = (b.tickets || []).find(t => t.asset_id === btn.dataset.asset);
+      decide(k, {kind: 'patch', brief_id: b.brief_id, decision: btn.dataset.dec, asset_id: btn.dataset.asset, patch_id: p ? p.patch_id : null,
+                 section: p ? p.tier : null, cves: p ? p.cves : [], ticket_id: tk ? tk.ticket_id : null});
+    } else {
+      decide(k, {kind: 'disagreement', brief_id: b.brief_id, decision: btn.dataset.dec, cve_id: btn.dataset.cve});
+    }
+  }
+  const a = e.target.closest('a[data-bi]');
+  if (a) { e.preventDefault(); bi = Number(a.dataset.bi); shown = {WATCH: 25, MONITOR: 25}; resetCtl(); render(); window.scrollTo({top: 0}); }
+});
+resetCtl();
+render();
+connect();
+}
+</script>
+</body>
+</html>

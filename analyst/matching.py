@@ -12,6 +12,10 @@ Layers (first that answers wins):
      Only for UNKNOWN vendor spellings: when the vendor is already a declared vendor and the CVE names a product,
      the product decides (product-level rule, added 2026-12-04 after the 8 Sep check: retrieval had proposed
      SharePoint / Skype for Business -> Exchange and Windows 11 -> Windows Server).
+Platform rule (2026-12-05): a product that runs ON an asset is not that asset. If the asset's product name appears
+only after "for" / "on" in the CVE's product ("Agent for Windows Server", "SQL Server on Windows Server"), the
+pair never matches or becomes a candidate for that asset ("Firefox for iOS" still matches Firefox: the asset
+name comes first).
 Candidates are NOT counted as matches: Claude decides (decide_match), citing the evidence.
 Out of scope (limitation): version-level matching. A match means "same product", not "vulnerable version".
 """
@@ -48,6 +52,21 @@ def pkey(s: str | None) -> str | None:
     return None if pd.isna(k) else str(k)
 
 
+_PLATFORM = re.compile(r"\b(?:for|on|running on)\b")
+
+
+def runs_on(product_key: str | None, asset_key: str | None) -> bool:
+    """True if the asset's name appears only in the platform part ("... for <asset>" / "... on <asset>")."""
+    if not product_key or not asset_key:
+        return False
+    parts = _PLATFORM.split(product_key, maxsplit=1)
+    if len(parts) < 2:
+        return False
+    head, tail = set(parts[0].split()), set(parts[1].split())
+    want = set(asset_key.split())
+    return want <= tail and not want <= head
+
+
 def _alias_vendor_key(raw: str) -> str | None:
     raw = raw.strip()
     return raw.lower() if raw.lower().startswith("cna:") else vkey(raw)
@@ -72,6 +91,7 @@ class Matcher:
             else:
                 self.vendor_alias[av] = by_id[al["asset_id"]]["vkey"]
         self.retriever = retriever
+        self.profile_pkeys = {a["asset_id"]: a["pkey"] for a in self.assets}
 
     # ---------------------------------------------------------------- one (vendor, product) pair
     def match_pair(self, vendor: str | None, product: str | None, cna: str | None = None) -> dict:
@@ -94,6 +114,8 @@ class Matcher:
         # layer 2: fuzzy
         best, vendor_declared = None, False
         for a in self.assets:
+            if runs_on(p, a["pkey"]):
+                continue
             if vc == a["vkey"]:
                 vs = 100.0
             elif vc and not vc.startswith("cna:") and a["vkey"]:
@@ -130,6 +152,8 @@ class Matcher:
             return {"status": "none", "evidence": f"vendor of '{shown}' is declared, but not this product"}
         if self.retriever is not None:
             hit = self.retriever.query(f"{vendor or ''} {product or ''}".strip())
+            if hit and runs_on(p, self.profile_pkeys.get(hit["asset_id"])):
+                return {"status": "none", "evidence": f"'{shown}' runs on {hit['asset_id']} but is not that asset"}
             if hit:
                 return self._hit("candidate", hit["asset_id"], "retrieval", hit["similarity"], hit["evidence"])
         return {"status": "none", "evidence": f"no declared asset matches '{shown}'"}
