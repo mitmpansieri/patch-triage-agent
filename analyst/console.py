@@ -81,6 +81,37 @@ def _team() -> list[dict]:
         return []
 
 
+def _company() -> dict | None:
+    """The company files exactly as the agent reads them, for the Company tab's draft editor and its export
+    (2026-12-06). Fictional in the demo. The settings file is passed as text so the export can keep its comments."""
+    from . import profile
+    try:
+        prof = profile.load()
+        folder = prof.folder
+        return {"settings_toml": (folder / "settings.toml").read_text(encoding="utf-8"),
+                "settings": {k: prof.settings[k] for k in ("company", "timezone", "patch_cycle") if k in prof.settings},
+                "assets": [{c: a.get(c, "") for c in profile.ASSET_COLUMNS} for a in prof.assets],
+                "aliases": prof.aliases, "team": [{c: m.get(c, "") for c in profile.TEAM_COLUMNS} for m in prof.team],
+                "vocab": _vocab(prof.assets)}
+    except Exception:
+        return None
+
+
+def _vocab(assets: list[dict]) -> dict:
+    """Vendor -> products for autocomplete: the declared assets plus every vendor/product pair in the cached CISA KEV
+    catalog (names only, no dates; about 760 pairs). Never downloads anything."""
+    pairs = {(a["vendor"], a["product"]) for a in assets}
+    feeds = lambda d: sorted(f for f in d.glob("kev_2*.json") if not f.name.endswith(".meta.json"))[-1:]
+    for f in feeds(config.cache_dir("kev")) or feeds(ROOT / "eval" / "ground_truth"):
+        for v in json.loads(f.read_text()).get("vulnerabilities", []):
+            if v.get("vendorProject") and v.get("product"):
+                pairs.add((v["vendorProject"].strip(), v["product"].strip()))
+    out: dict = {}
+    for v, pr in sorted(pairs, key=lambda x: (x[0].lower(), x[1].lower())):
+        out.setdefault(v, []).append(pr)
+    return out
+
+
 def _asset_names() -> dict:
     import csv
     f = config.company_dir() / "assets.csv"
@@ -185,7 +216,8 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
         evaluation = {**evaluation, "note": plain(evaluation.get("note")),
                       "rows": [{**m, "metric": plain(m.get("metric")), "detail": plain(m.get("detail"))} for m in evaluation.get("rows", [])]}
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
-                       "repo_url": repo_url, "team": _team(), "briefs": briefs, "evaluation": evaluation})
+                       "repo_url": repo_url, "team": _team(), "company": _company(), "briefs": briefs,
+                       "evaluation": evaluation})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")
     assert html.count(PLACEHOLDER) == 1

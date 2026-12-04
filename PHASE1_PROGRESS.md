@@ -165,14 +165,100 @@
 - **Records from a live store:** recording audit and kev documents from the live Artifact has not been tried
   (that needs an interactive session with `record_decisions`).
 
-## Step 3: Patch plan, Policy, Company (NEXT, waiting for "go")
-- **Patch plan:** capacity used and left this month, due dates, overdue items, CISA KEV-style deadlines.
-- **Policy:** three modes (team-based, direct, target "every KEV CVE within N days") showing the derived capacity and
-  the plan it gives. "Catch X%" only if a capacity-vs-recall curve already exists in `p1_model/` or `eval/`;
-  otherwise skip it and say why.
-- **Company:** an editable draft of the name, time zone, working days, assets, team and patch cycle.
-  - Vendor/product autocomplete from a compact vocabulary (report its size).
-  - "Export configuration" writes `assets.csv`, `settings.toml` and the team file in the exact format the agent
-    reads, with validation.
-  - The page explains how to apply an export.
-- **Tests:** export files round-trip with what the agent reads.
+## Fixes after the live Artifact test (2026-12-06)
+1. **Email inside the Artifact.** The sandbox blocks `mailto:`.
+   - Copy is now the main path: separate copy buttons for To, Cc, Subject and Body, a visible preview, and "Copy the
+     whole email". If the clipboard is blocked, the text is selected for Ctrl/Cmd+C.
+   - The mail link is hidden inside the Artifact and kept on GitHub Pages and local files.
+   - Downloads in the Artifact go through the `downloads` capability. `/publish-console` now declares
+     `{db: decisions rules, user, downloads: true}` before publishing (declare first, then publish, as the runtime
+     requires). Its allowlist has .txt, .csv and .zip but **not .eml**, so inside the Artifact the email is
+     "Download email (.txt)". Tickets stay .csv.
+   - If the capability is missing, the download buttons are hidden and the page says so.
+2. **One state per item.** Pure `transition()` / `itemUi()` functions: undecided → approved or risk-accepted
+   (patches), undecided → AI analyst or model (disagreements).
+   - A decided item shows its status and a "Change decision" button. Approve and Reject only appear from
+     undecided or while changing. The reject form opens only from those states.
+   - Every click goes through `transition()`; a click that is not allowed does nothing.
+   - The audit log records "Changed decision (was: Approved). …".
+3. **Glossary.** Explanations are no longer in the text. A term carries `aria-describedby` pointing at a hidden
+   definition and shows one shared popover on hover, focus or tap (Escape closes it; not selectable). The glossary
+   section at the bottom of Today still lists them.
+
+| Method | GitHub Pages / local file | claude.ai Artifact |
+|---|---|---|
+| Copy buttons (To, Cc, Subject, Body, whole email) | works | works (your live test: "Copy email text" worked) |
+| Open in your mail app (mailto) | works | hidden (the sandbox blocks it) |
+| Download .eml | works | not offered (.eml is not on the Artifact's allowlist) |
+| Download email (.txt) | not needed | works once `downloads` is declared (needs `/publish-console` with the new skill) |
+| Download tickets (.csv) | works | same as .txt |
+| Export configuration (.zip) | works | same as .txt |
+
+## Step 3: Patch plan, Policy, Company: DONE (2026-12-06)
+
+### Patch plan
+- **Emergency capacity this month:** a bar of used before today, planned today (the model's emergency patches +
+  exploited items in a slot) and left after today, with the rule for today's limit.
+- **Deadlines** (`deadlineRows`): today's items with their due date (CISA's date for exploited items; brief + 7
+  days for emergency patches); earlier **approved** items, flagged "Due date passed: confirm with the owner team
+  that it was patched" (the page cannot see whether a patch was applied); risk acceptances that end or have ended.
+  Decisions now store their due date.
+- **How due dates are set:** a small table (CISA KEV date, 7 days, the next regular cycle, Watch re-check, risk
+  acceptance).
+
+### Policy
+- **Three modes** (`policyCapacity`), each showing its arithmetic:
+  - team: engineers × hours (a day or a month) × % for patching × % held for emergencies ÷ hours per patch, rounded
+    down. The defaults reproduce settings.toml's 4 a month.
+  - direct: N a month, or N a working day (= used + N × working days left, so today's limit is N).
+  - target: "every exploited CVE on my assets within N days": the smallest capacity whose daily limits (the brief's
+    own rounding) fit today's exploited items in the window, never below the current capacity. It turns Exploited
+    first on.
+- **Exploited first** (`policyPlan`, default off): exploited items take today's slots first, earliest CISA date
+  first; the model's patches fill what is left, then go to your decision or the next cycle. Off = the step-2 rule,
+  unchanged. Stored as `[console] exploited_first` in settings.toml, read only by the page.
+- **"Catch X%": skipped.** No capacity-vs-recall curve exists for CVEs on the declared assets in `p1_model/` or
+  `eval/` (Project 1's curve covers all CVEs, and September had only 8 later-KEV CVEs on our assets). The page
+  says so.
+- **No change to the brief:** every number above is a what-if in the page. The banner on Decisions and Patch plan
+  says when one is active.
+
+### Company
+- **Editable draft** (kept in this browser): company name, time zone (IANA list), working days shown as fixed
+  Monday to Friday (the agent's clock and capacity maths count weekdays), patch cycle, assets (ID, vendor,
+  product, exposure, criticality, owner team, notes), team (name, team, email, role).
+- **Autocomplete:** vendor and product suggestions from the cached CISA KEV catalog plus the current assets:
+  **307 vendors, 773 vendor/product pairs** (about 24 KB). Products follow the row's vendor.
+- **Validation** mirrors `analyst/profile.py` (IDs, exposure, criticality, required fields, email, role, time
+  zone, patch cycle), plus a refusal of fields starting with `= + @`. Warnings for an owner team without an
+  analyst, no CISO, and aliases dropped with a removed asset.
+- **Export configuration (.zip):** `assets.csv`, `settings.toml`, `team.csv`, `aliases.csv` and HOW-TO-APPLY.txt.
+  settings.toml keeps every comment (only the changed values are rewritten). Optionally writes the Policy tab's
+  values. A .zip because the Artifact's allowlist has no .toml.
+- **On the page:** the asset list is a reviewed, versioned file; how to apply an export (unzip into `company/`,
+  `git diff`, tests, commit); the date of any change must be recorded with results.
+
+### Checks
+- **New tests:** `tests/test_policy_company.py` (12) and 3 more in `tests/test_decisions_tab.py`:
+  - the three policy modes and the working-day counts; target mode matches `recut`'s limit;
+  - Exploited first: slot order, demotion of the model's pick, merged and covered cases, no mutation;
+  - deadlines: overdue, expired, missing due date;
+  - **export round-trip:** unchanged export → `profile.load()` gives identical settings, assets, aliases and
+    team, settings.toml byte for byte; an edited export (quotes, commas, `#` in the name, removed asset with an
+    alias, new asset, new email, policy values) reads back exactly through the agent's loader;
+  - validation mirrors the loader; the agent's loader ignores `[console]`;
+  - vocabulary size; the public page has only @example.org people;
+  - decision state transitions, the email paths per environment and the declared downloads; the rendered page
+    has no inline glossary text.
+- **Click-through in headless Chrome:** approve → Change decision → reject → confirm on one item (one state at a
+  time, audit "Changed decision"); in a simulated Artifact the mail link is gone and the .txt goes through
+  `downloads.save`; Policy modes on 9 Sep (Exploited first moves Windows into the slot and FortiOS to your
+  decision); Company add asset → errors → fill → valid → export (.zip, 8.6 KB) → discard.
+- **Layout:** no horizontal overflow on any tab at 1280 px or 375 px.
+- **Full suite:** 169 passed.
+- **Regenerated:** `docs/index.html` (22 September briefs) and `publish_run/outbox/console.html` (2026-12-04),
+  and `publish_run/.claude/skills/publish-console/SKILL.md`.
+
+### Not verified
+- The Artifact itself, with `downloads` declared: it needs your `/publish-console` run with the new skill.
+- Whether the viewer's browser allows the clipboard in every case (the page falls back to selecting the text).

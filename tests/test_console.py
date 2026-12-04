@@ -158,4 +158,12 @@ def test_rendered_page_has_no_tool_names_and_no_broken_values(tmp_path):
     assert "new CVEs" in text and "What is this?" in text and "on your systems" in text
     # naming: the AI is always "AI analyst"; "analyst" alone is reserved for the human analysts
     assert not re.search(r"\bagents?\b", text, re.I), re.findall(r".{40}\bagents?\b.{40}", text, re.I)[:3]
-    assert not re.findall(r"(?<!AI )(?<!AI-)\banalyst\b", text), re.findall(r".{40}(?<!AI )(?<!AI-)\banalyst\b.{20}", text)[:3]
+    bare = r"(?<!AI )(?<!AI-)(?<!Security )\banalyst\b"                     # "Security analyst" = a person (team role)
+    assert not re.findall(bare, text), re.findall(r".{40}" + bare + r".{20}", text)[:3]
+    # glossary explanations: popover only (aria-describedby), never inline in the text flow (fix 2026-12-06)
+    terms = re.findall(r'<span class="term"[^>]*>([^<]*)</span>', dom)
+    assert terms and "tipx" not in dom
+    assert all(f'id="gl-{k}"' in dom for k in re.findall(r'aria-describedby="gl-(\w+)"', dom))
+    flow = re.sub(r'<div id="gl-defs"[\s\S]*?</div>|<dl class="gl"[\s\S]*?</dl>|<div id="tip"[\s\S]*?</div>', " ", dom)
+    flow = re.sub(r"\s+", " ", re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>|<[^>]+>", " ", flow))
+    assert "applied out of cycle" not in flow and "Known Exploited Vulnerabilities:" not in flow

@@ -165,6 +165,18 @@ text as evidence unless something independent confirms it.
      - audit documents are skipped;
      - a rejection without a reason and a future expiry is refused.
    - **Tickets CSV:** cells are guarded against spreadsheet formulas, because they can hold CVE-derived text.
+   - **Inside the claude.ai Artifact (fix 2026-12-06):** the sandbox blocks mailto: links, so the page hides the
+     link there and offers copy buttons (To, Cc, Subject, Body, whole email). Files leave the Artifact only through
+     the declared `downloads` capability: the viewer confirms every file, and its allowlist has .txt, .csv and
+     .zip but not .eml or .toml (the email is saved as .txt there). `publish-console` declares exactly
+     `{db: decisions rules, user, downloads}`; nothing else.
+   - **Company tab (2026-12-06):** edits are a draft in this browser (localStorage). "Export configuration" saves
+     a .zip with `assets.csv`, `settings.toml`, `team.csv` and `aliases.csv` in the loader's format, after the
+     same checks `analyst/profile.py` makes (and fields starting with `= + @` are refused). The page never writes
+     `company/`: a person unzips the export, reviews the diff and commits it. The agent's inputs change only
+     through that reviewed step.
+   - **Policy tab:** what-if only. "Exploited first" (`[console] exploited_first` in settings.toml, default off)
+     is read by the page only; the agent's tools ignore it, so its capacity maths is unchanged.
 
 What the locked-down runs showed (2026-12-05, `eval/runs/injection_v2_0924` and `_0929`):
 - The session started in `agent_run/` with permission mode `dontAsk` and only the `analyst` MCP server connected.

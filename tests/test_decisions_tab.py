@@ -187,3 +187,57 @@ def test_company_profile_tool_returns_owner_names_without_new_tools():
     out = server.company_profile()
     assert out["owner_contacts"]["Network"] and out["ciso"]
     assert "@" not in json.dumps(out["owner_contacts"])                                     # names only, no addresses
+
+
+@node
+def test_one_state_per_item_and_change_decision_transitions():
+    """Fix 2026-12-06: Approve then Reject used to show "Approved" with the risk-acceptance form open."""
+    r = js("""(() => {
+      const U = {decision: null, changing: false, rejecting: false}, out = {};
+      out.undecided = itemUi(U);
+      const ap = transition(U, {type: 'set', value: 'approved'}); out.approved = ap; out.approvedUi = itemUi(ap);
+      out.rejectAfterApprove = transition(ap, {type: 'reject'});           // the bug: must do nothing
+      out.setAfterApprove = transition(ap, {type: 'set', value: 'rejected'});
+      out.confirmAfterApprove = transition(ap, {type: 'confirm'});
+      const ch = transition(ap, {type: 'change'}); out.changingUi = itemUi(ch);
+      const rj = transition(ch, {type: 'reject'}); out.formUi = itemUi(rj);
+      out.approveWhileForm = transition(rj, {type: 'set', value: 'approved'});
+      out.confirmed = transition(rj, {type: 'confirm'}); out.confirmedUi = itemUi(out.confirmed);
+      out.cancelChange = transition(ch, {type: 'cancel'});
+      const f0 = transition(U, {type: 'reject'}); out.formFromUndecided = itemUi(f0);
+      out.cancelForm = transition(f0, {type: 'cancel'});
+      out.rejectedViaSet = transition(U, {type: 'set', value: 'rejected'});   // only through the form
+      out.side = transition(U, {type: 'set', value: 'agent'});
+      out.sideAgain = transition(out.side, {type: 'set', value: 'model'});
+      return out; })()""")
+    assert r["undecided"] == {"status": None, "decide": True, "form": False, "change": False, "cancel": False}
+    assert r["approved"]["decision"] == "approved"
+    assert r["approvedUi"] == {"status": "approved", "decide": False, "form": False, "change": True, "cancel": False}
+    for k in ("rejectAfterApprove", "setAfterApprove", "confirmAfterApprove"):
+        assert r[k] == r["approved"], k                                         # nothing happens
+    assert r["changingUi"] == {"status": "approved", "decide": True, "form": False, "change": False, "cancel": True}
+    assert r["formUi"]["form"] and not r["formUi"]["decide"] and not r["formUi"]["change"]
+    assert r["approveWhileForm"]["rejecting"] is True                           # form open: approve does nothing
+    assert r["confirmed"] == {"decision": "rejected", "changing": False, "rejecting": False}
+    assert r["confirmedUi"]["change"] and not r["confirmedUi"]["form"] and not r["confirmedUi"]["decide"]
+    assert r["cancelChange"] == {"decision": "approved", "changing": False, "rejecting": False}
+    assert r["formFromUndecided"]["form"] and r["cancelForm"]["decision"] is None and not r["cancelForm"]["rejecting"]
+    assert r["rejectedViaSet"]["decision"] is None
+    assert r["side"]["decision"] == "agent" and r["sideAgain"]["decision"] == "agent"
+
+
+def test_template_guards_every_decision_click_and_logs_changes():
+    t = console.TEMPLATE.read_text()
+    assert "transition(s0, a)" in t and "data-change=" in t
+    assert "Changed decision (was: " in t                                          # audit log entry
+    assert "let rejecting" not in t                                                # the old free-floating form flag
+
+
+def test_email_paths_per_environment_and_declared_downloads():
+    t = console.TEMPLATE.read_text()
+    assert "IN_ARTIFACT ? '' : '<a class=\"btn\" id=\"mailto\"" in t                # no mail link inside the Artifact
+    for f in ("to", "cc", "subject", "body"):
+        assert f'data-copy="mail-\' + id' in t or f'data-copy="mail-{f}"' in t
+    assert "claude.use('downloads')" in t and "dl.save(" in t and "'.txt'" in t
+    skill = (ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md").read_text()
+    assert 'user: {}, downloads: true}' in skill

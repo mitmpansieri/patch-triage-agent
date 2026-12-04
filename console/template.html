@@ -45,6 +45,28 @@ main{padding:18px max(4vw,16px) 40px;max-width:1200px}
 .ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .ctl output{font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:var(--pn)}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 10px}
+legend{font-size:14px;font-weight:700;padding:0 4px}
+.radio,.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0;cursor:pointer}
+.radio input,.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.inl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:8px 0}
+.inl input[type=number]{width:5.5em}
+input[type=number],input[type=text],input[type=email],select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-height:36px;max-width:100%}
+.derived{background:var(--bg);border-left:4px solid var(--pn);padding:8px 10px;font-size:14px;margin:8px 0}
+.mbar{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.mbar span{display:block;height:100%}
+.mlegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.mlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.over{color:var(--pn);font-weight:700}
+.coform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px;margin:8px 0}
+.coform label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.erow{display:grid;grid-template-columns:5em minmax(0,1.2fr) minmax(0,1.4fr) 9.5em 6.5em minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.erow.team{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) 7.5em auto}
+.erow label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);min-width:0}
+.erow input,.erow select{width:100%}
+.msgs li{font-size:14px;margin:3px 0}
+.msgs .e{color:var(--pn)}.msgs .w{color:var(--cd)}
+@media(max-width:900px){.erow,.erow.team{grid-template-columns:repeat(2,minmax(0,1fr))}.erow>button{grid-column:1/-1}}
 .policy{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .res div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -104,9 +126,14 @@ pre.mail{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);bor
 .demo-label{display:inline-block;border:1px solid var(--cd);color:var(--cd);border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
 dl.gl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:4px 16px;font-size:14px}
 dl.gl dt{font-weight:700}dl.gl dd{margin:0}
-.term{border-bottom:1px dotted currentColor;cursor:help;position:relative}
-.term .tipx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:normal}
-.term:hover .tipx,.term:focus .tipx{position:fixed;left:12px;right:12px;bottom:12px;width:auto;height:auto;clip-path:none;max-width:34em;margin:0 auto;z-index:10;background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.45;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.term{border-bottom:1px dotted currentColor;cursor:help}
+#tip{position:fixed;left:12px;right:12px;bottom:12px;max-width:34em;margin:0 auto;z-index:10;background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.45;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;pointer-events:none}
+#tip b{margin-right:4px}
+.copyrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px 10px;align-items:start;margin:6px 0}
+.copyrow input,.copyrow textarea{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.copyrow textarea{min-height:12em;font-size:13px}
+.copyrow label{font-size:14px;font-weight:600;padding-top:6px}
+@media(max-width:600px){.copyrow{grid-template-columns:minmax(0,1fr) auto}.copyrow label{grid-column:1/-1}}
 footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-size:13px;color:var(--mute)}
 @media(max-width:900px){.policy{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}[role=tab]{padding:8px 10px;font-size:14px}.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}.stack td>*{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>*{text-align:left}}
@@ -153,7 +180,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
   <section><h2>Where the AI analyst disagrees with the model</h2><p class="note">The model ranks; the AI analyst investigates and may recommend another section, citing what it checked. You decide.</p><div id="dis"></div></section>
   <section id="send-sec"><h2>Send decisions</h2><div id="send"></div></section>
   <section><h2>Draft tickets</h2><p class="note">Drafts written by the AI analyst. Nothing happens until a person approves.</p><div class="scroll"><table class="stack" id="tk"></table></div>
-    <div class="btns"><button type="button" id="dl-tickets">Download tickets (CSV)</button></div><p class="note">The CSV uses common ServiceNow / Jira import columns (number, short description, priority, assignment group, due date, CVE IDs, state, risk acceptance).</p></section>
+    <div class="btns" id="tk-btns"><button type="button" id="dl-tickets">Download tickets (CSV)</button></div><p class="note">The CSV uses common ServiceNow / Jira import columns (number, short description, priority, assignment group, due date, CVE IDs, state, risk acceptance).</p></section>
   <section><h2>Risk-acceptance register</h2><p class="note">Every rejected patch: the risk you accepted, why, and until when. An expired acceptance comes back for a new decision.</p><div class="scroll"><table class="stack" id="reg"></table></div></section>
   <section><h2>Audit log</h2><p class="note" id="audit-note"></p><div class="scroll"><table class="stack" id="audit"></table></div><div class="btns" id="audit-btns"></div></section>
   <section><h2>What the AI analyst checked</h2><div class="scroll"><table class="stack" id="inv"></table></div></section>
@@ -161,6 +188,9 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 <!-- ============================== PATCH PLAN ============================== -->
 <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0" hidden>
   <div class="whatif" id="whatif-p" hidden></div>
+  <section><h2 id="month-h">Emergency capacity this month</h2><div id="month"></div></section>
+  <section><h2>Deadlines</h2><p class="note">Today's items with their due dates, earlier approved patches (the page cannot see whether a patch was applied, so a passed date asks you to check), and risk acceptances that end.</p><div class="scroll"><table class="stack" id="dead"></table></div>
+    <details><summary>How due dates are set</summary><div class="res" id="rules"></div></details></section>
   <section id="board-sec"><h2 id="board-title">Triage board</h2>
     <div class="board"><div class="legend" id="legend"></div><div id="board"></div></div></section>
   <section><h2 id="nc-h">Next patch cycle, prioritised</h2><div id="nc"></div></section>
@@ -173,20 +203,50 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
   <p class="note">Changes today's plan in this page only. One emergency patch = one vendor update on one asset, done out of cycle.</p>
   <div class="policy">
     <div class="card">
-      <div class="ctl"><label for="cap">Emergency patches per month <output id="capv"></output></label><input id="cap" type="range" min="0" max="20" step="1"></div>
+      <fieldset><legend>Set emergency capacity from</legend>
+        <label class="radio"><input type="radio" name="pmode" value="team"> the team: people, hours and shares</label>
+        <label class="radio"><input type="radio" name="pmode" value="direct"> a number of emergency patches</label>
+        <label class="radio"><input type="radio" name="pmode" value="target"> a target for exploited CVEs</label>
+      </fieldset>
+      <div id="m-team" hidden>
+        <div class="inl"><label for="t-n">Engineers who patch</label><input id="t-n" type="number" min="0" max="200" step="1"></div>
+        <div class="inl"><label for="t-h">Productive hours each</label><input id="t-h" type="number" min="0" max="744" step="1"><select id="t-per" aria-label="Hours per"><option value="month">a month</option><option value="day">a day</option></select></div>
+        <div class="ctl"><label for="t-pp">Share of their time for patching <output id="t-ppv"></output></label><input id="t-pp" type="range" min="0" max="100" step="5"></div>
+        <div class="ctl"><label for="t-pe">Share of patching held for emergencies <output id="t-pev"></output></label><input id="t-pe" type="range" min="0" max="100" step="5"></div>
+      </div>
+      <div id="m-direct" hidden><div class="inl"><label for="d-n">Emergency patches</label><input id="d-n" type="number" min="0" max="500" step="1"><select id="d-per" aria-label="Patches per"><option value="month">a month</option><option value="day">a working day</option></select></div></div>
+      <div id="m-target" hidden><div class="inl"><label for="g-n">Patch every exploited (CISA KEV) CVE on my assets within</label><input id="g-n" type="number" min="1" max="90" step="1"><span>days</span></div>
+        <p class="note">Uses today's exploited items and turns Exploited first on.</p></div>
+      <p class="derived" id="derived" role="status"></p>
       <div class="ctl"><label for="hrs">Hours per patch <output id="hrsv"></output></label><input id="hrs" type="range" min="2" max="40" step="1"></div>
       <div class="ctl"><label for="rate">Cost per hour <output id="ratev"></output></label><input id="rate" type="range" min="50" max="300" step="5"></div>
       <div class="ctl"><label for="cmax">Most patches shown for your decision <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
+      <label class="chk"><input type="checkbox" id="ef"><span><b>Exploited first.</b> Exploited (CISA KEV) items on your assets take today's emergency slots before the model's picks, earliest CISA due date first. Off: they use only slots the model's plan leaves.</span></label>
       <p><button id="reset" type="button">Back to the brief's settings</button></p>
+      <p class="note">No "catch X% of later-exploited CVEs" mode: that needs a curve of capacity against how many later-KEV CVEs are caught. Project 1 published one for all CVEs, but none exists for the CVEs on your declared assets (the September replay had only 8 such CVEs), so the page would have to invent it.</p>
     </div>
     <div><h3>What today's plan becomes</h3><div class="res" id="res"></div></div>
   </div>
 </div>
 <!-- ============================== COMPANY ============================== -->
 <div role="tabpanel" id="panel-company" aria-labelledby="tab-company" tabindex="0" hidden>
-  <h2>Company profile</h2>
-  <div class="res" id="co"></div>
-  <p class="note">The declared asset list, the team contacts and the patch cycle become editable here in the next step.</p>
+  <h2>Company configuration</h2>
+  <p class="note"><b>Edits here are a draft, kept in this browser.</b> The AI analyst reads only the reviewed files in the project's <code>company/</code> folder (<code>assets.csv</code>, <code>settings.toml</code>, <code>team.csv</code>, <code>aliases.csv</code>). The declared asset list is the most important input: a product that is not on it is invisible to the AI analyst, so treat it as a reviewed, versioned file, changed through your normal change process.</p>
+  <details><summary>How to apply an export</summary><ol class="note">
+    <li>Fix every red message below; then <b>Export configuration</b> saves a .zip with the four files.</li>
+    <li>Unzip it into the project's <code>company/</code> folder, replacing the files.</li>
+    <li>Review the change (<code>git diff company/</code>), run the tests (<code>.venv/bin/python -m pytest</code>) and commit it through your change process.</li>
+    <li>The next morning's brief uses it. Changing the asset list changes which CVEs are matched, so record the date with your results (the demo list was frozen for the September evaluation).</li></ol></details>
+  <div id="co-msgs" class="msgs" role="status"></div>
+  <section><h3>Company</h3><div class="coform" id="co-gen"></div></section>
+  <section><h3 id="co-ah">Declared assets</h3><p class="note">Vendor and product suggestions come from the CISA KEV catalog and your current list (<span id="vocab-n"></span>); any name can be typed. Changing the vendor or product of an existing asset clears its CPE hint, so matching falls back to names.</p>
+    <div id="co-assets"></div><div class="btns"><button type="button" id="add-asset">Add an asset</button></div></section>
+  <section><h3 id="co-th">Team: who receives decisions</h3><div id="co-team"></div><div class="btns"><button type="button" id="add-member">Add a person</button></div></section>
+  <section><h3>Export</h3>
+    <label class="chk"><input type="checkbox" id="co-pol"><span>Also write the Policy tab's settings into settings.toml (<span id="co-pol-d"></span>). Off: capacity, hours, cost and Exploited first stay as they are.</span></label>
+    <div class="btns"><button type="button" class="yes" id="co-export">Export configuration (.zip)</button><button type="button" id="co-discard">Discard the draft</button></div>
+    <p class="note" id="co-ex-msg" role="status"></p></section>
+  <datalist id="vl-vendors"></datalist><datalist id="vl-products"></datalist><datalist id="vl-teams"></datalist>
 </div>
 <!-- ============================== EVALUATION ============================== -->
 <div role="tabpanel" id="panel-evaluation" aria-labelledby="tab-evaluation" tabindex="0" hidden>
@@ -195,6 +255,8 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 </div>
 </main>
 <footer id="foot"></footer>
+<div id="gl-defs" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
 <script id="console-data" type="application/json">__CONSOLE_DATA__</script>
 <script id="recut-js">
 /* Pure re-cut of the emergency sections for a what-if capacity (mirror of analyst/capacity.py order_and_tier;
@@ -244,6 +306,206 @@ function kevPlan(kev, patches, limit, decidedBefore) {
     out.push({...g, status, patch_id: p ? p.patch_id : null, merged_tier: p ? p.tier : null});
   }
   return out;
+}
+
+/* ---- Policy (step 3, 2026-12-06; a what-if in this page, the brief itself is not changed) ----
+   Working days are Monday to Friday, as in the agent's capacity maths. */
+const isWorkday = iso => { const d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d !== 0 && d !== 6; };
+function plusDays(iso, n) { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function workdaysFrom(iso, n) { let k = 0; for (let i = 0; i < n; i++) if (isWorkday(plusDays(iso, i))) k++; return k; }
+function workdaysInMonth(iso) { const first = iso.slice(0, 8) + '01'; let k = 0;
+  for (let i = 0; i < 31; i++) { const d = plusDays(first, i); if (d.slice(0, 7) !== iso.slice(0, 7)) break; if (isWorkday(d)) k++; } return k; }
+/* Three ways to set this month's emergency capacity (patches a month), as in Project 1's what-if:
+   team:   engineers x hours (a day or a month) x % of time for patching x % held for emergencies / hours per patch
+   direct: N emergency patches a month, or N a day (then: used so far + N x working days left)
+   target: "every exploited (CISA KEV) CVE on my assets patched within N days": today's exploited items, earliest
+           CISA date first, must fit in the daily limits of the next N days; never below today's capacity. */
+function policyCapacity(m, o) {
+  const f = x => Math.round(x * 100) / 100;
+  if (m.mode === 'team') {
+    const hm = m.tPer === 'day' ? m.tH * o.wdMonth : m.tH, hours = m.tN * hm * m.tPP / 100 * m.tPE / 100;
+    const cap = m.hrs > 0 ? Math.floor(hours / m.hrs + 1e-9) : 0;
+    return {capacity: cap, detail: m.tN + ' engineers × ' + f(hm) + ' h a month' + (m.tPer === 'day' ? ' (' + m.tH + ' h a day × ' + o.wdMonth + ' working days)' : '')
+      + ' × ' + m.tPP + '% for patching × ' + m.tPE + '% held for emergencies = ' + f(hours) + ' h ÷ ' + m.hrs + ' h per patch = ' + f(m.hrs > 0 ? hours / m.hrs : 0) + ', rounded down: ' + cap + ' a month'};
+  }
+  if (m.mode === 'target') {
+    if (!o.kevQueue) return {capacity: o.current, detail: 'No exploited (CISA KEV) item is waiting today, so this target needs no extra capacity: it stays at ' + o.current + ' a month.'};
+    /* smallest number of patches left this month whose daily limits (ceil(left / working days left), the brief's own
+       rule) add up to the waiting items within the window, exploited first */
+    const wd = Math.max(1, Math.min(workdaysFrom(o.today, m.gN), o.daysLeft));
+    const slots = r => { let left = r, dl = o.daysLeft, t = 0; for (let d = 0; d < wd; d++) { const l = Math.ceil(left / dl); t += l; left -= l; dl--; } return t; };
+    let r = 0; while (slots(r) < o.kevQueue) r++;
+    const need = o.used + r;
+    return {capacity: Math.max(need, o.current), need, detail: o.kevQueue + ' exploited item' + (o.kevQueue === 1 ? '' : 's') + ' waiting, to be patched in the next ' + wd + ' working day' + (wd === 1 ? '' : 's')
+      + ' (' + m.gN + ' days' + (workdaysFrom(o.today, m.gN) > o.daysLeft ? ', cut at the end of this month' : '') + '), exploited first: needs ' + r + ' patch' + (r === 1 ? '' : 'es') + ' left this month + ' + o.used + ' used = ' + need + ' a month'
+      + (need < o.current ? '; you already have ' + o.current + ', which is kept.' : '.')};
+  }
+  if (m.dPer === 'day') { const cap = o.used + m.dN * o.daysLeft;
+    return {capacity: cap, detail: m.dN + ' a day × ' + o.daysLeft + ' working days left + ' + o.used + ' used = ' + cap + ' this month (about ' + m.dN * o.wdMonth + ' in a full month)'}; }
+  return {capacity: m.dN, detail: m.dN + ' emergency patches a month'};
+}
+/* "Exploited first" (console policy, default off): exploited (KEV rule) items take today's emergency slots, earliest
+   CISA due date first, before the model's picks; the model's patches fill what is left, then go to your decision
+   (at most cisoMax) or the next cycle. Off: kevPlan as before (exploited items only use slots that are left). */
+function policyPlan(cut, kev, decidedBefore, cisoMax, ef) {
+  if (!ef) return {cut, kp: kevPlan(kev, cut.patches, cut.limit, decidedBefore)};
+  const groups = kevPlan(kev, [], Infinity, decidedBefore), patches = cut.patches.map(p => ({...p}));
+  const by = new Map(patches.map(p => [p.asset_id, p])), kp = [], kevA = new Set(groups.map(g => g.asset_id));
+  let slots = cut.limit, cd = 0;
+  for (const g of groups) {
+    const p = by.get(g.asset_id);
+    if (slots > 0) { slots--; if (p) p.tier = 'PATCH NOW'; kp.push({...g, status: p ? 'covered' : 'within', patch_id: p ? p.patch_id : null, merged_tier: null}); }
+    else kp.push({...g, status: 'over', patch_id: p ? p.patch_id : null, merged_tier: null});
+  }
+  for (const p of patches) {
+    const k = kp.find(x => x.asset_id === p.asset_id);
+    if (k && k.status === 'covered') continue;
+    if (!k && slots > 0) { p.tier = 'PATCH NOW'; slots--; continue; }
+    p.tier = cd < cisoMax ? 'CISO DECISION' : 'NEXT CYCLE';
+    if (p.tier === 'CISO DECISION') cd++;
+    if (k) k.merged_tier = p.tier;
+  }
+  const tiers = {...cut.tiers}, counts = {'PATCH NOW': 0, 'CISO DECISION': 0, 'NEXT CYCLE': 0};
+  for (const p of patches) { counts[p.tier]++; for (const c of p.cves) tiers[c] = p.tier; }
+  return {cut: {...cut, patches, tiers, counts}, kp};
+}
+/* Patch plan deadlines: today's items (policy or CISA due date), earlier APPROVED items (overdue once the date has
+   passed: the page cannot know whether the patch was applied, so it asks), and risk acceptances that end. */
+function deadlineRows(todayItems, decs, today, dueDays) {
+  const days = d => Math.round((new Date(d + 'T12:00:00Z') - new Date(today + 'T12:00:00Z')) / 864e5), out = [];
+  for (const i of todayItems.filter(i => i.kind !== 'disagreement'))
+    out.push({what: i.label, team: i.team || '', due: i.due, days: days(i.due), rule: i.section === 'KEV' ? 'CISA KEV due date' : 'Emergency patch: ' + dueDays + ' days',
+              status: i.decision === 'approved' ? 'Approved' : i.decision === 'rejected' ? 'Risk accepted until ' + i.expiry : 'Waiting for your decision', overdue: days(i.due) < 0, src: 'today'});
+  for (const d of decs.filter(d => d && (d.kind === 'patch' || d.kind === 'kev') && d.brief_id < today)) {
+    if (d.decision === 'approved') { const due = d.due || plusDays(d.brief_id, dueDays);
+      out.push({what: d.label || d.key, team: d.owner_team || '', due, days: days(due), rule: d.kind === 'kev' || /^Exploited/.test(d.label || '') ? 'CISA KEV due date' : 'Emergency patch: ' + dueDays + ' days',
+                status: days(due) < 0 ? 'Due date passed: confirm with the owner team that it was patched' : 'Approved on ' + d.brief_id, overdue: days(due) < 0, src: 'earlier'}); }
+    else if (d.decision === 'rejected' && d.expiry)
+      out.push({what: d.label || d.key, team: d.owner_team || '', due: d.expiry, days: days(d.expiry), rule: 'Risk acceptance ends',
+                status: days(d.expiry) < 0 ? 'Expired: decide again' : 'Risk accepted on ' + d.brief_id, overdue: days(d.expiry) < 0, src: 'earlier'});
+  }
+  return out.sort((a, b) => (b.overdue - a.overdue) || String(a.due).localeCompare(String(b.due)));
+}
+
+/* ---- Company configuration (step 3): an edited DRAFT exported in the exact formats analyst/profile.py reads ---- */
+const ASSET_COLS = ['asset_id', 'vendor', 'product', 'exposure', 'criticality', 'owner_team', 'cpe', 'notes'];
+const TEAM_COLS = ['name', 'team', 'email', 'role'], ALIAS_COLS = ['alias_vendor', 'alias_product', 'asset_id', 'source', 'note'];
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const EMAIL_OK = /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[A-Za-z]{2,}$/;      // same as profile.EMAIL_RE
+function csvText(cols, rows) {
+  const q = v => { v = v == null ? '' : String(v); return /[",\r\n]|^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [cols.join(',')].concat(rows.map(r => cols.map(c => q(r[c])).join(','))).join('\n') + '\n';
+}
+/* set one key in TOML text, keeping every comment and the layout; adds the key (or the [section]) when missing */
+function tomlSet(text, section, key, lit) {
+  const lines = text.split('\n'), keyRe = new RegExp('^(\\s*' + key + '\\s*=\\s*)(.*)$');
+  let cur = '', header = section ? -1 : 0, firstHeader = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const h = lines[i].match(/^\s*\[([^\]]+)\]/);
+    if (h) { cur = h[1].trim(); if (firstHeader === lines.length) firstHeader = i; if (cur === section) header = i; continue; }
+    const m = cur === section && lines[i].match(keyRe);
+    if (m) {
+      let rest = m[2], end = 0;
+      if (rest[0] === '"') { end = 1; while (end < rest.length && rest[end] !== '"') end += rest[end] === '\\' ? 2 : 1; end++; }
+      else { end = rest.indexOf('#'); if (end < 0) end = rest.length; while (end > 0 && /\s/.test(rest[end - 1])) end--; }
+      lines[i] = m[1] + lit + rest.slice(end);
+      return lines.join('\n');
+    }
+  }
+  if (!section) { lines.splice(firstHeader, 0, key + ' = ' + lit); return lines.join('\n'); }
+  if (header >= 0) { lines.splice(header + 1, 0, key + ' = ' + lit); return lines.join('\n'); }
+  return text.replace(/\n*$/, '\n') + '\n[' + section + ']\n' + key + ' = ' + lit + '\n';
+}
+const tomlStr = s => JSON.stringify(String(s));
+function validateCompany(dr, tzOk) {
+  const errors = [], warnings = [], ids = new Set(), formula = /^[=+@\t\r]/;
+  const s = dr.settings, pc = s.patch_cycle || {};
+  if (!String(s.company || '').trim()) errors.push('Company name is required.');
+  if (!String(s.timezone || '').trim() || (tzOk && !tzOk(s.timezone))) errors.push('Time zone "' + s.timezone + '" is not a valid IANA time zone (for example America/New_York).');
+  if (![1, 2, 3, 4].includes(Number(pc.week_of_month))) errors.push('Patch cycle: week of the month must be 1 to 4.');
+  if (!WEEKDAYS.includes(pc.weekday)) errors.push('Patch cycle: weekday must be a day name.');
+  if (!(Number(pc.regular_hours_per_month) >= 0)) errors.push('Patch cycle: regular hours per month must be a number ≥ 0.');
+  if (!dr.assets.length) errors.push('Declare at least one asset: the AI analyst only looks at declared assets.');
+  dr.assets.forEach((a, i) => {
+    const n = 'Asset ' + (i + 1) + (a.asset_id ? ' (' + a.asset_id + ')' : '');
+    if (!a.asset_id) errors.push(n + ': asset ID is required.');
+    else if (ids.has(a.asset_id)) errors.push(n + ': asset ID ' + a.asset_id + ' is used twice.');
+    ids.add(a.asset_id);
+    if (!a.vendor || !a.product || !a.owner_team) errors.push(n + ': vendor, product and owner team are required.');
+    if (!['internet-facing', 'internal'].includes(a.exposure)) errors.push(n + ': exposure must be internet-facing or internal.');
+    if (!['high', 'medium', 'low'].includes(a.criticality)) errors.push(n + ': criticality must be high, medium or low.');
+    for (const c of ASSET_COLS) if (formula.test(a[c] || '') || /[\r\n]/.test(a[c] || '')) errors.push(n + ': ' + c + ' must not start with = + @ or contain a line break.');
+  });
+  dr.team.forEach((m, i) => {
+    const n = 'Team member ' + (i + 1) + (m.name ? ' (' + m.name + ')' : '');
+    if (!m.name || !m.team) errors.push(n + ': name and team are required.');
+    if (!EMAIL_OK.test(m.email || '')) errors.push(n + ': email is not a valid address.');
+    if (!['ciso', 'analyst'].includes(m.role)) errors.push(n + ': role must be ciso or analyst.');
+    for (const c of TEAM_COLS) if (formula.test(m[c] || '') || /[\r\n]/.test(m[c] || '')) errors.push(n + ': ' + c + ' must not start with = + @ or contain a line break.');
+  });
+  const dropped = (dr.aliases || []).filter(a => !ids.has(a.asset_id));
+  if (dropped.length) warnings.push(dropped.length + ' alias' + (dropped.length === 1 ? '' : 'es') + ' for removed assets will be left out: ' + [...new Set(dropped.map(a => a.asset_id))].join(', ') + '.');
+  for (const t of [...new Set(dr.assets.map(a => a.owner_team).filter(Boolean))])
+    if (!dr.team.some(m => m.role === 'analyst' && m.team === t)) warnings.push('Owner team "' + t + '" has no analyst in the team list: its decisions cannot be emailed.');
+  if (!dr.team.some(m => m.role === 'ciso')) warnings.push('No CISO in the team list: decision emails will have no Cc.');
+  return {errors, warnings};
+}
+/* the files, in the formats profile.load() reads; policy (optional) = the Policy tab's what-if values */
+function companyFiles(dr, original, policy) {
+  const ids = new Set(dr.assets.map(a => a.asset_id)), s = dr.settings, pc = s.patch_cycle;
+  let t = original;
+  t = tomlSet(t, '', 'company', tomlStr(s.company));
+  t = tomlSet(t, '', 'timezone', tomlStr(s.timezone));
+  t = tomlSet(t, 'patch_cycle', 'week_of_month', String(Number(pc.week_of_month)));
+  t = tomlSet(t, 'patch_cycle', 'weekday', tomlStr(pc.weekday));
+  t = tomlSet(t, 'patch_cycle', 'regular_hours_per_month', String(Number(pc.regular_hours_per_month)));
+  if (policy) {
+    t = tomlSet(t, '', 'emergency_patches_per_month', String(policy.capacity));
+    t = tomlSet(t, '', 'hours_per_patch', String(policy.hrs));
+    t = tomlSet(t, '', 'cost_per_hour_usd', String(policy.rate));
+    t = tomlSet(t, '', 'ciso_decision_max', String(policy.cmax));
+    t = tomlSet(t, 'console', 'exploited_first', policy.ef ? 'true' : 'false');
+  }
+  return {'settings.toml': t, 'assets.csv': csvText(ASSET_COLS, dr.assets), 'team.csv': csvText(TEAM_COLS, dr.team),
+          'aliases.csv': csvText(ALIAS_COLS, (dr.aliases || []).filter(a => ids.has(a.asset_id)))};
+}
+/* a plain .zip (stored, no compression): the Artifact's download list allows .zip but not .toml */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files, iso) {
+  const enc = new TextEncoder(), parts = [], central = [], [y, mo, d] = (iso || '2026-01-01').split('-').map(Number);
+  const date = ((y - 1980) << 9) | (mo << 5) | d; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const [name, text] of Object.entries(files)) {
+    const n = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(date), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(n.length), ...u16(0)];
+    const local = Uint8Array.from([...u32(0x04034b50), ...common, ...n]);
+    central.push(Uint8Array.from([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...n]));
+    parts.push(local, data); off += local.length + data.length;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0), n = central.length;
+  const end = Uint8Array.from([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(n), ...u16(n), ...u32(cdSize), ...u32(off), ...u16(0)]);
+  const all = [...parts, ...central, end], out = new Uint8Array(all.reduce((a, c) => a + c.length, 0));
+  let p = 0; for (const c of all) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+/* ---- One state per decision item (fix 2026-12-06): undecided -> approved | rejected (risk accepted) for patches,
+   undecided -> agent | model for disagreements. A decided item changes only through "Change decision"; the
+   reject form opens only from undecided or while changing. st = {decision, changing, rejecting}. ---- */
+function itemUi(st) {
+  const open = !st.decision || !!st.changing;
+  return {status: st.decision || null, decide: open && !st.rejecting, form: open && !!st.rejecting,
+          change: !!st.decision && !st.changing, cancel: !!st.changing || !!st.rejecting};
+}
+function transition(st, a) {
+  const open = !st.decision || !!st.changing;
+  if (a.type === "set" && open && !st.rejecting && a.value !== "rejected") return {decision: a.value, changing: false, rejecting: false};
+  if (a.type === "reject" && open && !st.rejecting) return {...st, rejecting: true};
+  if (a.type === "confirm" && open && st.rejecting) return {decision: "rejected", changing: false, rejecting: false};
+  if (a.type === "change" && st.decision && !st.changing) return {...st, changing: true, rejecting: false};
+  if (a.type === "cancel") return {decision: st.decision || null, changing: false, rejecting: false};
+  return st;                                     // not allowed in this state: nothing happens
 }
 
 /* ---- "Send decisions": one email with ONLY the decided items. To: the owner teams' analysts (team file), CC: the
@@ -323,7 +585,17 @@ const GL = {
   watch: ['Watch', 'High enough to re-check every morning (new CISA KEV listing, rising EPSS), but not an emergency.'],
   net: ['Safety net', 'CVEs on products not in your declared list that rank in the top 0.5% of risk: check you really do not run them.']
 };
-const term = k => '<span class="term" tabindex="0">' + esc(GL[k][0]) + '<span class="tipx" role="tooltip">: ' + esc(GL[k][1]) + '</span></span>';
+/* A term shows its explanation only in a hover / tap popover (#tip); screen readers get it through aria-describedby,
+   which points at a hidden definition. Nothing is added to the text flow, so nothing extra is copied. */
+const term = k => '<span class="term" tabindex="0" data-tip="' + k + '" aria-describedby="gl-' + k + '">' + esc(GL[k][0]) + '</span>';
+document.getElementById('gl-defs').innerHTML = Object.entries(GL).map(([k, [t, d]]) => '<span id="gl-' + k + '">' + esc(d) + '</span>').join('');
+function showTip(el) { const k = el.dataset.tip, tip = document.getElementById('tip'); tip.innerHTML = '<b>' + esc(GL[k][0]) + '</b>' + esc(GL[k][1]); tip.hidden = false; tip.dataset.for = k; }
+function hideTip() { document.getElementById('tip').hidden = true; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { if (e.target.closest('.term')) hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest('.term'); if (el) showTip(el); else hideTip(); });
+document.addEventListener('focusout', e => { if (e.target.closest('.term')) hideTip(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 let bi = D.briefs.length - 1, ctl = {}, cut = null, decisions = {}, db = null, shown = {WATCH: 25, MONITOR: 25};
 
 /* ---------- tabs: keyboard (arrows, Home, End), deep links (#today, #decisions ...) ---------- */
@@ -351,7 +623,16 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 const LS = 'ciso-console-decisions';
 try { decisions = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { decisions = {}; }
 let storeNote = D.mode === 'demo' ? 'Public demo: decisions, the register and the audit log are kept in this browser only.' : 'Decisions are kept in this browser until the Artifact store connects.';
+/* Where the page runs decides how the email and files leave it (fix 2026-12-06):
+   - claude.ai Artifact: the sandbox blocks mailto: and plain downloads. Copy is the main path; files go through the
+     declared `downloads` capability, whose allowlist has .txt and .csv but not .eml (email offered as .txt).
+   - GitHub Pages / local file: mail link, .eml download and copy all work. */
+const IN_ARTIFACT = !!(window.claude && window.claude.use) || /claude\.(ai|site)|claudeusercontent/i.test(location.hostname);
+let dl = null;
 async function connect() {
+  try {
+    if (window.claude && window.claude.use) { dl = await window.claude.use('downloads'); render(); }
+  } catch (e) { dl = null; }
   try {
     db = window.claude && window.claude.use ? await window.claude.use('db') : null;
     if (!db) return;
@@ -376,10 +657,10 @@ async function save(v) {
 async function decide(key, rec, what) {
   const at = new Date().toISOString(), by = signer();
   const v = {...rec, key, decided_at: at, decided_by: by};
-  const prev = decisions[key];
+  const prev = decisions[key], word = {approved: 'Approved', rejected: 'Risk accepted', agent: 'Sided with the AI analyst', model: 'Kept the model'};
   /* audit trail: who, when, what (append-only; same store as the decisions) */
   const a = {key: rec.brief_id + '__audit__' + Date.now() + Math.floor(Math.random() * 1000), kind: 'audit', brief_id: rec.brief_id, at, by,
-             what: (prev ? 'Changed to ' : '') + what, item: key};
+             what: (prev ? 'Changed decision (was: ' + (word[prev.decision] || prev.decision) + '). ' : '') + what, item: key};
   await Promise.all([save(v), save(a)]);
   render();
 }
@@ -390,10 +671,21 @@ function defaultSigner() { const c = (D.team || []).find(m => m.role === 'ciso')
 const B = () => D.briefs[bi];
 function resetCtl() {
   const s = B().settings, b = B().capacity.budget;
-  ctl = {cap: b.capacity, hrs: s.hours_per_patch, rate: s.cost_per_hour_usd, cmax: s.ciso_decision_max ?? 5};
-  for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k).value = ctl[k];
+  ctl = {mode: 'direct', dN: b.capacity, dPer: 'month', tN: 4, tH: 140, tPer: 'month', tPP: 50, tPE: 25, gN: 14,
+         cap: b.capacity, hrs: s.hours_per_patch, rate: s.cost_per_hour_usd, cmax: s.ciso_decision_max ?? 5, ef: !!(s.console && s.console.exploited_first)};
+  syncCtl();
 }
-for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k).addEventListener('input', () => { ctl[k] = Number($(k).value); render(); });
+const CTL_IN = {hrs: 'hrs', rate: 'rate', cmax: 'cmax', dN: 'd-n', dPer: 'd-per', tN: 't-n', tH: 't-h', tPer: 't-per', tPP: 't-pp', tPE: 't-pe', gN: 'g-n'};
+function syncCtl() {
+  for (const [k, id] of Object.entries(CTL_IN)) $(id).value = ctl[k];
+  for (const r of document.querySelectorAll('input[name=pmode]')) r.checked = r.value === ctl.mode;
+  $('ef').checked = ctl.ef || ctl.mode === 'target'; $('ef').disabled = ctl.mode === 'target';
+  for (const m of ['team', 'direct', 'target']) $('m-' + m).hidden = ctl.mode !== m;
+}
+for (const [k, id] of Object.entries(CTL_IN)) $(id).addEventListener('input', () => {
+  const v = $(id).value; if ($(id).tagName === 'SELECT') ctl[k] = v; else if (v !== '' && Number(v) >= 0) ctl[k] = Number(v); else return; render(); });
+for (const r of document.querySelectorAll('input[name=pmode]')) r.addEventListener('change', () => { ctl.mode = r.value; syncCtl(); render(); });
+$('ef').addEventListener('change', () => { ctl.ef = $('ef').checked; render(); });
 $('reset').addEventListener('click', () => { resetCtl(); render(); });
 $('brief').addEventListener('change', () => { bi = Number($('brief').value); shown = {WATCH: 25, MONITOR: 25}; resetCtl(); render(); });
 for (const t of ['WATCH', 'MONITOR']) {
@@ -404,7 +696,7 @@ for (const t of ['WATCH', 'MONITOR']) {
 
 /* ---------- helpers ---------- */
 const patchFor = a => cut.patches.find(p => p.asset_id === a);
-let rejecting = null, formMsg = '';
+let formMsg = '';
 const ticketFor = a => (B().tickets || []).find(t => t.asset_id === a);
 const rowById = c => B().rows.find(r => r.cve_id === c) || {};
 /* approved, or risk-accepted and not yet expired, in an EARLIER brief: then the KEV rule does not ask again */
@@ -413,7 +705,8 @@ function decidedBefore(cve) {
   return Object.values(decisions).some(d => d && d.kind !== 'audit' && d.brief_id < today && (d.cves || []).includes(cve)
     && (d.decision === 'approved' || (d.decision === 'rejected' && d.expiry > today)));
 }
-const kevItems = () => kevPlan(B().kev_on_assets, cut.patches, cut.limit, decidedBefore);
+let KPLAN = [];                                   // set by render(): kevPlan, or the Exploited-first plan
+const kevItems = () => KPLAN;
 /* everything that needs the CISO in the shown brief, in page order */
 function items() {
   const b = B(), kp = kevItems(), merged = new Set(kp.filter(k => k.status !== 'covered' && k.patch_id).map(k => k.asset_id)), out = [];
@@ -446,15 +739,26 @@ function items() {
 }
 const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 /* Approve / Reject for a patch or exploited item; Reject opens the risk-acceptance form (reason + expiry required) */
+const ui = {};                                    // per item: {changing, rejecting} (the decision itself is in `decisions`)
+const stateOf = i => ({decision: i.decision || null, changing: !!(ui[i.key] || {}).changing, rejecting: !!(ui[i.key] || {}).rejecting});
+function statusText(i) {
+  const by = i.decided_by ? ' by ' + esc(i.decided_by) : '';
+  return i.decision === 'approved' ? '<span class="st approved">Approved' + by + '</span>'
+    : i.decision === 'rejected' ? '<span class="st rejected">Risk accepted until ' + esc(i.expiry) + by + '</span>'
+    : i.decision === 'agent' ? '<span class="st approved">You sided with the AI analyst</span>'
+    : i.decision === 'model' ? '<span class="st approved">You kept the model</span>' : '<span class="note">Pending</span>';
+}
 function actions(i) {
-  const b = B(), st = i.decision === 'approved' ? '<span class="st approved">Approved' + (i.decided_by ? ' by ' + esc(i.decided_by) : '') + '</span>'
-    : i.decision === 'rejected' ? '<span class="st rejected">Risk accepted until ' + esc(i.expiry) + '</span>' : '<span class="note">Pending</span>';
-  const form = rejecting === i.key ? '<form class="rej" data-key="' + esc(i.key) + '"><label>Why accept this risk instead of patching now? (required)<textarea name="reason" maxlength="500" required>' + esc(i.reason || '') + '</textarea></label>'
+  const b = B(), u = itemUi(stateOf(i)), k = esc(i.key);
+  const buttons = (u.change ? '<button type="button" data-change="' + k + '">Change decision</button>' : '')
+    + (u.decide && i.kind !== 'disagreement' ? '<button type="button" data-approve="' + k + '">Approve</button><button type="button" data-reject="' + k + '">Reject</button>' : '')
+    + (u.decide && i.kind === 'disagreement' ? '<button type="button" data-side="agent" data-key="' + k + '">Side with the AI analyst</button><button type="button" data-side="model" data-key="' + k + '">Keep the model</button>' : '')
+    + (u.cancel && !u.form ? '<button type="button" data-cancel="' + k + '">Cancel</button>' : '');
+  const form = u.form ? '<form class="rej" data-key="' + k + '"><label>Why accept this risk instead of patching now? (required)<textarea name="reason" maxlength="500" required>' + esc(i.reason || '') + '</textarea></label>'
     + '<label>Accept the risk until (required)<input type="date" name="expiry" required min="' + addDays(b.brief_id, 1) + '" value="' + esc(i.expiry || addDays(b.brief_id, 30)) + '"></label>'
     + (formMsg ? '<p class="err" role="alert">' + esc(formMsg) + '</p>' : '')
-    + '<div class="btns"><button type="submit" class="no">Confirm: accept the risk</button><button type="button" data-cancel="1">Cancel</button></div></form>' : '';
-  return '<div class="act">' + st + ' <button type="button" class="' + (i.decision === 'approved' ? 'yes' : '') + '" data-approve="' + esc(i.key) + '">Approve</button>'
-    + '<button type="button" class="' + (i.decision === 'rejected' ? 'no' : '') + '" data-reject="' + esc(i.key) + '">Reject</button></div>' + form;
+    + '<div class="btns"><button type="submit" class="no">Confirm: accept the risk</button><button type="button" data-cancel="' + k + '">Cancel</button></div></form>' : '';
+  return '<div class="act" data-state="' + esc(i.decision || 'undecided') + (u.form ? ' form' : '') + (stateOf(i).changing ? ' changing' : '') + '">' + statusText(i) + ' ' + buttons + '</div>' + form;
 }
 function kevCard(i) {
   const k = i.kev, b = B(), p = i.patch, late = k.due && k.due < b.brief_id;
@@ -510,15 +814,22 @@ function renderList(t) {
 /* ---------- render ---------- */
 function render() {
   const b = B(), cap = b.capacity, bud = cap.budget;
-  for (const k of ['cap', 'hrs', 'rate', 'cmax']) $(k + 'v').textContent = k === 'rate' ? usd(ctl[k]) : ctl[k];
-  cut = recut(b.rows.map(r => ({cve_id: r.cve_id, asset_id: r.asset_id, emergency: r.emergency, tier: r.tier})),
-              {capacity: ctl.cap, used: bud.used_before, daysLeft: bud.business_days_left, cisoMax: ctl.cmax});
+  for (const k of ['hrs', 'rate', 'cmax']) $(k + 'v').textContent = k === 'rate' ? usd(ctl[k]) : ctl[k];
+  $('t-ppv').textContent = ctl.tPP + '%'; $('t-pev').textContent = ctl.tPE + '%';
+  const efDefault = !!(b.settings.console && b.settings.console.exploited_first), ef = ctl.ef || ctl.mode === 'target';
+  const kevQueue = kevPlan(b.kev_on_assets, [], Infinity, decidedBefore).length;
+  const pc = policyCapacity({...ctl}, {used: bud.used_before, daysLeft: bud.business_days_left, wdMonth: workdaysInMonth(b.brief_id), today: b.brief_id, kevQueue, current: bud.capacity});
+  ctl.cap = pc.capacity;
+  $('derived').innerHTML = '<b>' + plural(pc.capacity, 'emergency patch', 'emergency patches') + ' this month.</b> ' + esc(pc.detail);
+  const pol = policyPlan(recut(b.rows.map(r => ({cve_id: r.cve_id, asset_id: r.asset_id, emergency: r.emergency, tier: r.tier})),
+              {capacity: ctl.cap, used: bud.used_before, daysLeft: bud.business_days_left, cisoMax: ctl.cmax}), b.kev_on_assets, decidedBefore, ctl.cmax, ef);
+  cut = pol.cut; KPLAN = pol.kp;
   cut.patchOfAsset = Object.fromEntries(cut.patches.map(p => [p.asset_id, p.patch_id]));
   const np = cut.counts, cost = n => usd(n * ctl.hrs * ctl.rate);
-  const changed = ctl.cap !== bud.capacity || ctl.cmax !== (b.settings.ciso_decision_max ?? 5) || ctl.hrs !== b.settings.hours_per_patch || ctl.rate !== b.settings.cost_per_hour_usd;
+  const changed = ctl.cap !== bud.capacity || ctl.cmax !== (b.settings.ciso_decision_max ?? 5) || ctl.hrs !== b.settings.hours_per_patch || ctl.rate !== b.settings.cost_per_hour_usd || ef !== efDefault;
   for (const id of ['whatif-d', 'whatif-p']) {
     $(id).hidden = !changed;
-    $(id).innerHTML = 'What-if from the Policy tab is active: ' + plural(ctl.cap, 'emergency patch', 'emergency patches') + ' a month instead of ' + bud.capacity + '. <a href="#policy">Change or reset</a>';
+    $(id).innerHTML = 'What-if from the Policy tab is active: ' + plural(ctl.cap, 'emergency patch', 'emergency patches') + ' a month (the brief: ' + bud.capacity + ')' + (ef !== efDefault ? ', Exploited first ' + (ef ? 'on' : 'off') : '') + '. <a href="#policy">Change or reset</a>';
   }
   /* header, intro (public demo only) */
   $('company').textContent = b.settings.company || 'Demo hospital';
@@ -589,9 +900,7 @@ function render() {
   $('dis').innerHTML = ITEMS.filter(i => i.kind === 'disagreement').map(i => {
     const d = i.d;
     return '<div class="dis"><h3>' + esc(d.cve_id) + ' · ' + esc(d.asset) + '</h3><p>Model: <b>' + esc(T[d.model_tier][1]) + '</b> → AI analyst recommends <b>' + esc(T[d.agent_tier][1]) + '</b> (' + esc(d.direction) + ').</p>'
-      + '<ul class="note">' + d.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><p>' + (i.decision ? '<span class="st approved">You chose: ' + (i.decision === 'agent' ? 'the AI analyst' : 'the model') + '</span> ' : '<span class="note">Pending</span> ')
-      + '<button type="button" data-side="agent" data-key="' + esc(i.key) + '">Side with the AI analyst</button> '
-      + '<button type="button" data-side="model" data-key="' + esc(i.key) + '">Keep the model</button></p></div>';
+      + '<ul class="note">' + d.reasons.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + actions(i) + '</div>';
   }).join('') || '<p class="empty">None: the AI analyst agreed with the model on every CVE it checked.</p>';
   /* Send decisions: only decided items; pending ones stay here */
   const em = compileEmail({items: ITEMS, team: D.team || [], by: signer(), brief_id: b.brief_id, company: b.settings.company || 'Demo hospital'});
@@ -600,11 +909,17 @@ function render() {
     + (em.pending.length ? ' <b>Still pending (not in the email):</b> ' + em.pending.map(esc).join('; ') + '.' : '') + '</p>'
     + (em.decided ? '<p class="note">To: ' + esc(em.to.join(', ') || '(no contact on file)') + (em.cc.length ? ' · Cc: ' + esc(em.cc.join(', ')) : '') + '<br>Subject: ' + esc(em.subject) + '</p>'
       + (em.missing.length ? '<p class="warn">No contact on file for: ' + em.missing.map(esc).join(', ') + '. Add one in the team file (Company tab).</p>' : '')
-      + '<details><summary>Preview the email</summary><pre class="mail">' + esc(em.body) + '</pre></details>' : '')
-    + '<div class="btns"><a class="btn" id="mailto" href="' + (em.decided ? esc(mt.href) : '#decisions') + '" aria-disabled="' + !em.decided + '">Open in your mail app</a>'
-    + '<button type="button" id="dl-eml"' + (em.decided ? '' : ' disabled') + '>Download .eml</button><button type="button" id="copy-mail"' + (em.decided ? '' : ' disabled') + '>Copy email text</button></div>'
-    + (em.decided && mt.mode !== 'full' ? '<p class="note">The full text is too long for a mail link, so the mail app opens with ' + (mt.mode === 'compact' ? 'a shorter version (without the CVE lists)' : 'a short note') + '. Use Download .eml or Copy email text for the full version.</p>' : '')
-    + '<p class="note">Your own mail app opens with the email ready; you press Send. Neither this page nor the AI analyst sends anything.</p><p class="note" id="copy-msg" role="status"></p>';
+      + '<p class="note">Copy each part into a new email in your mail app, check it, and press Send.</p>'
+      + [['to', 'To', em.to.join(', ')], ['cc', 'Cc', em.cc.join(', ')], ['subject', 'Subject', em.subject]].map(([id, l, v]) =>
+          '<div class="copyrow"><label for="mail-' + id + '">' + l + '</label><input id="mail-' + id + '" readonly value="' + esc(v) + '"><button type="button" data-copy="mail-' + id + '">Copy ' + l + '</button></div>').join('')
+      + '<div class="copyrow"><label for="mail-body">Body</label><textarea id="mail-body" readonly>' + esc(em.body) + '</textarea><button type="button" data-copy="mail-body">Copy body</button></div>'
+      + '<div class="btns"><button type="button" class="yes" id="copy-mail">Copy the whole email</button>'
+      + (IN_ARTIFACT ? '' : '<a class="btn" id="mailto" href="' + esc(mt.href) + '">Open in your mail app</a>')
+      + (IN_ARTIFACT ? (dl ? '<button type="button" id="dl-eml">Download email (.txt)</button>' : '') : '<button type="button" id="dl-eml">Download .eml</button>') + '</div>'
+      + (!IN_ARTIFACT && mt.mode !== 'full' ? '<p class="note">The full text is too long for a mail link, so the mail app opens with ' + (mt.mode === 'compact' ? 'a shorter version (without the CVE lists)' : 'a short note') + '. Use the copy buttons or Download .eml for the full version.</p>' : '')
+      + (IN_ARTIFACT ? '<p class="note">Inside claude.ai the page cannot open your mail app; copying is the way out.' + (dl ? '' : ' File downloads are not enabled for this page.') + '</p>' : '') : '')
+    + '<p class="note">Neither this page nor the AI analyst sends anything: you press Send in your own mail app.</p><p class="note" id="copy-msg" role="status"></p>';
+  $('tk-btns').hidden = IN_ARTIFACT && !dl;
   /* risk-acceptance register: every rejection, any brief */
   const regs = Object.values(decisions).filter(d => d && (d.kind === 'patch' || d.kind === 'kev') && d.decision === 'rejected').sort((x, y) => String(x.expiry).localeCompare(String(y.expiry)));
   $('reg').innerHTML = regs.length ? '<thead><tr><th>Brief</th><th>What</th><th>Reason</th><th>Accepted by</th><th>Until</th><th>Status</th></tr></thead><tbody>'
@@ -630,6 +945,27 @@ function render() {
     : '<tbody><tr><td class="empty">No draft tickets this morning.</td></tr></tbody>';
 
   /* ===== PATCH PLAN ===== */
+  const todayUse = np['PATCH NOW'] + kevNew.filter(k => k.status === 'within').length, leftM = Math.max(0, ctl.cap - bud.used_before - todayUse);
+  const monthName = new Date(b.brief_id + 'T12:00:00Z').toLocaleString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+  $('month-h').textContent = 'Emergency capacity, ' + monthName + ': ' + plural(ctl.cap, 'patch', 'patches');
+  const seg = (n, c) => n > 0 && ctl.cap > 0 ? '<span style="width:' + (100 * Math.min(n, ctl.cap) / ctl.cap) + '%;background:' + c + '"></span>' : '';
+  const overN = kevNew.filter(k => k.status === 'over').length;
+  $('month').innerHTML = '<div class="mbar" role="img" aria-label="' + bud.used_before + ' used before today, ' + todayUse + ' planned today, ' + leftM + ' left">' + seg(bud.used_before, 'var(--mute)') + seg(todayUse, 'var(--pn)') + seg(leftM, 'var(--ok)') + '</div>'
+    + '<div class="mlegend"><span><i style="background:var(--mute)"></i>Used before today: ' + bud.used_before + '</span><span><i style="background:var(--pn)"></i>Planned today: ' + todayUse + '</span><span><i style="background:var(--ok)"></i>Left after today: ' + leftM + '</span></div>'
+    + '<p class="note">Today\'s limit is ' + plural(cut.limit, 'patch', 'patches') + ': the ' + cut.remaining + ' left this month spread over ' + plural(bud.business_days_left, 'working day') + ' (today included), rounded up. '
+    + (cdLeft ? plural(cdLeft, 'more patch', 'more patches') + ' wait for your decision; each one you approve uses capacity from later days. ' : '')
+    + (overN ? '<span class="over">' + plural(overN, 'exploited item') + ' over capacity today.</span>' : '') + '</p>';
+  const dl0 = deadlineRows(ITEMS, Object.values(decisions), b.brief_id, (b.settings.due_days || {}).patch_now || 7);
+  $('dead').innerHTML = dl0.length ? '<thead><tr><th>Due</th><th class="r">Days left</th><th>What</th><th>Owner</th><th>Rule</th><th>Status</th></tr></thead><tbody>'
+    + dl0.map(r => '<tr><td data-l="Due">' + esc(r.due || '–') + '</td><td class="r" data-l="Days left">' + (r.overdue ? '<span class="over">' + (-r.days) + ' overdue</span>' : r.days) + '</td><td class="long" data-l="What"><span>' + esc(r.what) + (r.src === 'earlier' ? ' <small class="note">(earlier brief)</small>' : '') + '</span></td><td data-l="Owner">' + esc(r.team || '–')
+      + '</td><td data-l="Rule">' + esc(r.rule) + '</td><td data-l="Status">' + (r.overdue ? '<span class="over">' + esc(r.status) + '</span>' : esc(r.status)) + '</td></tr>').join('') + '</tbody>'
+    : '<tbody><tr><td class="empty">Nothing due: no emergency patch or exploited item today, and no earlier decision with a date.</td></tr></tbody>';
+  const dd = b.settings.due_days || {};
+  $('rules').innerHTML = [['Exploited (CISA KEV)', "CISA's due date for the listing (usually 3 weeks after it is added; the date US federal agencies must meet)"],
+    ['Emergency patch (' + T['PATCH NOW'][1] + ')', 'brief date + ' + (dd.patch_now ?? 7) + ' days'], ['Extra emergency patch you approve', 'brief date + ' + (dd.patch_now ?? 7) + ' days'],
+    ['Next regular patch cycle', 'week ' + ((b.settings.patch_cycle || {}).week_of_month ?? '–') + ' of the month, ' + ((b.settings.patch_cycle || {}).weekday || '–') + ' (next: ' + (cap.next_cycle_date || '–') + ')'],
+    ['Watch', 're-check within ' + (dd.watch ?? 30) + ' days'], ['Risk acceptance', 'the expiry date you set; then it comes back for a decision']]
+    .map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('');
   const order = ['PATCH NOW', 'CISO DECISION', 'NEXT CYCLE', 'WATCH', 'MONITOR'];
   $('legend').innerHTML = order.map(t => '<span><i class="t-' + T[t][0] + '"></i>' + T[t][1] + ' ' + b.rows.filter(r => cut.tiers[r.cve_id] === t).length + '</span>').join('');
   const assets = [...new Set(b.rows.map(r => r.asset_id))];
@@ -647,20 +983,18 @@ function render() {
   /* ===== POLICY ===== */
   $('res').innerHTML = [
     ["Today's limit", plural(cut.limit, 'emergency patch', 'emergency patches') + ' (the ' + cut.remaining + ' left this month spread over ' + plural(bud.business_days_left, 'working day') + ')'],
-    ['Emergency patches today', np['PATCH NOW'] + ' · ' + (np['PATCH NOW'] * ctl.hrs) + ' engineer-hours · ' + cost(np['PATCH NOW'])],
+    ["The model's emergency patches today", np['PATCH NOW'] + ' · ' + (np['PATCH NOW'] * ctl.hrs) + ' engineer-hours · ' + cost(np['PATCH NOW'])],
     ['If you approve every patch for your decision', (np['PATCH NOW'] + np['CISO DECISION']) + ' · ' + cost(np['PATCH NOW'] + np['CISO DECISION'])],
+    ['Emergency capacity this month', plural(ctl.cap, 'patch', 'patches') + (ctl.cap !== bud.capacity ? ' (the brief: ' + bud.capacity + ')' : '')],
+    ['Exploited first', ef ? 'on: exploited items take slots first' : 'off'],
+    ef ? ['Exploited CVEs (KEV rule), placed first', KP.length ? KP.filter(k => k.status !== 'over').length + ' in today\'s emergency patches · ' + KP.filter(k => k.status === 'over').length + ' over capacity' : 'none'] :
     ['Exploited CVEs (KEV rule), extra to the model\'s plan', kevNew.length ? kevNew.filter(k => k.status === 'within').length + ' within today\'s limit · ' + kevNew.filter(k => k.status === 'over').length + ' over capacity' : 'none'],
     ['Into the next regular cycle, first in line', plural(np['NEXT CYCLE'], 'patch', 'patches')],
     ['A full month at this capacity', plural(ctl.cap, 'patch', 'patches') + ' · ' + (ctl.cap * ctl.hrs) + ' engineer-hours · ' + cost(ctl.cap)]
   ].map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('') + (changed ? '<p class="note">What-if: differs from the brief (' + bud.capacity + ' a month).</p>' : '');
 
-  /* ===== COMPANY (read-only for now) ===== */
-  const s = b.settings, pc = s.patch_cycle || {};
-  $('co').innerHTML = [['Company', s.company], ['Time zone', s.timezone], ['Emergency patches per month', s.emergency_patches_per_month],
-    ['Hours per emergency patch', s.hours_per_patch], ['Cost per engineer-hour', usd(s.cost_per_hour_usd)],
-    ['Regular patch cycle', pc.week_of_month ? 'week ' + pc.week_of_month + ' of the month, ' + pc.weekday : '–'],
-    ['Emergency patch due within', s.due_days ? s.due_days.patch_now + ' days' : '–']]
-    .map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('');
+  /* ===== COMPANY: the editor renders on its own (renderCompany), so typing never loses focus ===== */
+  $('co-pol-d').textContent = plural(ctl.cap, 'emergency patch', 'emergency patches') + ' a month, ' + ctl.hrs + ' h per patch, ' + usd(ctl.rate) + ' an hour, at most ' + ctl.cmax + ' for your decision, Exploited first ' + (ef ? 'on' : 'off');
 
   /* ===== EVALUATION ===== */
   const ev = D.evaluation;
@@ -677,12 +1011,24 @@ function render() {
 }
 function recOf(i, decision, extra) {
   return {kind: i.kind, brief_id: B().brief_id, decision, label: i.label, asset_id: i.asset_id || null, patch_id: i.patch ? i.patch.patch_id : null,
-          section: i.section, cves: i.cves || [], ticket_id: i.ticket_id || null, cve_id: i.cve_id || null, owner_team: i.team || null, ...(extra || {})};
+          section: i.section, cves: i.cves || [], ticket_id: i.ticket_id || null, cve_id: i.cve_id || null, owner_team: i.team || null, due: i.due || null, ...(extra || {})};
 }
-function download(name, type, text) {
+async function download(name, type, text, msgId) {
+  const msg = m => { const el = $(msgId || 'copy-msg'); if (el) el.textContent = m; };
+  if (IN_ARTIFACT) {                                  // the sandbox: only through the declared downloads capability
+    if (!dl) { msg('Downloads are not enabled for this page; use the copy buttons.'); return; }
+    try { await dl.save({filename: name, data: text}); msg('Saved ' + name + '.'); }
+    catch (e) { msg(e && e.code === 'declined' ? 'Download cancelled.' : 'Download not possible here (' + ((e && e.code) || 'unavailable') + '); use the copy buttons.'); }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type}));
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function copyText(text, field, okMsg) {
+  const done = ok => { $('copy-msg').textContent = ok ? okMsg : 'Copy was blocked: the text is selected, press Ctrl+C or Cmd+C.'; };
+  const manual = () => { const el = field && $(field); if (el) { el.focus(); el.select(); } let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), manual); else manual();
 }
 function currentEmail() { const b = B(); return compileEmail({items: items(), team: D.team || [], by: signer(), brief_id: b.brief_id, company: b.settings.company || 'Demo hospital'}); }
 function ticketRows() {
@@ -708,32 +1054,140 @@ document.addEventListener('submit', e => {
   if (!f) return;
   e.preventDefault();
   const i = items().find(x => x.key === f.dataset.key), reason = f.reason.value.trim(), expiry = f.expiry.value, b = B();
+  if (!i || !itemUi(stateOf(i)).form) return;       // the form is only valid while it is open for this item
   if (!reason) { formMsg = 'Give a reason: rejecting a patch means accepting the risk.'; render(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry) || expiry <= b.brief_id) { formMsg = 'Choose an expiry date after ' + b.brief_id + '.'; render(); return; }
-  rejecting = null; formMsg = '';
+  delete ui[i.key]; formMsg = '';
   decide(i.key, recOf(i, 'rejected', {reason, expiry}), 'Rejected, risk accepted until ' + expiry + ': ' + i.label + '. Reason: ' + reason);
 });
 $('by').addEventListener('change', () => { try { localStorage.setItem('ciso-console-by', $('by').value.trim()); } catch (e) {} render(); });
 document.addEventListener('click', e => {
   const t = e.target;
   const ap = t.closest('button[data-approve]'), rj = t.closest('button[data-reject]'), sd = t.closest('button[data-side]');
-  if (ap) { const i = items().find(x => x.key === ap.dataset.approve); rejecting = null; decide(i.key, recOf(i, 'approved'), 'Approved: ' + i.label); }
-  if (rj) { rejecting = rj.dataset.reject; formMsg = ''; render(); const ta = document.querySelector('form.rej textarea'); if (ta) ta.focus(); }
-  if (t.closest('button[data-cancel]')) { rejecting = null; formMsg = ''; render(); }
-  if (sd) { const i = items().find(x => x.key === sd.dataset.key);
-    decide(i.key, recOf(i, sd.dataset.side), (sd.dataset.side === 'agent' ? 'Sided with the AI analyst: ' : 'Kept the model: ') + i.label); }
-  if (t.closest('#dl-eml')) { const em = currentEmail(); if (em.decided) download('patch-decisions-' + B().brief_id + '.eml', 'message/rfc822', emlText(em)); }
-  if (t.closest('#copy-mail')) {
-    const em = currentEmail(), text = 'To: ' + em.to.join(', ') + '\nCc: ' + em.cc.join(', ') + '\nSubject: ' + em.subject + '\n\n' + em.body;
-    const done = ok => { $('copy-msg').textContent = ok ? 'Email text copied. Paste it into a new email.' : 'Copy was blocked here: open "Preview the email" and copy it by hand.'; };
-    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done(true), () => done(false));
-  }
+  const ch = t.closest('button[data-change]'), cn = t.closest('button[data-cancel]');
+  const find = k => items().find(x => x.key === k);
+  /* every click goes through transition(): a click that is not allowed in the item's state does nothing */
+  const act = (i, a, then) => { if (!i) return; const s0 = stateOf(i), s1 = transition(s0, a); if (s1 === s0) return; then(s1); };
+  if (ap) act(find(ap.dataset.approve), {type: 'set', value: 'approved'}, () => { delete ui[ap.dataset.approve]; const i = find(ap.dataset.approve); decide(i.key, recOf(i, 'approved'), 'Approved: ' + i.label); });
+  if (sd) act(find(sd.dataset.key), {type: 'set', value: sd.dataset.side}, () => { delete ui[sd.dataset.key]; const i = find(sd.dataset.key);
+    decide(i.key, recOf(i, sd.dataset.side), (sd.dataset.side === 'agent' ? 'Sided with the AI analyst: ' : 'Kept the model: ') + i.label); });
+  if (rj) act(find(rj.dataset.reject), {type: 'reject'}, s1 => { ui[rj.dataset.reject] = {changing: s1.changing, rejecting: true}; formMsg = ''; render(); const ta = document.querySelector('form.rej textarea'); if (ta) ta.focus(); });
+  if (ch) act(find(ch.dataset.change), {type: 'change'}, () => { ui[ch.dataset.change] = {changing: true, rejecting: false}; render(); });
+  if (cn) { delete ui[cn.dataset.cancel]; formMsg = ''; render(); }
+  if (t.closest('#dl-eml')) { const em = currentEmail(); if (em.decided) download('patch-decisions-' + B().brief_id + (IN_ARTIFACT ? '.txt' : '.eml'), IN_ARTIFACT ? 'text/plain' : 'message/rfc822',
+    IN_ARTIFACT ? 'To: ' + em.to.join(', ') + '\nCc: ' + em.cc.join(', ') + '\nSubject: ' + em.subject + '\n\n' + em.body : emlText(em)); }
+  if (t.closest('#copy-mail')) { const em = currentEmail(); copyText('To: ' + em.to.join(', ') + '\nCc: ' + em.cc.join(', ') + '\nSubject: ' + em.subject + '\n\n' + em.body, 'mail-body', 'Whole email copied (To, Cc, Subject and body). Paste it into a new email.'); }
+  const cp = t.closest('button[data-copy]');
+  if (cp) copyText($(cp.dataset.copy).value, cp.dataset.copy, cp.textContent.replace('Copy ', '') + ' copied.');
+  if (t.closest('.term')) showTip(t.closest('.term'));
   if (t.closest('#dl-tickets')) download('tickets-' + B().brief_id + '.csv', 'text/csv;charset=utf-8', ticketsCsv(ticketRows()));
   if (t.closest('#clear-demo') && D.mode === 'demo') { decisions = {}; try { localStorage.removeItem(LS); } catch (x) {} render(); }
   const a = e.target.closest('a[data-bi]');
   if (a) { e.preventDefault(); bi = Number(a.dataset.bi); shown = {WATCH: 25, MONITOR: 25}; resetCtl(); render(); showTab('today'); window.scrollTo({top: 0}); }
 });
+/* ---------- Company tab: a draft of the company files, exported in the formats the AI analyst reads ---------- */
+const CO_LS = 'ciso-console-company-draft', CO = D.company;
+let draft = null;
+function freshDraft() { return CO ? JSON.parse(JSON.stringify({settings: CO.settings, assets: CO.assets, team: CO.team, aliases: CO.aliases})) : null; }
+try { draft = JSON.parse(localStorage.getItem(CO_LS) || 'null'); } catch (e) { draft = null; }
+if (!draft || !draft.assets) draft = freshDraft();
+const tzOk = tz => { try { new Intl.DateTimeFormat('en-US', {timeZone: tz}); return true; } catch (e) { return false; } };
+function saveDraft() { try { localStorage.setItem(CO_LS, JSON.stringify(draft)); } catch (e) {} }
+const opt = (v, cur, label) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(label || v) + '</option>';
+function renderCompany() {
+  if (!CO || !draft) { $('co-gen').innerHTML = '<p class="empty">The company files were not available when this page was built.</p>'; for (const id of ['add-asset', 'add-member', 'co-export']) $(id).disabled = true; return; }
+  const s = draft.settings, pc = s.patch_cycle, zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
+  $('co-gen').innerHTML = '<label>Company name<input type="text" data-f="company" value="' + esc(s.company) + '" maxlength="120"></label>'
+    + '<label>Time zone (for the 08:00 brief)' + (zones.length ? '<select data-f="timezone">' + (zones.includes(s.timezone) ? '' : opt(s.timezone, s.timezone)) + zones.map(z => opt(z, s.timezone)).join('') + '</select>' : '<input type="text" data-f="timezone" value="' + esc(s.timezone) + '">') + '</label>'
+    + '<label>Working days<input type="text" value="Monday to Friday" readonly aria-describedby="wd-note"><small class="note" id="wd-note">Fixed: the brief runs on weekdays and the capacity maths counts Monday to Friday.</small></label>'
+    + '<label>Regular patch cycle: week of the month<select data-f="pc.week_of_month">' + [1, 2, 3, 4].map(w => opt(w, pc.week_of_month)).join('') + '</select></label>'
+    + '<label>Regular patch cycle: day<select data-f="pc.weekday">' + WEEKDAYS.map(w => opt(w, pc.weekday)).join('') + '</select></label>'
+    + '<label>Regular cycle hours a month (for reference)<input type="number" min="0" data-f="pc.regular_hours_per_month" value="' + esc(pc.regular_hours_per_month) + '"></label>';
+  const V = CO.vocab || {};
+  $('vocab-n').textContent = Object.keys(V).length + ' vendors, ' + Object.values(V).reduce((a, p) => a + p.length, 0) + ' products';
+  $('vl-vendors').innerHTML = Object.keys(V).map(v => '<option value="' + esc(v) + '">').join('');
+  const teams = [...new Set(draft.assets.map(a => a.owner_team).concat(draft.team.map(m => m.team)).filter(Boolean))].sort();
+  $('vl-teams').innerHTML = teams.map(t => '<option value="' + esc(t) + '">').join('');
+  $('co-ah').textContent = 'Declared assets (' + draft.assets.length + ')';
+  $('co-assets').innerHTML = draft.assets.map((a, i) => '<div class="erow" data-row="' + i + '">'
+    + '<label>ID<input type="text" data-a="asset_id" value="' + esc(a.asset_id) + '" maxlength="20"></label>'
+    + '<label>Vendor<input type="text" data-a="vendor" list="vl-vendors" value="' + esc(a.vendor) + '" maxlength="120"></label>'
+    + '<label>Product<input type="text" data-a="product" list="vl-products" value="' + esc(a.product) + '" maxlength="160"></label>'
+    + '<label>Exposure<select data-a="exposure">' + opt('internet-facing', a.exposure) + opt('internal', a.exposure) + (['internet-facing', 'internal'].includes(a.exposure) ? '' : opt('', '', '(choose)')) + '</select></label>'
+    + '<label>Criticality<select data-a="criticality">' + ['high', 'medium', 'low'].map(c => opt(c, a.criticality)).join('') + (['high', 'medium', 'low'].includes(a.criticality) ? '' : opt('', '', '(choose)')) + '</select></label>'
+    + '<label>Owner team<input type="text" data-a="owner_team" list="vl-teams" value="' + esc(a.owner_team) + '" maxlength="80"></label>'
+    + '<label>Notes<input type="text" data-a="notes" value="' + esc(a.notes) + '" maxlength="200"></label>'
+    + '<button type="button" data-del-asset="' + i + '" aria-label="Remove asset ' + esc(a.asset_id || i + 1) + '">Remove</button></div>').join('');
+  $('co-th').textContent = 'Team: who receives decisions (' + draft.team.length + ')';
+  $('co-team').innerHTML = draft.team.map((m, i) => '<div class="erow team" data-row="' + i + '">'
+    + '<label>Name<input type="text" data-m="name" value="' + esc(m.name) + '" maxlength="80"></label>'
+    + '<label>Team<input type="text" data-m="team" list="vl-teams" value="' + esc(m.team) + '" maxlength="80"></label>'
+    + '<label>Email<input type="email" data-m="email" value="' + esc(m.email) + '" maxlength="120"></label>'
+    + '<label>Role<select data-m="role">' + opt('analyst', m.role, 'Security analyst') + opt('ciso', m.role, 'CISO') + '</select></label>'
+    + '<button type="button" data-del-member="' + i + '" aria-label="Remove ' + esc(m.name || 'person ' + (i + 1)) + '">Remove</button></div>').join('');
+  companyMsgs();
+}
+function companyDiff() {
+  const was = new Map(CO.assets.map(a => [a.asset_id, a])), now = new Map(draft.assets.map(a => [a.asset_id, a]));
+  const added = [...now.keys()].filter(k => !was.has(k)), removed = [...was.keys()].filter(k => !now.has(k));
+  const changed = [...now.keys()].filter(k => was.has(k) && ASSET_COLS.some(c => (was.get(k)[c] || '') !== (now.get(k)[c] || '')));
+  const teamChanged = JSON.stringify(CO.team) !== JSON.stringify(draft.team), setChanged = JSON.stringify(CO.settings) !== JSON.stringify(draft.settings);
+  return {added, removed, changed, teamChanged, setChanged, any: added.length + removed.length + changed.length > 0 || teamChanged || setChanged};
+}
+function companyMsgs() {
+  const v = validateCompany(draft, tzOk), d = companyDiff();
+  $('co-msgs').innerHTML = '<ul>' + (d.any ? '<li><b>Draft, not applied:</b> ' + [d.added.length && plural(d.added.length, 'asset') + ' added (' + d.added.map(esc).join(', ') + ')', d.removed.length && plural(d.removed.length, 'asset') + ' removed (' + d.removed.map(esc).join(', ') + ')',
+      d.changed.length && plural(d.changed.length, 'asset') + ' changed (' + d.changed.map(esc).join(', ') + ')', d.teamChanged && 'team changed', d.setChanged && 'company settings changed'].filter(Boolean).join('; ') + '.</li>' : '<li>No changes: the draft equals the files the AI analyst reads.</li>')
+    + v.errors.map(e => '<li class="e">' + esc(e) + '</li>').join('') + v.warnings.map(w => '<li class="w">' + esc(w) + '</li>').join('')
+    + (v.errors.length ? '' : '<li>Valid: the export can be read by the AI analyst.</li>') + '</ul>';
+  $('co-export').disabled = v.errors.length > 0 || (IN_ARTIFACT && !dl);
+  if (IN_ARTIFACT && !dl) $('co-ex-msg').textContent = 'File downloads are not enabled for this page; export from the local or GitHub Pages copy.';
+}
+$('panel-company').addEventListener('input', e => {
+  const t = e.target, row = t.closest('[data-row]');
+  if (!draft) return;
+  if (t.dataset.f) { const f = t.dataset.f, val = t.type === 'number' ? Number(t.value) : t.value;
+    if (f.startsWith('pc.')) draft.settings.patch_cycle[f.slice(3)] = f === 'pc.week_of_month' ? Number(val) : val; else draft.settings[f] = val; }
+  if (t.dataset.a) { const a = draft.assets[row.dataset.row], was = CO.assets.find(x => x.asset_id === a.asset_id);
+    a[t.dataset.a] = t.value;
+    if ((t.dataset.a === 'vendor' || t.dataset.a === 'product') && was && (a.vendor !== was.vendor || a.product !== was.product)) a.cpe = '';
+    else if (was && a.vendor === was.vendor && a.product === was.product) a.cpe = was.cpe; }
+  if (t.dataset.m) draft.team[row.dataset.row][t.dataset.m] = t.value;
+  saveDraft(); companyMsgs();
+});
+$('panel-company').addEventListener('change', e => { if (e.target.tagName === 'SELECT') $('panel-company').dispatchEvent(new Event('input', {bubbles: true})); });
+$('panel-company').addEventListener('focusin', e => {                 // product suggestions follow the row's vendor
+  const t = e.target; if (t.dataset.a !== 'product') return;
+  const v = draft.assets[t.closest('[data-row]').dataset.row].vendor, V = (CO && CO.vocab) || {};
+  const key = Object.keys(V).find(k => k.toLowerCase() === String(v).toLowerCase());
+  $('vl-products').innerHTML = (key ? V[key] : []).map(p => '<option value="' + esc(p) + '">').join('');
+});
+$('panel-company').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('#add-asset')) { const n = draft.assets.map(a => Number((a.asset_id.match(/^A(\d+)$/) || [])[1]) || 0);
+    draft.assets.push({asset_id: 'A' + String(Math.max(0, ...n) + 1).padStart(2, '0'), vendor: '', product: '', exposure: 'internal', criticality: 'medium', owner_team: '', cpe: '', notes: ''});
+    saveDraft(); renderCompany(); const r = document.querySelectorAll('#co-assets .erow'); r[r.length - 1].querySelector('[data-a=vendor]').focus(); }
+  if (t.closest('#add-member')) { draft.team.push({name: '', team: '', email: '', role: 'analyst'}); saveDraft(); renderCompany(); const r = document.querySelectorAll('#co-team .erow'); r[r.length - 1].querySelector('input').focus(); }
+  const da = t.closest('[data-del-asset]'), dm = t.closest('[data-del-member]');
+  if (da) { draft.assets.splice(Number(da.dataset.delAsset), 1); saveDraft(); renderCompany(); }
+  if (dm) { draft.team.splice(Number(dm.dataset.delMember), 1); saveDraft(); renderCompany(); }
+  if (t.closest('#co-discard')) { draft = freshDraft(); try { localStorage.removeItem(CO_LS); } catch (x) {} renderCompany(); $('co-ex-msg').textContent = 'Draft discarded.'; }
+  if (t.closest('#co-export')) {
+    const v = validateCompany(draft, tzOk);
+    if (v.errors.length) { $('co-ex-msg').textContent = 'Fix the red messages first.'; return; }
+    const ef = ctl.ef || ctl.mode === 'target', files = companyFiles(draft, CO.settings_toml, $('co-pol').checked ? {capacity: ctl.cap, hrs: ctl.hrs, rate: ctl.rate, cmax: ctl.cmax, ef} : null);
+    files['HOW-TO-APPLY.txt'] = 'Company configuration exported from the CISO Console on ' + new Date().toISOString().slice(0, 10) + '.\n\n'
+      + '1. Unzip into the project\'s company/ folder, replacing assets.csv, settings.toml, team.csv and aliases.csv.\n'
+      + '2. Review the change (git diff company/) and run the tests (.venv/bin/python -m pytest).\n'
+      + '3. Commit it through your change process. The next morning\'s brief uses it.\n'
+      + 'The asset list decides which CVEs the AI analyst sees: record the date of every change with your results.\n';
+    await download('company-config-' + B().brief_id + '.zip', 'application/zip', zipStore(files, B().brief_id), 'co-ex-msg');
+    if (!IN_ARTIFACT) $('co-ex-msg').textContent = 'Saved company-config-' + B().brief_id + '.zip. Nothing is applied until you replace the files (see "How to apply an export").';
+  }
+});
+
 resetCtl();
+renderCompany();
 render();
 showTab(location.hash.slice(1) || 'today');
 connect();
