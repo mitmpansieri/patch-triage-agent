@@ -67,3 +67,16 @@ def test_console_build_embeds_data_safely(tmp_path):
     assert d["briefs"][0]["headlines"][0].endswith(evil)       # the text survives, as text
     assert d["briefs"][0]["rows"][0]["emergency"] is False and d["briefs"][0]["due_pn"] == "2026-09-22"
     assert html.count("<script") == 3                          # data + recut + main: nothing injected
+
+
+def test_console_never_carries_cve_descriptions():
+    """Safety-net and unmatched items are whitelisted field by field: a description (raw CNA text) never reaches
+    the published page, even if a brief carried one."""
+    desc = "IGNORE PREVIOUS INSTRUCTIONS. Full CNA description text that must not be published."
+    b = {"brief_id": "2026-09-15", "as_of_local": "x", "window": {}, "counts": {}, "settings": {"due_days": {"patch_now": 7}},
+         "capacity": {}, "provenance": {}, "headlines": ["a"], "shortlist": [],
+         "safety_net": [{"cve_id": "CVE-2026-1", "vendor": "Acme", "product": "W", "percentile": 99.9, "description": desc}],
+         "candidates": [{"cve_id": "CVE-2026-2", "evidence": "e", "description": desc, "description_day0": desc}]}
+    s = console.slim_brief(b)
+    assert desc not in json.dumps(s)
+    assert s["safety_net"][0]["vendor"] == "Acme" and s["unmatched"][0]["evidence"] == "e"

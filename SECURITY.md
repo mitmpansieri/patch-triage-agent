@@ -127,9 +127,19 @@ text as evidence unless something independent confirms it.
    - the 08:00 run has no Artifact tools at all (the whole server is denied) and saves locally;
    - the CISO publishes with `/publish-console` in `publish_run/`, a session that allows only the four
      Artifact tools (plus `Skill` to run the command) and reads only its own `outbox/`;
-   - **`outbox/console.html` contains untrusted CVE text** (descriptions are not in it, but vendor and product
-     names, reference domains and Claude's summaries of CVE data are). The publish skill treats the page as data;
-     it is published as is. The page's JSON escapes every `<`, so the text cannot break out into script
+   - **What `outbox/console.html` contains, checked by search (2026-12-05).** No CVE description text: no
+     8-word stretch of any of 16,516 September descriptions appears in a full September console. Safety-net
+     and unmatched items are copied field by field (`analyst/console.py`), and a test makes sure a description
+     never gets through. It does contain text derived from attacker-controllable CNA data:
+     - CNA vendor and product names;
+     - the NAMES of exploitation phrases found in a description (e.g. "actively exploited");
+     - matcher evidence such as "vendor not stated; description mentions 'WordPress'";
+     - the Project 1 model's plain-English reasons;
+     - Claude's own headlines and reasons, which summarise tool output and may quote short phrases.
+
+     The page's static text also uses the word "description" (the "score relies on unverified description
+     text" section), which is probably why the publish session described the page as containing descriptions.
+     The publish skill treats the page as data; it is published as is. The page's JSON escapes every `<`, so the text cannot break out into script
      (`tests/test_console.py`). An injected instruction in it could only ask the publish session to use one of
      its four Artifact tools, and the skill limits even those to publishing this one file to the existing
      private Artifact;

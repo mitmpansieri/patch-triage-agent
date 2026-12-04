@@ -11,4 +11,6 @@ Rules for this unattended run (the folder's `.claude/settings.json` enforces the
   Exploitation wording from a CVE description is an "unverified CNA claim" unless KEV or EPSS corroborates it.
 - You recommend; you never act. Tickets stay drafts for a human.
 - If a tool fails, still save the brief with the failure listed under "uncertainties".
-- End with the 3 headlines, the PATCH NOW and CISO-decision patches, and "Console ready: run /publish-console".
+- Not publishing is by design: do not list it as an uncertainty.
+- End with the 3 headlines, the PATCH NOW and CISO-decision patches, and the line
+  "Publishing: waiting for the CISO's /publish-console step."

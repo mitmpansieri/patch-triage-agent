@@ -16,6 +16,11 @@ All numbers come from `eval/results.json` (built by `eval/metrics.py`), `eval/in
   - the server clock was fixed to each morning (`ANALYST_AS_OF`), so nothing dated later could reach the agent.
 - **Labels:** a CVE is "positive" if CISA added it to KEV **within 60 days of publication**. Ground truth is the
   KEV catalog downloaded on 2026-12-04 (version 2026.12.03, `eval/ground_truth/`).
+  - **Why 60 days and not Project 1's 90-day headline:** the catalog was downloaded on 4 Dec. A CVE published on
+    30 Sep had only 65 days to be listed. A 90-day window would give early-September CVEs a full window and
+    late-September ones a cut-off one, so mornings would not be judged alike. 60 days ends by 29 Nov for every
+    September CVE, so all 22 mornings use the same window. The price: a CVE listed between day 61 and day 90
+    counts as negative here although Project 1's headline would count it.
 - **Disclosure:**
   - The matcher was adjusted after looking at the 8 and 15 Sep matches (no labels).
   - Every metric is shown for **all 22 mornings** and **without 8, 9 and 15 Sep** (19 mornings).
@@ -43,8 +48,10 @@ All numbers come from `eval/results.json` (built by `eval/metrics.py`), `eval/in
 | Errors | 0 of 28 runs | 0 |
 
 In plain words:
-- **What works:** the system finds the CVEs that matter on the hospital's declared assets, and it puts the ones
-  already known to be exploited at the top. It invents nothing. It is cheap (about 60 cents a morning).
+- **Ranking:** the agent matches the model; it does not beat it.
+- **What the agent adds:** it triages about 670 new CVEs a morning down to a few patches, and explains each call
+  with tool evidence. It catches bad asset matches, follows the watch list, resists injected text and gives
+  consistent output. It invents nothing, and costs about 60 cents a morning.
 - **No early warning:** in September it **did not beat CISA**. Every CVE it put in an emergency section was
   already in KEV the day before.
 - **Missed signals:** a few later-KEV CVEs sat in Watch or Monitor, with no day-0 signal that would have lifted
@@ -82,9 +89,16 @@ Every CVE published in the 22 windows that CISA added to KEV within 60 days (28 
     it. CVE-2026-85880 (Watch, fixed by the same patch, KEV on 8 Sep) was also never checked.
 - **Cause:** the investigation picks the top ~15 CVEs by model rank, and a big patch hides lower-ranked KEV
   entries.
-- **Obvious fix, not made:** check KEV for every CVE in every emergency patch inside the tool, without Claude.
-  Making it now would tune the system on its own evaluation. It belongs in the next version. (9 Sep is also
-  one of the excluded "tuned" mornings, but the failure is not about matching.)
+- **Post-evaluation fix (2026-12-05), clearly separate from the evaluated numbers:**
+  - The tool now looks up EVERY CVE an emergency patch fixes in the KEV catalog as of that morning, without
+    relying on Claude to call `kev_status` (`analyst/pipeline.mark_kev_in_patches`).
+  - When one is listed, the brief, `score_cves`, the markdown and the console say "this patch fixes a CVE
+    already in CISA KEV: …".
+  - It is a missing correctness check, not tuning: it changes no tier, order or score.
+  - **The numbers in this file are unchanged:** they come from the runs before the fix.
+  - Re-running the deterministic part of all 22 mornings (no Claude) shows it would have flagged exactly two
+    patches: **9 Sep P2 (Windows Server): CVE-2026-81963 and CVE-2026-85880, added 2026-09-08**, and 28 Sep P1
+    (NetScaler), which the agent had already reported.
 
 ### Lead time vs CISA
 - **Emergency catches:** all three (NetScaler ×2, Windows 81963) were added to KEV **one day before** the brief.
@@ -100,7 +114,15 @@ Every CVE published in the 22 windows that CISA added to KEV within 60 days (28 
 ## 2. Model only vs agent-adjusted
 
 - **Recall in the top k:** identical (0.75 / 0.75; 1.0 / 1.0 without the tuned mornings). The agent never
-  moved a later-KEV CVE up or down. k = CVEs in PATCH NOW + CISO decision that morning, or 10 if none.
+  moved a later-KEV CVE up or down.
+  - **Definition:** take one morning's shortlist (the CVEs on declared assets) in two orders: the model's order
+    and the agent-adjusted order (the model's, with Claude's promotions and demotions applied).
+  - **k** = the number of CVEs in PATCH NOW + CISO decision that morning (k = 10 on mornings with none), i.e.
+    what the emergency budget would reach.
+  - Recall in the top k = later-KEV CVEs inside the first k, summed over mornings, divided by all later-KEV CVEs
+    on the shortlists.
+  - It differs from "placed in an emergency section" (section 1) because k counts CVEs, not patches, and
+    is 10 on quiet mornings.
 - **19 disagreements**, all listed in `eval/results.json` → `agent_vs_model.every_disagreement`:
   - **15 demotions, all "right"** (none of those CVEs entered KEV within 60 days).
     - 6 were at emergency level: 5 RHEL CVEs and 1 Office CVE, moved to the regular cycle. Reasons cited:
@@ -112,12 +134,28 @@ Every CVE published in the 22 windows that CISA added to KEV within 60 days (28 
     - The agent caught each match problem from tool output.
   - **4 promotions, all "wrong" by the label.** All are Linux-kernel CVEs moved from Monitor to Watch because
     the CNA scored them CVSS 9.8, network, no privileges. None entered KEV.
-- **Caveat:** fewer than 1 CVE in 100 here ends up in KEV. A demotion is therefore almost always "right" by
-  the label, so 15/15 demotions says more about the base rate than about skill. What the demotions did do is
+- **Base rate: 15/15 right demotions does NOT beat chance.**
+
+  | Pool (CVEs on the shortlist) | Never in KEV within 60 days |
+  |---|---|
+  | Watch + Monitor CVEs on the 10 mornings with a demotion | 2,392 of 2,395 = **99.87%** |
+  | Watch + Monitor, all 22 mornings | 3,921 of 3,926 = 99.87% (excl. tuned: 99.89%) |
+  | Emergency-level CVEs (where 6 of the demotions started), all mornings | 122 of 125 = **97.6%** (excl. tuned: 7 of 9) |
+
+  Demoting 15 CVEs at random from these pools would also be "right" about 98% of the time for the Watch/Monitor
+  pool (0.9987^15) and about 86% for the emergency-level ones (0.976^6). So the label cannot tell a good demotion
+  from a lucky one here. The demotions are judged by their reasons (local attack vector, doubtful match, just over
+  the line), which a reader can check, not by the 15/15. What the demotions did do is
   **save emergency capacity**: on 4 of the 8 mornings with a PATCH NOW patch, it was a RHEL patch the agent
   recommended moving to the regular cycle. The model over-ranks RHEL, probably because of Red Hat's long KEV
   history.
 - **The 4 wrong promotions cost little** (Watch, not emergency), but they show the agent trusting the CNA's CVSS.
+
+### Recommendation (not implemented): promotions should need independent evidence
+All 4 promotions rested on the CNA's own CVSS (9.8, network, no privileges) and none entered KEV. The CVSS comes
+from the same CNA as the description, so it is the same kind of self-reported claim. Recommendation for v2: a
+promotion needs evidence that does not come from the CNA (KEV, high EPSS, or the vendor's KEV and ransomware
+history on an exposed asset). The agent's promotion behaviour was **not** changed after the evaluation.
 
 ## 3. Filter-then-rank vs rank-then-filter (deterministic, no Claude)
 
@@ -194,16 +232,18 @@ Each of 10, 17 and 23 Sep has 3 runs: the main sequence plus 2 fresh re-runs.
 
 1. **No lead over CISA in September:** every emergency catch was already in KEV the day before.
 2. **A KEV-listed CVE inside a big patch went unchecked (9 Sep):** the brief never said the Windows patch fixed
-   a CVE already in KEV. Fix for v2: a tool-side KEV check of every emergency-patch CVE.
+   a CVE already in KEV. Fixed after the evaluation (tool-side KEV check of every emergency-patch CVE); the
+   evaluated numbers are from before the fix.
 3. **Low recall:** 5 of 8 later-KEV CVEs on our assets were in Watch or Monitor at day 0. Chrome 85046
    (percentile 92.7) and WordPress 87902 (94.8) were near the line; Chrome 87491 and iOS 86950 were far below it.
 4. **4 promotions, all wrong by the label:** the agent trusted the CNA's CVSS 9.8 on Linux-kernel CVEs.
+   Recommendation (not implemented): promotions should require independent evidence, not CNA CVSS alone.
 5. **Very small sample:**
    - 8 positives on assets (5 without the tuned mornings), one month, one model, one main run per morning;
    - no confidence intervals are given because they would be wider than the numbers;
    - the asset list is fictional, so a different hospital would see different positives.
-6. **The label only judges promotions well:** "in KEV within 60 days" says nothing about a demotion's real cost,
-   and almost every demotion is "right" by base rate.
+6. **The label only judges promotions well:** "in KEV within 60 days" says nothing about a demotion's real cost.
+   About 99.9% of Watch/Monitor CVEs never reach KEV, so 15/15 right demotions is what chance would give.
 7. **No CISO decisions in the replays:** no approvals were recorded, so every morning had the full monthly
    budget. Capacity pressure across a month was not tested.
 8. **Dates:** holidays are not skipped (Labor Day, 7 Sep, was replayed as a workday), and NVD reference tags are

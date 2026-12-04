@@ -208,7 +208,7 @@ def score_cves(as_of: str | None = None, scope: str = "shortlist", cve_ids: list
 def _row(r: dict) -> dict:
     keep = ("order", "cve_id", "asset_id", "asset", "exposure", "criticality", "owner_team", "vendor", "product",
             "cna", "tier", "tier_label", "patch_id", "also_fixed_by_patch", "due_date", "due_date_if_approved", "cycle_rank", "recheck_by", "note",
-            "order_note", "tier_global_label", "reasons", "cna_warning", "notes", "wording_day0")
+            "order_note", "tier_global_label", "reasons", "cna_warning", "notes", "wording_day0", "in_kev")
     out = {k: r[k] for k in keep if k in r and r[k] not in (None, "", [])}
     out.update(percentile=_r(r.get("percentile")), probability_pct=_r(r.get("probability_pct")),
                cna_cvss=_r(r.get("cna_cvss"), 1))

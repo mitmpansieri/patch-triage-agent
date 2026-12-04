@@ -257,7 +257,8 @@ def render_markdown(b: dict) -> str:
         txt = ", ".join(f"{c} ({by_id[c]['p1']['percentile']:.1f}, {verdict(by_id[c])}{_flag(by_id[c])})" for c in ids[:n])
         more = f", … +{len(ids) - n} more" if len(ids) > n else ""
         also = f"; the same update also fixes {len(p['also_fixes'])} lower-tier CVE(s)" if p.get("also_fixes") else ""
-        return f"{len(ids)} CVE(s): {txt}{more}{also}"
+        kevn = f" · **⚠ {p['kev_note']}**" if p.get("kev_note") else ""
+        return f"{len(ids)} CVE(s): {txt}{more}{also}{kevn}"
 
     L += ["", f"## {TIERS['PATCH NOW']}: {cap['patch_now']} patch(es) today",
           f"One patch = one vendor update on one asset; it fixes all that asset's emergency-level CVEs. "

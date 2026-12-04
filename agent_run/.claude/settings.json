@@ -179,16 +179,12 @@
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": false,
     "filesystem": {
-      "allowWrite": [
-        "/Users/michaelpansieri/Documents/AI Edge/Project2/state",
-        "/Users/michaelpansieri/Documents/AI Edge/Project2/eval/runs"
-      ],
+      "allowWrite": [],
       "denyRead": [
-        "~/",
-        "/Users/michaelpansieri/Documents/AI Edge/Project2/.env"
+        "~/"
       ],
       "allowRead": [
-        "/Users/michaelpansieri/Documents/AI Edge/Project2"
+        "."
       ]
     },
     "network": {

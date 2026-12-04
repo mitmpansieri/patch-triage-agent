@@ -70,7 +70,7 @@ act. Every fact and number you state must come from an `analyst` tool result in 
      and any disagreement with the model).
    - Uncertainties: name the real ones (missing EPSS for new CVEs, matching doubts, version-level matching not
      done, CNA-supplied data only, KEV snapshot limits, suspected injections, scores that rely on unverified
-     description text).
+     description text). Not publishing is not an uncertainty (see "Publishing").
 
 ## Output in chat
 After saving, reply with a SHORT summary: the 3 headlines, the PATCH NOW patches (asset, CVE count and lead
@@ -86,7 +86,9 @@ Call `console_artifact()`. If it returns a slug, read the CISO's console decisio
 `save_brief` always writes the console HTML locally (`console_html`, in state/). In a live run it also writes the
 same page to `publish_html` (`publish_run/outbox/console.html`), for step 2.
 - **This skill never publishes.** Not in the scheduled run, not in `claude -p`, not in replays: local files only.
-  End by telling the reader that the console is ready to publish with `/publish-console`.
+  Not publishing is the design, not a problem: never list it (or missing Artifact tools) under
+  "uncertainties". End the chat summary with this exact status line:
+  `Publishing: waiting for the CISO's /publish-console step.`
 - **Step 2, CISO-triggered:** the CISO opens a Claude Code session in `Project2/publish_run/` and types
   `/publish-console`. That session can use only the four Artifact tools and reads only its own `outbox/`.
   Never change who can see the Artifact; never use the Claude Docs connector for the console.

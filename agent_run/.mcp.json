@@ -2,17 +2,17 @@
   "mcpServers": {
     "analyst": {
       "type": "stdio",
-      "command": "/Users/michaelpansieri/Documents/AI Edge/Project2/.venv/bin/python",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/../.venv/bin/python",
       "args": [
-        "/Users/michaelpansieri/Documents/AI Edge/Project2/mcp_server/server.py"
+        "${CLAUDE_PROJECT_DIR:-.}/../mcp_server/server.py"
       ],
       "env": {}
     },
     "kev": {
       "type": "stdio",
-      "command": "/Users/michaelpansieri/Documents/AI Edge/Project2/.venv/bin/python",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/../.venv/bin/python",
       "args": [
-        "/Users/michaelpansieri/Documents/AI Edge/Project2/test_mcp/kev_server.py"
+        "${CLAUDE_PROJECT_DIR:-.}/../test_mcp/kev_server.py"
       ],
       "env": {}
     }

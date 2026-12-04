@@ -74,13 +74,26 @@ def test_sandbox_settings():
     sb = S["sandbox"]
     assert sb["enabled"] and sb["failIfUnavailable"] and sb["allowUnsandboxedCommands"] is False
     assert sorted(sb["network"]["allowedDomains"]) == ["api.first.org", "services.nvd.nist.gov", "www.cisa.gov"]
-    assert all(Path(p).resolve().is_relative_to(ROOT) for p in sb["filesystem"]["allowWrite"] + sb["filesystem"]["allowRead"])
+    fs = sb["filesystem"]                       # relative to agent_run/ only: shell may read agent_run/, write nothing extra
+    assert fs["allowWrite"] == [] and fs["allowRead"] == ["."] and "~/" in fs["denyRead"]
 
 
 def test_agent_run_mcp_servers_are_only_ours():
     m = json.loads((RUN / ".mcp.json").read_text())["mcpServers"]
     assert set(m) == {"analyst", "kev"}
-    assert all(Path(c["args"][0]).resolve().is_relative_to(ROOT) for c in m.values())
+    base = "${CLAUDE_PROJECT_DIR:-.}/.."                  # relative: no absolute path or username in the repo
+    assert m["analyst"]["args"] == [f"{base}/mcp_server/server.py"] and m["kev"]["args"] == [f"{base}/test_mcp/kev_server.py"]
+    assert all(c["command"] == f"{base}/.venv/bin/python" for c in m.values())
+    for c in m.values():                                   # the "." fallback (session folder agent_run/) finds real files
+        assert (RUN / c["args"][0].replace("${CLAUDE_PROJECT_DIR:-.}/", "")).resolve().is_file()
+
+
+def test_no_absolute_paths_in_committed_config():
+    for f in (ROOT / ".mcp.json", RUN / ".mcp.json", RUN / ".claude" / "settings.json",
+              ROOT / "publish_run" / ".claude" / "settings.json",
+              ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md"):
+        t = f.read_text()
+        assert "/Users/" not in t and "/home/" not in t and str(ROOT) not in t, f
 
 
 def test_skill_copies_are_identical():
@@ -199,8 +212,8 @@ def test_publish_session_allows_only_the_four_artifact_tools():
         assert d in PUB["deny"], d
     assert "additionalDirectories" not in PUB                            # reads only its own folder (outbox/)
     skill = (ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md").read_text()
-    paths = set(re.findall(r"/Users/[^`\"]+", skill))
-    assert paths and all(Path(x).resolve().is_relative_to((ROOT / "publish_run" / "outbox").resolve()) for x in paths)
+    paths = set(re.findall(r"`([^`]*(?:console\.html|artifact\.json))`", skill)) | set(re.findall(r'path: "([^"]+\.\w+)"', skill))
+    assert paths == {"outbox/console.html", "outbox/artifact.json"}     # its own outbox only, relative
     assert PUB["blockReadsOutsideWorkingDirectories"] and PUB["blockWritesOutsideWorkingDirectories"]
 
 

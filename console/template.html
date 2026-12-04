@@ -228,7 +228,11 @@ function patchCard(p, kind) {
     + ' · ' + usd(ctl.hrs * ctl.rate) + ' (' + ctl.hrs + ' h)</p>'
     + '<p><b>' + p.cves.length + ' CVE(s)</b>, top percentile ' + pct(lead.percentile) + (p.also.length ? ' · the same update also fixes ' + p.also.length + ' lower-tier CVE(s)' : '') + '</p>'
     + '<p class="ids">' + ids + more + '</p>'
+    + (kevOf(b, p).length ? '<p><b class="warn">This patch fixes a CVE already in CISA KEV: ' + kevOf(b, p).map(r => esc(r.cve_id) + ' (added ' + esc(r.in_kev) + ')').join(', ') + '</b></p>' : '')
     + (tk ? '<p>Draft ticket ' + esc(tk.ticket_id) + ': ' + esc(tk.summary) + '</p>' : '') + '</div>' + act + '</div>';
+}
+function kevOf(b, p) {             // tool-side KEV check of every CVE the patch fixes (its own + lower-tier ones)
+  return b.rows.filter(r => r.in_kev && r.asset_id === p.asset_id && (r.patch_id || r.also_fixed_by_patch));
 }
 function renderList(t) {
   const k = t === 'WATCH' ? 'wa' : 'mo', q = $(k + '-q').value.trim().toLowerCase();

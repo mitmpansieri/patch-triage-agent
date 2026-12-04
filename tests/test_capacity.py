@@ -117,3 +117,22 @@ def test_tiebreak_within_band_is_explained(prof):
 
 def test_costs(prof):
     assert capacity.costs(3, prof.settings) == {"patches": 3, "hours": 48.0, "cost_usd": 5760.0}
+
+
+def test_patch_says_when_it_fixes_a_cve_already_in_kev():
+    """Post-evaluation correctness fix (9 Sep 2026): every CVE an emergency patch fixes is looked up in KEV by the
+    tool, so the brief can say 'this patch fixes a CVE already in KEV' even if Claude never investigated it.
+    Tiers and order do not change."""
+    rows = [{"cve_id": "CVE-2026-1", "asset_id": "A04", "patch_id": "P1", "tier": "CISO DECISION", "percentile": 99.0,
+             "exposure": "internal", "criticality": "high", "in_kev": None},
+            {"cve_id": "CVE-2026-2", "asset_id": "A04", "patch_id": "P1", "tier": "CISO DECISION", "percentile": 97.4,
+             "exposure": "internal", "criticality": "high", "in_kev": "2026-09-08"},
+            {"cve_id": "CVE-2026-3", "asset_id": "A04", "also_fixed_by_patch": "P1", "tier": "WATCH", "percentile": 83.0,
+             "exposure": "internal", "criticality": "high", "in_kev": "2026-09-08"},
+            {"cve_id": "CVE-2026-4", "asset_id": "A01", "patch_id": "P2", "tier": "NEXT CYCLE", "percentile": 96.0,
+             "exposure": "internet-facing", "criticality": "high"}]
+    p1, p2 = capacity.patches(rows)
+    assert [k["cve_id"] for k in p1["kev_listed"]] == ["CVE-2026-2", "CVE-2026-3"]
+    assert "already in CISA KEV" in p1["kev_note"] and "CVE-2026-2 (added 2026-09-08)" in p1["kev_note"]
+    assert p2["kev_listed"] == [] and "kev_note" not in p2
+    assert [r["tier"] for r in rows] == ["CISO DECISION", "CISO DECISION", "WATCH", "NEXT CYCLE"]

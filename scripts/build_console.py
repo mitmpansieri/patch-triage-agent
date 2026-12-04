@@ -21,9 +21,10 @@ def main():
     ap.add_argument("--state", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--demo", action="store_true", help="public demo with saved data -> docs/index.html")
+    ap.add_argument("--max-briefs", type=int, default=20)
     a = ap.parse_args()
     out = a.out or (ROOT / "docs" / "index.html" if a.demo else None)
-    p = console.build(a.state, out, mode="demo" if a.demo else "local")
+    p = console.build(a.state, out, mode="demo" if a.demo else "local", max_briefs=a.max_briefs)
     print(p, p.stat().st_size, "bytes")
 
 

@@ -192,12 +192,20 @@ def patches(ordered: list[dict]) -> list[dict]:
                         "asset": r.get("asset"), "owner_team": r.get("owner_team"), "exposure": r["exposure"],
                         "criticality": r["criticality"], "due_date": r.get("due_date"),
                         "due_date_if_approved": r.get("due_date_if_approved"), "cycle_rank": r.get("cycle_rank"),
-                        "top_percentile": r["percentile"], "cves": [], "also_fixes": []}
+                        "top_percentile": r["percentile"], "cves": [], "also_fixes": [], "kev_listed": []}
         if pid:
             out[pid]["cves"].append(r["cve_id"])
     for r in ordered:
         if r.get("also_fixed_by_patch") in out:
             out[r["also_fixed_by_patch"]]["also_fixes"].append(r["cve_id"])
+    for r in ordered:                                  # set by pipeline.mark_kev_in_patches (tool-side, no Claude)
+        p = out.get(r.get("patch_id") or r.get("also_fixed_by_patch"))
+        if p is not None and r.get("in_kev"):
+            p["kev_listed"].append({"cve_id": r["cve_id"], "date_added": r["in_kev"]})
+    for p in out.values():
+        if p["kev_listed"]:
+            p["kev_note"] = ("this patch fixes a CVE already in CISA KEV: " +
+                             ", ".join(f"{k['cve_id']} (added {k['date_added']})" for k in p["kev_listed"]))
     return sorted(out.values(), key=lambda p: int(p["patch_id"][1:]))
 
 

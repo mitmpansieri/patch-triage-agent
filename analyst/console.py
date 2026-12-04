@@ -18,8 +18,13 @@ from .briefs import clean_json
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "console" / "template.html"
 PLACEHOLDER = "__CONSOLE_DATA__"
+# Whitelists (2026-12-05): the page never carries a CVE description. Safety-net and unmatched items are copied
+# field by field, so a future field holding raw CNA text cannot slip into the published page.
+SAFETY_NET_KEYS = ("cve_id", "vendor", "product", "cna", "cna_cvss", "percentile", "probability_pct", "score",
+                   "tier_global_label", "reasons", "cna_warning", "wording_day0", "unverified_text")
+UNMATCHED_KEYS = ("cve_id", "asset", "asset_id", "confidence", "evidence", "layer")
 ROW_KEYS = ("cve_id", "order", "tier", "asset_id", "asset", "exposure", "criticality", "owner_team", "patch_id",
-            "due_date", "cycle_rank", "order_note")
+            "due_date", "cycle_rank", "order_note", "in_kev", "also_fixed_by_patch")
 
 
 def slim_brief(b: dict) -> dict:
@@ -45,8 +50,10 @@ def slim_brief(b: dict) -> dict:
             "settings": b["settings"], "capacity": cap, "due_pn": due_pn,
             "thresholds": b["provenance"].get("p1_thresholds", {}), "provenance": b["provenance"],
             "headlines": b["headlines"], "rows": rows, "disagreements": b.get("disagreements", []),
-            "what_changed": b.get("what_changed", []), "safety_net": b.get("safety_net", []),
-            "safety_net_rule": b.get("safety_net_rule", ""), "unmatched": b.get("candidates", []) + b.get("needs_review", []),
+            "what_changed": b.get("what_changed", []),
+            "safety_net": [{k: x[k] for k in SAFETY_NET_KEYS if k in x} for x in b.get("safety_net", [])],
+            "safety_net_rule": b.get("safety_net_rule", ""),
+            "unmatched": [{k: x[k] for k in UNMATCHED_KEYS if k in x} for x in b.get("candidates", []) + b.get("needs_review", [])],
             "uncertainties": b.get("uncertainties", []),
             "tickets": [{k: t.get(k) for k in ("ticket_id", "cve_id", "asset_id", "asset", "owner_team", "due_date", "patch_id",
                                                "covers", "summary", "status")} for t in b.get("tickets", [])]}

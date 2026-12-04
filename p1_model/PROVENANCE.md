@@ -4,7 +4,7 @@ Project 1's day-0 KEV model, copied (read-only use) for Project 2's `score_cves`
 
 | | |
 |---|---|
-| Source repo | `/Users/michaelpansieri/Documents/AI Edge/Project1/release/kev-day0-predictor` (cloned to `p1_source/`, committed files only) |
+| Source repo | `../Project1/release/kev-day0-predictor` (sibling folder of this repo) (cloned to `p1_source/`, committed files only) |
 | Source commit | `11667eb43dc16fe4a2721aba8219911d8b4cf35f` ("Create keep-awake.yml") |
 | Model | `deploy_hgb.joblib`: HistGradientBoosting, one-hot, fit on 196,403 CVEs published 2022-01-01 → **2026-08-20** (613 positives) |
 | Model sha256 | `627441c1e8435f731eb99c2d02d78be078ca7ec89de2d3ddfa211de35428a312` (matches `deploy_models.json`; checked at every load) |

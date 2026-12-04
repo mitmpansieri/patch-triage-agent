@@ -9,7 +9,7 @@ from functools import lru_cache
 
 import pandas as pd
 
-from . import briefs, capacity, clock, config, matching, nvd, profile as profile_mod, scoring
+from . import briefs, capacity, clock, config, kev, matching, nvd, profile as profile_mod, scoring
 
 
 # ------------------------------------------------------------------ window
@@ -117,7 +117,24 @@ def shortlist(prof, as_of, s, u, capacity_override=None, explain_top: int | None
                          "also_matches": mm.at[r["cve_id"], "also_matches"] if "also_matches" in mm else [],
                          "match": {k: mm.at[r["cve_id"], k] for k in ("layer", "confidence", "evidence")}})
     ordered = capacity.order_and_tier(rows, prof, as_of, b["today_limit"], th)
+    mark_kev_in_patches(ordered, as_of, prof.tz)
     return ordered, capacity.summary(ordered, prof, b), th, meta
+
+
+def mark_kev_in_patches(ordered: list[dict], as_of, tz: str) -> int:
+    """Correctness check added 2026-12-05 (after the September evaluation): look up EVERY CVE an emergency patch
+    fixes (its own CVEs and the lower-tier ones it also fixes) in the KEV catalog as of as_of, without relying on
+    Claude choosing to call kev_status. Found on 9 Sep: a KEV-listed CVE inside the 113-CVE Windows patch was
+    never checked, so the brief did not say the patch fixes a CVE already in KEV. Sets row["in_kev"] (date added).
+    Tiers and order are NOT changed: this only adds the fact to the brief."""
+    n = 0
+    for r in ordered:
+        if r.get("patch_id") or r.get("also_fixed_by_patch"):
+            k = kev.kev_status(r["cve_id"], as_of, tz)
+            if k["in_kev"]:
+                r["in_kev"] = k["date_added"]
+                n += 1
+    return n
 
 
 def safety_net(prof, as_of, s, u):
