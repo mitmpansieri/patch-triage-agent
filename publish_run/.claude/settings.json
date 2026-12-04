@@ -5,9 +5,6 @@
     "disableAutoMode": "disable",
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
-    "additionalDirectories": [
-      "/Users/michaelpansieri/Documents/AI Edge/Project2/agent_run/publish"
-    ],
     "allow": [
       "Skill",
       "mcp__claude-artifacts__get_artifact",

@@ -8,8 +8,7 @@
     "allow": [
       "mcp__analyst__*",
       "mcp__kev__*",
-      "Skill",
-      "Read(./publish/**)"
+      "Skill"
     ],
     "deny": [
       "Bash",

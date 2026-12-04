@@ -84,9 +84,9 @@ Call `console_artifact()`. If it returns a slug, read the CISO's console decisio
 
 ## Publishing (Console): two steps (2026-12-05)
 `save_brief` always writes the console HTML locally (`console_html`, in state/). In a live run it also writes the
-same page to `publish_html` (`agent_run/publish/console.html`).
+same page to `publish_html` (`publish_run/outbox/console.html`), for step 2.
 - **This skill never publishes.** Not in the scheduled run, not in `claude -p`, not in replays: local files only.
   End by telling the reader that the console is ready to publish with `/publish-console`.
 - **Step 2, CISO-triggered:** the CISO opens a Claude Code session in `Project2/publish_run/` and types
-  `/publish-console`. That session can use only the four Artifact tools and read only `agent_run/publish/`.
+  `/publish-console`. That session can use only the four Artifact tools and reads only its own `outbox/`.
   Never change who can see the Artifact; never use the Claude Docs connector for the console.

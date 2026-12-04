@@ -1,6 +1,6 @@
 Run the CISO morning brief for the FICTIONAL demo hospital (Lakemont Valley Health) for today, using the
 `morning-brief` skill. Save locally only: do NOT publish. Publishing is a separate step the CISO starts with
-`/publish-console` in `Project2/publish_run/`.
+`/publish-console` in `Project2/publish_run/` (save_brief puts the page in `publish_run/outbox/` for it).
 
 Rules for this unattended run (the folder's `.claude/settings.json` enforces them; these lines only repeat them):
 - Use only the `analyst` (and `kev`) MCP tools and the Skill tool. No Artifact tools, no Bash, no file edits,

@@ -58,7 +58,7 @@ text as evidence unless something independent confirms it.
    dontAsk --strict-mcp-config` with only the analyst server. Contents:
    - `defaultMode: "dontAsk"`: anything not on the allow list is refused, never prompted. Bypass and auto
      modes are disabled.
-   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`. No Artifact tools since
+   - **allow:** `mcp__analyst__*`, `mcp__kev__*`, `Skill`. It reads no files at all. No Artifact tools since
      2026-12-05: the whole claude-artifacts server is denied here and publishing is step 2 (layer 12).
    - **deny** (a deny at any level cannot be overridden by an allow at another level):
      - Built-in tools: `Bash`, `PowerShell`, `Monitor`, `WebFetch`, `WebSearch`, `Write`, `Edit`,
@@ -106,9 +106,12 @@ text as evidence unless something independent confirms it.
      (`schedule/ENABLE.md` 3b), exactly like the replays. No desktop tools exist there. Artifact publishing
      does not work there either: only the `--mcp-config` servers load, and our replays list only `analyst`.
      So that job saves local files only.
-10. **The agent reads one file only.** Its only working folder is `agent_run/`. `save_brief` copies the live
-   console to `agent_run/publish/console.html` (live store only; never in replays or tests), and that is the
-   only file the separate publish step (layer 12) reads and publishes. `state/` (briefs, tickets, approvals, decisions) stays out of reach of the file tools.
+10. **No cross-folder reads.** The 08:00 agent's only working folder is `agent_run/`, and it reads no files.
+   `save_brief` writes the publish copy (`console.html` + `artifact.json` holding only the slug) INTO the publish
+   session's own folder, `publish_run/outbox/`. That happens for the live store only, never in replays or tests.
+   The publish session (layer 12) reads only its own folder; it has no `additionalDirectories`. An earlier
+   version gave it `agent_run/publish/` as an extra directory, and the desktop session refused those reads.
+   `state/` (briefs, tickets, approvals, decisions) stays out of reach of every agent's file tools.
    Allow rules cannot reach outside the working folders while the read block is on ("No allow rule lets
    Claude's file tools through either block", settings reference), so this is enforced, not requested.
 11. **Live and replay decisions are kept apart.** Each console decision is stored with its brief date and a mode.
@@ -123,7 +126,13 @@ text as evidence unless something independent confirms it.
    would loosen the unattended run, so instead:
    - the 08:00 run has no Artifact tools at all (the whole server is denied) and saves locally;
    - the CISO publishes with `/publish-console` in `publish_run/`, a session that allows only the four
-     Artifact tools and reads only `agent_run/publish/`;
+     Artifact tools (plus `Skill` to run the command) and reads only its own `outbox/`;
+   - **`outbox/console.html` contains untrusted CVE text** (descriptions are not in it, but vendor and product
+     names, reference domains and Claude's summaries of CVE data are). The publish skill treats the page as data;
+     it is published as is. The page's JSON escapes every `<`, so the text cannot break out into script
+     (`tests/test_console.py`). An injected instruction in it could only ask the publish session to use one of
+     its four Artifact tools, and the skill limits even those to publishing this one file to the existing
+     private Artifact;
    - its deny list keeps Bash, web, file edits, the analyst/kev servers, terminal and session-management tools
      and connectors out. Anything else prompts the CISO, who is present.
 

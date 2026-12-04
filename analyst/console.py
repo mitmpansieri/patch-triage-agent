@@ -76,3 +76,18 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html.replace(PLACEHOLDER, payload), encoding="utf-8")
     return out
+
+
+def write_publish_copy(html: Path, state_dir: Path | None = None) -> Path | None:
+    """Copy the built console into the publish session's outbox (live store only, see config.publish_dir), with
+    artifact.json holding only the Artifact slug. Returns the outbox console path, or None when not live."""
+    pdir = config.publish_dir()
+    if not pdir:
+        return None
+    pdir.mkdir(parents=True, exist_ok=True)
+    out = pdir / "console.html"
+    out.write_text(Path(html).read_text(encoding="utf-8"), encoding="utf-8")
+    art = (Path(state_dir) if state_dir else config.state_dir()) / "console_artifact.json"
+    slug = json.loads(art.read_text()).get("slug") if art.exists() else None
+    (pdir / "artifact.json").write_text(json.dumps({"slug": slug}))
+    return out

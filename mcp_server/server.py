@@ -405,16 +405,8 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
     publish = None
     try:
         html, html_note = str(console.build()), ""
-        pdir = config.publish_dir()
-        if pdir:                                          # live only: the copy the locked-down agent may publish
-            pdir.mkdir(parents=True, exist_ok=True)
-            publish = pdir / "console.html"
-            publish.write_text(Path(html).read_text(encoding="utf-8"), encoding="utf-8")
-            art = config.state_dir() / "console_artifact.json"
-            if art.exists():                              # the slug only, for the separate publish step
-                slug = json.loads(art.read_text()).get("slug")
-                (pdir / "artifact.json").write_text(json.dumps({"slug": slug}))
-            publish = str(publish)
+        out_copy = console.write_publish_copy(Path(html))  # live only: into publish_run/outbox/ for step 2
+        publish = str(out_copy) if out_copy else None
     except Exception as exc:                              # the brief is saved even if the console fails
         html, html_note = None, f"console HTML not built: {type(exc).__name__}: {exc}"
     return {"summary": f"Brief {computed['brief_id']} saved: {out['json']}, {out['markdown']} and the CISO Console "

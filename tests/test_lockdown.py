@@ -6,6 +6,7 @@
 """
 import ast
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -32,7 +33,7 @@ DESKTOP_SERVERS = {"terminal", "ccd_connectors", "ccd_session", "ccd_session_mgm
                    "ccd_view", "ccd_window", "ccd_sidebar", "ccd_pr", "Claude_Code_iOS_Simulator", "mcp-registry",
                    "visualize", "easel"}
 MUST_DENY |= {f"mcp__{x}" for x in DESKTOP_SERVERS} | {f"mcp__{x}__*" for x in DESKTOP_SERVERS}
-EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill", "Read(./publish/**)"}   # no Artifact tools (two-step publish)
+EXACT_ALLOW = {"mcp__analyst__*", "mcp__kev__*", "Skill"}   # no Artifact tools (two-step publish)
 MUST_DENY = MUST_DENY | {"mcp__claude-artifacts", "mcp__claude-artifacts__*"}
 
 
@@ -173,15 +174,16 @@ def test_kev_server_fetches_only_its_constant():
 
 
 def test_publish_copy_only_from_the_live_store(tmp_path, monkeypatch):
-    """The locked-down agent publishes agent_run/publish/console.html; replays and test/eval state never write it."""
+    """The publish copy goes INTO the publish session's own folder (publish_run/outbox/); replays and test/eval
+    state never write it."""
     from analyst import config
     monkeypatch.delenv("ANALYST_PUBLISH_DIR", raising=False)
     assert config.publish_dir() is None                                  # tests use a tmp state folder
     monkeypatch.setenv("ANALYST_STATE_DIR", str(ROOT / "state"))
-    assert config.publish_dir() == RUN / "publish"                       # live store
+    assert config.publish_dir() == ROOT / "publish_run" / "outbox"      # live store
     monkeypatch.setenv("ANALYST_AS_OF", "2026-09-24")
     assert config.publish_dir() is None                                  # replay clock: never
-    assert (RUN / "publish").resolve().is_relative_to(RUN.resolve())
+    assert not (RUN / "publish").exists()                               # the old cross-folder copy is gone
 
 
 # ------------------------------------------------------------------ step 2: the CISO-triggered publish session
@@ -195,7 +197,10 @@ def test_publish_session_allows_only_the_four_artifact_tools():
               "mcp__terminal__*", "mcp__ccd_session_mgmt__*", "mcp__claude_ai_Microsoft_365__*",
               "mcp__claude-artifacts__delete_artifact", "mcp__claude-artifacts__db_write", "Read(//**/.env)"):
         assert d in PUB["deny"], d
-    assert PUB["additionalDirectories"] == [str(RUN / "publish")]
+    assert "additionalDirectories" not in PUB                            # reads only its own folder (outbox/)
+    skill = (ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md").read_text()
+    paths = set(re.findall(r"/Users/[^`\"]+", skill))
+    assert paths and all(Path(x).resolve().is_relative_to((ROOT / "publish_run" / "outbox").resolve()) for x in paths)
     assert PUB["blockReadsOutsideWorkingDirectories"] and PUB["blockWritesOutsideWorkingDirectories"]
 
 
@@ -203,3 +208,16 @@ def test_scheduled_run_keeps_its_full_lockdown():
     """Publishing was moved out of the scheduled run; its lockdown was not loosened to make it work."""
     assert "Artifact" in P["deny"] and S["disableClaudeAiConnectors"] is True
     assert "additionalDirectories" not in P
+
+
+def test_write_publish_copy_writes_console_and_slug_into_outbox(tmp_path, monkeypatch):
+    from analyst import console
+    monkeypatch.setenv("ANALYST_PUBLISH_DIR", str(tmp_path / "outbox"))
+    html = tmp_path / "c.html"
+    html.write_text("<html>console</html>")
+    st = tmp_path / "state"
+    st.mkdir()
+    (st / "console_artifact.json").write_text(json.dumps({"slug": "abc", "version": "v1", "note": "x"}))
+    out = console.write_publish_copy(html, st)
+    assert out == tmp_path / "outbox" / "console.html" and out.read_text() == "<html>console</html>"
+    assert json.loads((tmp_path / "outbox" / "artifact.json").read_text()) == {"slug": "abc"}   # the slug only

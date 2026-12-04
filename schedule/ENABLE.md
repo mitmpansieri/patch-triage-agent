@@ -9,7 +9,7 @@ Agent runs are locked down in configuration, not only in the prompt (see `SECURI
 `agent_run/.claude/settings.json`, which only applies to sessions started IN `agent_run/`. The development chat
 runs from `Project2/` and is not affected. `agent_run/` holds:
 - `.claude/settings.json`: an ALLOW-LIST model. `defaultMode: dontAsk` means anything not allowed is refused,
-  never prompted, in the CLI. allow = `mcp__analyst__*`, `mcp__kev__*`, `Skill`, `Read(./publish/**)`.
+  never prompted, in the CLI. allow = `mcp__analyst__*`, `mcp__kev__*`, `Skill` (it reads no files).
   No Artifact tools: since 2026-12-05 this run never publishes (see "Two-step publishing" below).
   deny, as a second layer (152 rules), covers:
   - Bash, WebFetch, WebSearch, Write/Edit, Agent, plan mode, and reads of `.env` / `~/.ssh` / `~/.aws`;
@@ -21,8 +21,7 @@ runs from `Project2/` and is not affected. `agent_run/` holds:
 
   Reads and writes are blocked outside `agent_run/`, claude.ai connectors are off, and Claude Code's sandbox is
   on (network: NVD, CISA, FIRST only).
-- `publish/console.html` (+ `artifact.json`, the slug): written by `save_brief` in live runs only, for step 2.
-  `state/` stays unreadable to the agent.
+- `state/` stays unreadable to the agent. The publish copy goes to `publish_run/outbox/` (see below).
 - `.mcp.json`: the `analyst` and `kev` servers only.
 - `.claude/skills/`: exact copies of the two skills (regenerate with `.venv/bin/python scripts/build_agent_run.py`;
   a test fails if they drift).
@@ -37,12 +36,15 @@ could not be reproduced or bisected outside the desktop app within the 30-minute
 culprit is the `Artifact` deny, but un-denying it would re-enable a desktop-app tool in the unattended run. Rule:
 do not loosen the lockdown to make publishing work. So:
 1. **08:00 scheduled run (unattended, fully locked down):** saves the brief, tickets and console locally, and
-   writes `agent_run/publish/console.html`. It has no Artifact tools at all.
+   writes the publish copy to `publish_run/outbox/` (`console.html` + `artifact.json`, the slug only). It has no
+   Artifact tools at all.
 2. **Publish (CISO-triggered, attended):** open a Claude Code session with folder **`Project2/publish_run`**
    and type **`/publish-console`**. Its settings (`publish_run/.claude/settings.json`) allow only `Skill` and
    `get_artifact`, `publish_files`, `declare_capabilities`, `db_list`; they deny Bash, web, Write/Edit, the
    analyst/kev servers, the terminal and session-management desktop servers and every connector. The only
-   folder it can read is `agent_run/publish/`. It does not carry the scheduled run's `Artifact` deny. Any other
+   folder it reads is its own (`outbox/`): no extra directories, because the desktop app refused reads in an
+   extra directory while `blockReadsOutsideWorkingDirectories` is on. It does not carry the scheduled run's
+   `Artifact` deny. Any other
    tool would prompt you, and you are present. If the Artifact tools are missing there too, a desktop rule we
    do not control hides them: tell Claude Code.
 Console decisions (Approve / Reject) are still recorded by an interactive analyst session
@@ -86,7 +88,7 @@ The desktop docs say "The `dontAsk` permission mode is available only in the CLI
 outranks a project `defaultMode`. So in the desktop app the deny list does the work. A tool outside the allow
 list that is not denied would prompt, and the unattended run would stall: safe, but tell Claude Code which tool.
 Check:
-- `state/briefs/<today>.json` and `.md` exist, and `state/console.html` and `agent_run/publish/console.html` were
+- `state/briefs/<today>.json` and `.md` exist, and `state/console.html` and `publish_run/outbox/console.html` were
   rebuilt;
 - re-running the same morning updates the same draft ticket (one per brief date and asset), not a new one;
 - the run's transcript has no refused-tool messages other than ones you expect;
@@ -109,6 +111,6 @@ a missed run is caught up once on wake. To disable again: set Schedule back to *
 
 ## What a run costs and does
 About 25–45 tool turns and $0.6–0.9 per brief (pilot replays on Opus 5.5, the CLI default). It only reads the NVD,
-CISA KEV and FIRST EPSS public feeds, writes into `state/` and `agent_run/publish/`. Publishing is your separate step. It never scans
+CISA KEV and FIRST EPSS public feeds, writes into `state/` and `publish_run/outbox/`. Publishing is your separate step. It never scans
 anything and never acts on a ticket. For production, run it as a dedicated macOS user or in a container
 (`SECURITY.md`).

@@ -26,5 +26,4 @@ eval/runs/
 
 # live outputs (briefs, tickets, CISO decisions, console HTML): local, not committed
 state/
-agent_run/publish/console.html
-agent_run/publish/artifact.json
+publish_run/outbox/
