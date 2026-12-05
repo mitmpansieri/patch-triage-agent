@@ -53,6 +53,12 @@ PLAIN = [
     # Phase 3a (2026-12-04): the CISO reads "our predictive AI", never "Project 1"
     (r"\b[Tt]he Project 1 model\b", "our predictive AI"), (r"\bProject 1(?:'s)? model\b", "our predictive AI"),
     (r"\bProject 1's\b", "our predictive AI's"), (r"\bProject 1\b", "our predictive AI"),
+    # Phase 3c (2026-12-04): no "emergency" framing; the tool plans all patching (wording only, numbers untouched)
+    (r"\b[Ee]mergency[- ]level\b", "patch-now level"), (r"\b[Ee]mergency line\b", "patch-now line"),
+    (r"\b[Ee]mergency limit\b", "Patch-now limit"), (r"\b(?:[Ee]mergency|PATCH NOW) slots\b", "Patch-now places"),
+    (r"\b(?:[Ee]mergency|PATCH NOW) slot\b", "Patch-now place"), (r"\b[Ee]mergency patches\b", "Patch-now patches"),
+    (r"\b[Ee]mergency patch\b", "Patch-now patch"), (r"\b[Ee]mergency capacity\b", "Patch-now limit"),
+    (r"\bnot to emergency\b", "not to Patch now"), (r"\b[Ee]mergency\b", "Patch-now"),
 ]
 TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
               "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")
@@ -134,7 +140,19 @@ def _impact() -> dict | None:
     det = ROOT / "eval" / "impact_detail.json"           # descriptive per-CVE table + capped run per capacity (Phase 3a)
     d = json.loads(det.read_text()) if det.exists() else {}
     return {**{k: r[k] for k in keep if k in r}, "cost_per_brief_usd": cost.get("mean_usd"), "briefs_costed": cost.get("briefs"),
-            "per_cve": d.get("per_cve"), "by_capacity": d.get("by_capacity"), "max_capacity": d.get("max_capacity")}
+            "per_cve": d.get("per_cve"), "by_capacity": d.get("by_capacity"), "max_capacity": d.get("max_capacity"),
+            "descriptive_approaches": d.get("descriptive_approaches")}
+
+
+def _history() -> dict | None:
+    """eval/p1_history.json: the predictive AI's held-out test results, snapshotted read-only from Project 1's committed
+    result files (scripts/extract_p1_history.py), for the "Proven on history" card and the Predictive AI tab."""
+    f = ROOT / "eval" / "p1_history.json"
+    if not f.exists():
+        return None
+    h = json.loads(f.read_text())
+    h.pop("note", None)          # internal provenance note (names the source project); the page writes its own wording
+    return h
 
 
 def _evidence() -> dict | None:
@@ -206,6 +224,8 @@ def slim_brief(b: dict, watch: dict | None = None) -> dict:
     for r in b["shortlist"]:
         x = {k: r[k] for k in ROW_KEYS if r.get(k) not in (None, "", [])}
         x["percentile"] = round(r["p1"]["percentile"], 2)
+        x["prob"] = round(r["p1"].get("probability_pct") or 0, 3)        # indicative probability %, for the Predictive AI tab
+        x["xbr"] = round(r["p1"].get("x_base_rate") or 0, 1)
         x["emergency"] = bool(r.get("emergency_level"))
         if (r.get("unverified_text") or {}).get("relies"):
             x["relies"] = plain(r["unverified_text"]["note"])
@@ -274,7 +294,8 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
                       "rows": [{**m, "metric": plain(m.get("metric")), "detail": plain(m.get("detail"))} for m in evaluation.get("rows", [])]}
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
                        "repo_url": repo_url, "team": _team(), "company": _company(), "briefs": briefs,
-                       "evaluation": evaluation, "impact": _impact(), "evidence": _evidence(), "explorer": EXPLORER})
+                       "evaluation": evaluation, "impact": _impact(), "evidence": _evidence(), "explorer": EXPLORER,
+                       "history": _history()})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")
     assert html.count(PLACEHOLDER) == 1

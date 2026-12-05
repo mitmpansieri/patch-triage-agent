@@ -105,10 +105,10 @@ def test_board_report_is_escaped_month_scoped_and_plain():
 
 def test_template_defaults_and_labels():
     t = console.TEMPLATE.read_text()
-    assert "exploited_first === false" in t and "The AI analyst's written brief follows the evaluated model-first plan." in t
+    assert "exploited_target_days" in t and "before exploited vulnerabilities stopped counting against it" in t     # Phase 3d
     assert "Replay:</b> no approvals were recorded, so capacity used shows 0." in t
     assert "Evidence &amp; trust" in t and 'id="tab-impact"' in t and 'id="tab-explorer"' in t
-    assert "?embed=true" in t and "IN_ARTIFACT\n    ? '<p>' + link" in t            # no frame inside the Artifact
+    assert "<iframe" not in t and "Full research app" in t                       # Phase 3b: native views, link only
     # Phase 3a: every Impact card carries a Measured or Estimated tag; the full comparison is collapsed, not deleted
     assert t.count('<span class="tag e">Estimated</span>') == 2 and '<span class="tag m">Measured</span>' in t
     assert "Full methodology (for your analysts)" in t and 'id="im-meas"' in t

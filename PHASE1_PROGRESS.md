@@ -362,3 +362,47 @@ Presentation and workflow only; saved data only; the agent was not run; the pre-
 - **Tests:** `tests/test_phase3a.py` (14); `tests/test_impact.py` label check updated. Full suite: 192 passed.
 - **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`. Browser checks at 1280 and 375 px: no page
   overflow, no page errors (local and simulated Artifact).
+
+# Phase 3b (2026-12-04): honesty addendum, native Predictive AI tab, small fixes
+Saved data only; the agent was not run; Project 1 read-only; the pre-registered comparison is unchanged and still
+reproduces (`eval/impact.py --check`).
+- **KEV check only** (descriptive, computed AFTER pre-registration): `eval/impact.py` approach `kev_only`, only in
+  `eval/impact_detail.json` (per-CVE capped/uncapped, capacities 0–30). September: 6 of 8 caught (4 of 5 without the
+  tuned mornings) with 4 patches, 0 before CISA, capped and uncapped alike; our plan catches the same 6 with 15.
+  Impact tab says plainly that September cannot show early-warning value; RESULTS.md §10 column + section.
+- **Proven on history:** `scripts/extract_p1_history.py` → `eval/p1_history.json` (each figure with its source file and
+  sha256; past-CVE part needs pyarrow, run from a scratch venv, not a project dependency). RESULTS.md §11 cites the
+  files. Impact headline in two lines; "Proven on history" card first among the Measured cards.
+- **Predictive AI tab** (replaces the Model explorer iframe): subtabs This morning's ranking / One vulnerability /
+  Track record on your vendors / Proven on history + freshness badge; uses Your capacity; "Full research app" link.
+  Live scoring of a new CVE skipped (needs the model in the browser).
+- **Fixes:** capacity storage validated key by key with silent fallback to the 08:00 settings; phone width: checkbox
+  no longer stretched by the search-box width rule, long words in stacked cells wrap; history text written by the
+  page (the snapshot's internal note is not shipped).
+- **Tests:** `tests/test_phase3b.py` (7), `tests/test_browser.py` (headless Chrome: promotion into Patch now + Undo;
+  storage blocked). Full suite: 201 passed.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`. Browser checks at 1280 and 375 px, local and
+  simulated Artifact: no page overflow, no page errors.
+
+# Phase 3c + 3d (2026-12-04): CISO framing, counterbalanced Impact, exploited never waits
+Saved data only; the agent was not run; Project 1 read-only (no git commands there); the pre-registered comparison
+still reproduces (`eval/impact.py --check`).
+- **No "emergency" framing:** Your capacity = Your team (engineers, patching hours, routine cycle hours), Patch-now
+  limit (from the team's hours or a number), Target for exploited vulnerabilities (days), hours per Patch-now patch.
+  "Shares", "emergency slots" and "Exploited first" removed from pages, board report and the AI analyst's shown text
+  (`console.plain()`, wording only). settings.toml has one hours-per-patch figure (Patch now) and none for a routine
+  patch, so the routine cycle stays in hours. Copy settings line / export write `[console] exploited_target_days`.
+- **Names:** CVSS 9+ rule, CVSS 7+ rule (pages only). Disagreements show both views; buttons name the destination.
+- **Exploited never waits (design change after the evaluation):** `policyPlan()` puts every exploited item in Patch
+  now outside the limit; the limit applies to predicted picks. Replay `eval/impact.py` approaches `kev_first` and
+  `kev_first_recheck` (descriptive, `eval/impact_detail.json`): limit 4 = 6 of 8 with 8 patches; no limit = 6 of 8
+  with 15 (4 exploited + 11 predicted, none of the 11 reached KEV within 60 days); wider KEV re-check = 8 of 8 (+2
+  patches, not built). RESULTS.md §10 section added.
+- **Impact:** two layers (September KEV check; held-out history) each with context and counterweights; cost card with
+  catches; "see why" for the 2 Chrome CVEs from the saved briefs (new per-CVE fields); Security card says what raising
+  the limit would change. **Evidence & trust:** "Limits we found, and what we did about them".
+- **Capacity:** Strategic options + pace line from the replay ("guidance, not a guarantee"). **UI:** evidence card at
+  full table width, Show/Hide the report, "Ask Claude for more" with a tooltip, retraining note (`#retrain`).
+- **Tests:** `tests/test_phase3cd.py` (11), browser test for 28 Sep; old wording tests updated. Full suite: 211 passed.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; 1280 and 375 px, local and simulated
+  Artifact: no page errors, no sideways scroll.

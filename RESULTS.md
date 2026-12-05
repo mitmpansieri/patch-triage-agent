@@ -356,16 +356,18 @@ Labels used in the console: "our predictive AI" = the model plan; "KEV check" = 
 first); "critical-only rule" = Rule A (CNA CVSS ≥ 9.0); "high-and-critical rule" = Rule B (CNA CVSS ≥ 7.0). The
 pre-registered definitions above are unchanged; only the names shown to the CISO changed.
 
-| CVE | Product | Our system (owner) | Published | CISA listed | Predictive AI: capped / uncapped | Predictive AI + KEV check: capped / uncapped | Critical-only (CVSS ≥ 9.0): capped / uncapped | High-and-critical (CVSS ≥ 7.0): capped / uncapped |
-|---|---|---|---|---|---|---|---|---|
-| CVE-2026-85046 | Google Chrome | Google Chrome (Endpoint) | 2026-09-03 | 2026-09-04 | – / – | – / – | – / – | – / – |
-| CVE-2026-81963 (tuned) | Microsoft Windows 11 version 23H2 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
-| CVE-2026-85880 (tuned) | Microsoft Windows 10 Version 1607 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
-| CVE-2026-87491 (tuned) | Google Chrome | Google Chrome (Endpoint) | 2026-09-09 | 2026-09-09 | – / – | – / – | – / – | – / – |
-| CVE-2026-87902 | WordPress WordPress | WordPress WordPress (Web) | 2026-09-22 | 2026-09-25 | – / – | – / 09-28 | – / – | – / – |
-| CVE-2026-88772 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | – / 09-28 | – / 09-28 |
-| CVE-2026-88771 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | – / 09-28 | – / 09-28 |
-| CVE-2026-86950 | Apple iOS and iPadOS | Apple iOS and iPadOS (Endpoint) | 2026-09-28 | 2026-09-29 | – / – | – / 09-30 | – / – | – / – |
+| CVE | Product | Our system (owner) | Published | CISA listed | Predictive AI: capped / uncapped | Predictive AI + KEV check: capped / uncapped | KEV check only*: capped / uncapped | Critical-only (CVSS ≥ 9.0): capped / uncapped | High-and-critical (CVSS ≥ 7.0): capped / uncapped |
+|---|---|---|---|---|---|---|---|---|---|
+| CVE-2026-85046 | Google Chrome | Google Chrome (Endpoint) | 2026-09-03 | 2026-09-04 | – / – | – / – | – / – | – / – | – / – |
+| CVE-2026-81963 (tuned) | Microsoft Windows 11 version 23H2 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
+| CVE-2026-85880 (tuned) | Microsoft Windows 10 Version 1607 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
+| CVE-2026-87491 (tuned) | Google Chrome | Google Chrome (Endpoint) | 2026-09-09 | 2026-09-09 | – / – | – / – | – / – | – / – | – / – |
+| CVE-2026-87902 | WordPress WordPress | WordPress WordPress (Web) | 2026-09-22 | 2026-09-25 | – / – | – / 09-28 | 09-28 / 09-28 | – / – | – / – |
+| CVE-2026-88772 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | 09-29 / 09-28 | – / 09-28 | – / 09-28 |
+| CVE-2026-88771 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | 09-29 / 09-28 | – / 09-28 | – / 09-28 |
+| CVE-2026-86950 | Apple iOS and iPadOS | Apple iOS and iPadOS (Endpoint) | 2026-09-28 | 2026-09-29 | – / – | – / 09-30 | 09-30 / 09-30 | – / – | – / – |
+
+\* KEV check only: descriptive, computed after the pre-registration (2026-12-04, Phase 3b).
 
 What the table supports, and nothing more:
 - Uncapped, the predictive AI, the critical-only rule and the high-and-critical rule flag **the same 4 CVEs**
@@ -376,3 +378,75 @@ What the table supports, and nothing more:
   to CISA's listing; they are not predictions, and the KEV check was added after the September evaluation.
 - Nobody flagged the two Chrome CVEs.
 - Capped at 4 a month, only the KEV check and the critical-only rule reach anything (the Windows pair on 9 Sep).
+
+### KEV check only (Phase 3b, 2026-12-04; descriptive, computed AFTER the pre-registration)
+A sixth approach, added after seeing the results above, so it is descriptive and not part of the pre-registered
+comparison: patch only CVEs that are already in CISA KEV at the brief time and match a declared asset (the console's
+KEV check, with no predictive AI and no CVSS). Same simulation (`impact.simulate`, approach `kev_only`;
+`eval/impact_detail.json` → `descriptive_approaches.kev_only`).
+
+| KEV check only | caught (all 22 mornings) | without tuned mornings | patches | engineer-hours | cost |
+|---|---|---|---|---|---|
+| capped (4 a month) | 6 of 8 | 4 of 5 | 4 | 64 | $7,680 |
+| uncapped | 6 of 8 | 4 of 5 | 4 | 64 | $7,680 |
+
+**Plainly:** in September the KEV check alone caught every CVE our plan (predictive AI + KEV check, 15 patches) caught,
+with 4 patches, and within the 4-a-month capacity. Every catch of every approach came after CISA listed the CVE
+(median 1 day after uncapped, 1.5 days capped), so this month cannot show the predictive AI's early-warning value;
+its only measurable September gain is fewer patches than the high-and-critical rule for the same 4 CVEs.
+
+### Exploited never waits (Phase 3d, 2026-12-04; design change AFTER the September evaluation, descriptive)
+Rule: every CVE on a declared asset that is already in CISA KEV at the brief time goes to PATCH NOW and does **not**
+count against the monthly limit; the limit (same daily rule) applies only to the model's own picks. Same simulation
+(`eval/impact.py`, approach `kev_first`), saved in `eval/impact_detail.json` only. To be confirmed on new months.
+
+| Run | Caught (of 8) | Without tuned mornings (of 5) | Patches (exploited + predicted) | Cost at 16 h, $120/h | Before CISA | Median days after CISA |
+|---|---|---|---|---|---|---|
+| Limit 4 a month | 6 | 4 | 8 (4 + 4) | $15,360 | 0 | 1 |
+| No limit | 6 | 4 | 15 (4 + 11) | $28,800 | 0 | 1 |
+| Wider KEV re-check*, limit 4 | 8 | 5 | 10 (6 + 4) | $19,200 | 0 | 1 |
+| Wider KEV re-check*, no limit | 8 | 5 | 17 (6 + 11) | $32,640 | 0 | 1 |
+
+Per CVE (first flag, limit 4 / no limit): Windows 81963 and 85880 09-09 / 09-09; WordPress 87902 09-28 / 09-28;
+Citrix 88772 and 88771 09-28 / 09-28; iOS 86950 09-30 / 09-30; Chrome 85046 and 87491 not flagged (wider re-check:
+09-07 and 09-10).
+
+- **The limit changes nothing in September:** 6 of 8 at every limit from 0 to 30 (`by_capacity.*.kev_first`). Under
+  the evaluated rule (exploited items took the same places) a limit of 4 reached 2 of 8 and a limit of 9 was needed for 6.
+- **Insurance cost of the predicted picks:** with no limit the model's 11 predicted patches fixed no CVE added to KEV
+  within 60 days (176 h, $21,120); at a limit of 4, 4 such patches ($7,680). Its September value is zero catches; its
+  measured value is early warning on the held-out history test (section 11).
+- **Context, verified from the per-CVE table:** 7 of 8 were added to KEV on their publication day or the next day,
+  and for each of the 7 the first brief was on or after the listing date. WordPress (listed 3 days after publication)
+  was the only chance to be earlier; the model ranked it 94.77, under the 95.77 Patch-now line.
+- **The 2 Chrome CVEs** (saved briefs): 85046 ranked WATCH, 3rd of 54 on 4 Sep, not investigated (6 were), not on
+  the watch list; CISA listed it on 4 Sep after the 08:00 brief. 87491 ranked MONITOR, 569th of 1,076 on 9 Sep, not
+  investigated (7 were), not on the watch list; listed the same day after the brief. The KEV check re-checks only
+  today's CVEs and the watch list, so neither was seen again; both were left to the routine cycle (19 Sep). Our data
+  has no record of Chrome auto-updates. *Wider KEV re-check = also re-check every CVE matched in this month's earlier
+  briefs (`impact.recheck`, same strict as-of cut); found in this review, **not built**.
+
+## 11. Proven on history: the predictive AI's held-out test (Project 1, read-only)
+The predictive AI is the Project 1 day-0 model. Its own held-out test, run once with a protocol fixed in advance, is the
+evidence for early-warning value that September cannot give. Numbers copied from Project 1's committed results files
+(`p1_source/`, read-only; commit in `p1_model/PROVENANCE.md`), not retyped from memory:
+- **Test period and label** (`p1_source/README.md`, "Results"; glossary): CVEs published 2025-01 → 2026-08-20,
+  102,561 CVEs, 294 exploited; exploited = added to CISA KEV within 90 days of NVD publication. Scores = the frozen
+  Phase 6 model (trained 2022-01 → 2024-12), computed on publication day. Note the label window (90 days) differs from
+  this project's September label (60 days).
+- **Top list** (`p1_source/outputs/tables/06_recall.csv`): with 110 patches a month over all CVEs, the predictive AI
+  catches **33.7% [95% CI 28–39]** of exploited CVEs; the best day-0 rule (exploitation wording, then CNA CVSS)
+  **25.2% [20–30]**; CNA CVSS ranking **18.6% [14–23]**; EPSS (first score ≤ 7 days after publication) **29.6%
+  [24–35]**. At 305 a month: 49.3%, 42.2%, 36.1%, 45.4%.
+- **The two common rules at their own capacity** (`p1_source/outputs/tables/06_own_capacity.csv`): CNA CVSS ≥ 9
+  flags 385 CVEs a month and catches **41.2%**; the predictive AI with the same 385 catches **51.7%**. CNA CVSS ≥ 7
+  flags 2,068 a month and catches **77.6%**; the predictive AI with the same 2,068 catches **87.8%**.
+- **Same protection, fewer patches** (`p1_source/outputs/tables/07_same_recall.csv`): matching the CVSS ≥ 9 rule's
+  41.2% takes the predictive AI **198 patches a month instead of 385** (whole test period).
+- **Versus EPSS on CVEs not yet in KEV when EPSS scored them** (`p1_source/outputs/tables/06_not_yet_in_kev.csv`,
+  first EPSS score ≤ 7 days): 185 of the 294 exploited CVEs kept; at 110 a month the predictive AI **30.4% [24–37]**,
+  EPSS **14.6% [9–20]**, best rule 29.4% [23–36].
+- **Drift** (`p1_source/outputs/tables/06_by_year.csv`): at 110 a month, 41.9% [34–50] in 2025 and 23.9% [17–32] in
+  2026 (Jan–Aug); the best rule 29.5% and 20.0%.
+These are rankings over all CVEs worldwide, not over one hospital's declared assets, so they cannot be converted into
+this console's 4 emergency slots a month.

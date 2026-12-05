@@ -33,14 +33,17 @@ def test_no_project_1_and_plain_tier_names():
     assert console.plain("rests on the Project 1 model alone") == "rests on our predictive AI alone"
     assert '"PATCH NOW": ["PN", "Patch now"], "CISO DECISION": ["CD", "Needs your decision"]' in T
     assert '"NEXT CYCLE": ["NC", "Next patch cycle"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
-    assert "escalate: 'Move it up'" in T and ">Escalate" not in T and "Keep the model" not in T
+    assert "escalate: 'Suggests a higher tier'" in T and ">Escalate" not in T and "Keep the model" not in T
+    for old in ("Move it up", "Keep watching", "Leave it where it is", "Side with the AI analyst</button>"):      # Phase 3c
+        assert old not in T
     for k in ("cve: ['CVE'", "kev: ['CISA KEV'", "epss: ['EPSS'", "cvss: ['CVSS'"):           # glossary popovers
         assert k in T
     assert 'type="button">Your capacity</button>' in T and ">Policy<" not in T
 
 
 def test_rules_renamed_labels_only():
-    assert "Critical-only rule (CVSS ≥ 9.0)" in T and "High-and-critical rule (CVSS ≥ 7.0)" in T
+    assert "rule_a: 'CVSS 9+ rule', rule_b: 'CVSS 7+ rule'" in T                                    # Phase 3c names
+    assert not any(x in _visible(T) for x in ("Critical-only", "critical-only", "High-and-critical", "high-and-critical"))
     assert "the two rules most security teams use today" in T
     # definitions and saved results are untouched: the pre-registered names stay in the files
     assert SAVED["approaches"]["rule_a"] == "Rule A: CNA CVSS ≥ 9.0" and SAVED["approaches"]["rule_b"] == "Rule B: CNA CVSS ≥ 7.0"
@@ -58,7 +61,7 @@ def test_built_page_has_no_project_1_in_shown_brief_text():
 # ---------- 2. capacity is the single source of truth ----------
 def test_capacity_drives_every_tab_and_can_be_copied():
     assert "No \"What-if\"" not in T and "What-if from the Policy tab" not in T
-    assert "Notes written at 08:00 for ' + bud.capacity + ' patches/month." in T
+    assert "Notes written at 08:00 for a Patch-now limit of ' + bud.capacity + ' a month" in T
     assert "'emergency_patches_per_month = ' + ctl.cap" in T and 'id="copy-settings"' in T and ">Copy settings line<" in T
     # render() cuts the plan from ctl (Your capacity) and the Impact tab reads the capped run at ctl.cap
     assert "capacity: ctl.cap, used: bud.used_before" in T and "Math.min(ctl.cap, max)" in T
@@ -97,9 +100,10 @@ def test_headline_claims_match_the_table():
     extra = caught("model_kev") - caught("model")
     assert extra and all(next(r for r in P if r["cve_id"] == c)["cna_cvss"] is None for c in extra)   # KEV check, no CVSS
     assert all(r["flagged"]["model_kev_uncapped"] >= r["cisa_listed"] for r in P if r["flagged"]["model_kev_uncapped"])  # reacts
-    assert "Same protection as the high-and-critical rule with ' + m.patches + ' patches instead of ' + rb.patches" in T
-    assert "No approach, ours included, flagged an exploited CVE before CISA listed it in September." in T
-    assert "the KEV check was added after the September evaluation. It reacts to exploitation; it does not predict it." in T
+    # Phase 3d: the 13-vs-39 line is a secondary line of the cost card, next to the KEV-only line
+    assert "our predictive AI alone matched the CVSS 7+ rule (the same ' + m.caught + ') with ' + m.patches + ' patches instead of ' + rb.patches" in T
+    assert "the KEV check alone caught ' + (kon ? kon.caught + ' with ' + kon.patches" in T
+    assert "Honest label: the KEV check was added after the September evaluation" in T
 
 
 def test_impact_cards_are_tagged_and_breach_cost_is_cited():
@@ -112,7 +116,7 @@ def test_impact_cards_are_tagged_and_breach_cost_is_cited():
 
 # ---------- 5. evidence & trust ----------
 def test_evidence_blocks_reassure_and_methodology_is_collapsed():
-    for h in ("What it gets right", "What it gets wrong", "How it is protected"):
+    for h in ("What it gets right", "Limits we found, and what we did about them", "How it is protected"):
         assert "<h3>" + h + "</h3>" in T
     assert "Attack tests we planted ourselves: " in T and "We deliberately hid instructions" in T
     assert "Suspicious text in real data is tagged \"unverified\" and never followed." in T
@@ -152,9 +156,9 @@ def test_no_overrides_changes_nothing():
 
 
 def test_decision_outcome_undo_and_evidence_card():
-    assert "'Added to your Patch now list, ' : 'Kept in Patch now, ') + slots" in T and "' emergency slots used this month'" in T
+    assert "'Added to your Patch now list, ' : 'Kept in Patch now, ') + slots" in T and "' Patch-now places used this month'" in T
     assert 'data-undo="' in T and "async function undo(i)" in T
-    for f in ("Known exploited (", "Why it is in ", "Affected system and owner", "What would change it", "Ask the AI analyst (advanced)"):
+    for f in ("Known exploited (", "Why it is in ", "Affected system and owner", "What would change it", "Ask Claude for more (copies a question to paste into Claude Code)"):
         assert f in T
     assert "Evidence" in T and "data-ev=" in T
 

@@ -1,0 +1,92 @@
+"""Browser tests (Phase 3b, 2026-12-04) in headless Chrome, skipped when Chrome or the September replay is missing.
+1. A promotion into Patch now (fixture: one invented disagreement added to a saved brief's page data; the saved
+   briefs on disk are not touched): "Side with the AI analyst" must put the CVE in Patch now, take today's slot,
+   write the outcome on the card, and Undo must restore the plan.
+2. Browser storage unavailable (as inside some sandboxes): the page must load without errors and use the 08:00
+   settings."""
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from analyst import console
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT / "eval" / "runs" / "sept" / "seq1" / "state"
+CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", shutil.which("google-chrome"),
+                           shutil.which("chromium")) if c and Path(c).exists()), None)
+pytestmark = pytest.mark.skipif(not CHROME or not (STATE / "briefs").exists(), reason="needs Chrome and the September replay")
+
+
+def _page(tmp_path: Path, head: str, probe: str, edit=None) -> str:
+    html = console.build(STATE, tmp_path / "c.html", mode="demo", max_briefs=22).read_text()
+    if edit:
+        m = re.search(r'(<script id="console-data" type="application/json">)(.*?)(</script>)', html, re.S)
+        data = edit(json.loads(m.group(2)))
+        html = html[:m.start(2)] + json.dumps(data, separators=(",", ":")).replace("<", "\\u003c") + html[m.end(2):]
+    wrap = ("<script>const L=[];addEventListener('error',e=>L.push('PAGE ERROR '+e.message));addEventListener('load',()=>setTimeout(async()=>{"
+            "const w=t=>new Promise(r=>setTimeout(r,t||120)),q=s=>document.querySelector(s),txt=s=>(q(s)||{textContent:''}).textContent.replace(/\\s+/g,' ').trim();"
+            "try{" + probe + "}catch(e){L.push('ERR '+e.message)}document.body.insertAdjacentHTML('beforeend','<pre id=LOG>'+JSON.stringify(L).replace(/</g,'&lt;')+'</pre>')},700))</script>")
+    (tmp_path / "p.html").write_text(html.replace("<head>", "<head>" + head, 1).replace("\n</body>", wrap + "\n</body>"))
+    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path / 'prof'}", "--virtual-time-budget=10000",
+                          "--dump-dom", (tmp_path / "p.html").as_uri()], capture_output=True, text=True, timeout=180).stdout
+    m = re.search(r'<pre id="LOG">([\s\S]*?)</pre>', out)
+    assert m, out[-500:]
+    return json.loads(m.group(1).replace("&lt;", "<").replace("&amp;", "&"))
+
+
+def test_promotion_into_patch_now(tmp_path):
+    def edit(d):
+        b = next(b for b in d["briefs"] if b["brief_id"] == "2026-09-01")
+        busy = {x["asset_id"] for x in b["rows"] if x["emergency"]}
+        r = next(r for r in b["rows"] if not r["emergency"] and r["asset_id"] not in busy)   # a Watch CVE on another asset
+        b["disagreements"] = [{"cve_id": r["cve_id"], "asset": r["asset"], "model_tier": r["tier"], "agent_tier": "PATCH NOW",
+                               "direction": "promote", "reasons": ["Fixture for the browser test (invented)."]}]
+        return d
+
+    probe = ("const DD=JSON.parse(document.getElementById('console-data').textContent),BI=DD.briefs.findIndex(b=>b.brief_id==='2026-09-01'),CVE=DD.briefs[BI].disagreements[0].cve_id;"
+             "const s=q('#brief');s.value=String(BI);s.dispatchEvent(new Event('change'));await w();showTab('decisions');await w();"
+             "L.push('before:'+txt('#pn-h')+'|'+txt('#cd-h'));"
+             "q('button[data-side=agent]').click();await w(400);"
+             "L.push('outcome:'+txt('.dis .outcome'));L.push('after:'+txt('#pn-h')+'|'+txt('#cd-h'));"
+             "L.push('inpn:'+txt('#pn').includes(CVE));"
+             "q('button[data-undo]').click();await w(400);L.push('undo:'+txt('#pn-h')+'|'+txt('#cd-h')+'|'+!!q('.dis .outcome'));")
+    log = _page(tmp_path, "", probe, edit)
+    assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
+    before, outcome, after, inpn, undo = log
+    pn = "Patch now, predicted (within your Patch-now limit)"
+    assert before == f"before:{pn}: 1 patch|Needs your decision: 0 patches"
+    assert outcome.startswith("outcome:Added to your Patch now list, 1 of 4 Patch-now places used this month")
+    assert after == f"after:{pn}: 1 patch|Needs your decision: 1 patch"          # the model's pick moves to your decision
+    assert inpn == "inpn:true"
+    assert undo == f"undo:{pn}: 1 patch|Needs your decision: 0 patches|false"
+
+
+def test_storage_unavailable_falls_back_to_0800_settings(tmp_path):
+    head = ("<script>try{Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('blocked','SecurityError')}});}catch(e){}</script>")
+    probe = ("showTab('policy');await w();L.push(q('#derived').textContent);"
+             "const d=q('#d-n');q('input[name=pmode][value=direct]').click();d.value=7;d.dispatchEvent(new Event('input'));await w();"
+             "L.push(txt('#plan-t'));")
+    log = _page(tmp_path, head, probe)
+    assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
+    assert log[0].startswith("Patch-now limit: 4 a month.")                  # the 08:00 settings
+    assert "Patch-now limit 7 a month" in log[1]                              # still usable for this visit
+
+
+def test_exploited_never_waits_on_28_september(tmp_path):
+    """Phase 3d: on 28 Sep two exploited items (WordPress, Citrix) go to Patch now outside the limit; the predictive AI
+    keeps its own place; the evidence card spans the table."""
+    probe = ("const DD=JSON.parse(document.getElementById('console-data').textContent),BI=DD.briefs.findIndex(b=>b.brief_id==='2026-09-28');"
+             "const s=q('#brief');s.value=String(BI);s.dispatchEvent(new Event('change'));await w();showTab('decisions');await w();"
+             "L.push(txt('#kev-h'));L.push(txt('#pn-h'));L.push(txt('#kev-items'));"
+             "const ev=q('#inv button[data-ev]');ev.click();await w();L.push(String(q('tr.evrow .evcard').getBoundingClientRect().width/q('#inv').getBoundingClientRect().width));")
+    log = _page(tmp_path, "", probe)
+    assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
+    kev_h, pn_h, kev_items, ratio = log
+    assert kev_h == "Exploited on your systems (always now): 2 patches"
+    assert pn_h == "Patch now, predicted (within your Patch-now limit): 1 patch"
+    assert kev_items.count("Always now: does not count against your Patch-now limit") == 2 and "WordPress WordPress" not in kev_items
+    assert float(ratio) > 0.9
