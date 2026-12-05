@@ -459,3 +459,38 @@ Presentation and workflow only; plan mechanics and the brief JSON unchanged; the
   group (board, Planned maintenance, Watch, Monitor). Board report: print button and "cannot print" text removed.
 - **Company:** one line + More details. **Tests:** `tests/test_phase4b.py` (7), 2 browser tests; 231 passed.
 - **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; 375 px every tab: no sideways scroll.
+
+## Phase 4b fix + Phase 4c (2026-12-05): Impact dashboard, Predictive AI picker, one-screen Proof
+- **4b fix:** Today's "Needs your decision" tile = the Decisions badge (`nDec`, every pending item incl. disagreements),
+  links to #decisions. The tier of patches past today's share is renamed "Beyond today's interruptions" everywhere
+  (T label, Decisions section, settings label, brief wording via `plain()`), so the two numbers never share a name.
+- **Impact:** 5 tiles (exploited caught 8 of 8 at your capacity; median 1 day CISA listing → fix order; $42,240 / 22
+  patches avoided vs the CVSS 7+ rule, no limit, 17 vs 39; analyst hours saved, an estimate editable in the tile's ⓘ;
+  early warning 2.1× EPSS on not-yet-exploited, held-out history). One bar chart (patches / caught: our plan, CVSS 9+,
+  CVSS 7+, KEV only; No limit or At your limit) and one timeline (8 CVEs, published / CISA listed / our fix order).
+  Layers, every caveat, the cards and the full methodology moved under More details and into a downloadable report.
+  Pure `impactModel()`, `median()`, `crossover()` in recut-js.
+- **Predictive AI:** One vulnerability = This morning / This week / This month over saved briefs (`paScopeRows`, never
+  after the shown brief) or a typed CVE ID (`paFind`); not found → "not in recent briefs" + Ask Claude (copies a
+  question). "Measured" tags → ⓘ. Top-list explanation line. Crossover with EPSS from the held-out curve
+  (p1_source/outputs/tables/06_recall_vs_k.csv, read only): EPSS leads at 50/month (22.4 vs 21.1%), ours from 60
+  (23.8 vs 23.5%) to 1,000; about 58/month by interpolation. Plain framing on screen, numbers in More details.
+- **Proof:** tiles (0 invented facts in 22 briefs; 0 of 10 planted attacks obeyed; 8 of 8 exploited caught; automated
+  tests from the last full pytest run, written by `tests/conftest.py` to `state/test_summary.json`, else a static
+  count labelled "test functions"), security checklist with icons; track record, limits and what it gets right under
+  More details (wording unchanged); Earlier briefs collapsed.
+- Tests: new `tests/test_phase4c.py`; updated test_browser, test_phase3a, test_phase4b for the rename.
+- **4c fixes (2026-12-05):** (1) Impact "At your limit" is like for like: our plan used 10 patches at a limit of 4
+  (6 exploited + 4 predicted); each rule is the replay with a limit of 10 (`by_capacity["10"]`): CVSS 9+ 8 patches /
+  4 caught, CVSS 7+ 10 / 2, KEV only 4 / 6 (nothing more to patch); ours 8 of 8. The "29 fewer ($55,680)" figure
+  is removed; the uncapped headline (17 vs 39, $42,240) is unchanged. (2) EPSS lookahead confirmed in Project 1's
+  docs/decision_log.md (EPSS rule: first score on or after publication, up to 7 days; "the lookahead favours EPSS"),
+  cited on the page; my "exploitation already under way" guess removed. (3) Pages build: state/ is gitignored, so
+  `scripts/build_console.py --demo` asks pytest for the suite's count (collect only) and shows "passed" only when the
+  last full run covered that exact suite; otherwise "N tests" without a claim. The conftest hook skips collect-only runs.
+- **Final 4c fix (2026-12-05):** in the Impact "At your limit" view the KEV row is now "KEV check + re-check (no
+  predictions)" = the limit-0 run of our plan (`by_capacity["0"].kev_first_recheck`): 6 patches, 8 of 8, 5 of 5
+  without the tuned mornings. Added the line "The predictions' value is early warning before CISA lists a
+  vulnerability; see Early warning, on history." The old KEV-only figure (4 patches, 6 caught) stays in More details.
+- **No limit view too (2026-12-05):** the KEV row is "KEV check + re-check (no predictions)" in both views (limit-0 run:
+  6 patches, 8 of 8, 5 of 5 untuned). The old KEV-only figure (4 patches, 6 caught) appears only under More details.

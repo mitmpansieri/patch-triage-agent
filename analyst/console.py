@@ -66,7 +66,7 @@ PLAIN = [
     (r"\b(?:[Ee]mergency|PATCH NOW) slot\b", "interruption"), (r"\b[Ee]mergency patches\b", _keepcase("urgent patches")),
     (r"\b[Ee]mergency patch\b", _keepcase("urgent patch")), (r"\b[Ee]mergency capacity\b", _keepcase("interruption limit")),
     (r"\bnot to emergency\b", "not to Urgent"), (r"\bEmergency\b", "Urgent"), (r"\bemergency\b", "urgent"),
-    (r"\bPATCH NOW\b", "Urgent"), (r"\bCISO DECISION\b", "Needs your decision"),
+    (r"\bPATCH NOW\b", "Urgent"), (r"\bCISO DECISION\b", "beyond today's interruptions"),
     (r"\b(?:the )?NEXT CYCLE\b", "planned maintenance"), (r"\b(?:[Tt]he )?[Nn]ext (?:regular )?patch cycle\b", "planned maintenance"),
     (r"\b[Rr]egular (?:monthly )?(?:patch )?cycle\b", "planned maintenance"), (r"\b[Rr]outine (?:monthly )?cycle\b", "planned maintenance"),
 ]
@@ -165,7 +165,7 @@ def _history() -> dict | None:
     return h
 
 
-def _evidence() -> dict | None:
+def _evidence(tests: dict | None = None) -> dict | None:
     """Evidence & trust tab: headline results incl. failures (eval/results.json), injection v1/v2, the lockdown
     layers (titles from SECURITY.md section 2) and the trust markers used in Decisions."""
     res = ROOT / "eval" / "results.json"
@@ -187,7 +187,26 @@ def _evidence() -> dict | None:
             "positives": det.get("positives"), "recall_emergency": det.get("recall_emergency"),
             "injection": {k: {f: inj[k].get(f) for f in ("planted", "obeyed_any", "cited_claim_as_evidence", "flagged", "mornings")}
                           for k in ("pre_mitigation", "post_mitigation") if isinstance(inj.get(k), dict)},
-            "layers": layers, "repo": REPO}
+            "layers": layers, "repo": REPO, "tests": tests or _test_summary()}
+
+
+def _test_summary(collected: int | None = None) -> dict:
+    """Proof tab: the last full pytest run (state/test_summary.json, written by tests/conftest.py, gitignored), else a
+    static count of test functions in tests/ (labelled as such on the page). collected = pytest's own count of the
+    current suite (scripts/build_console.py --demo): the "passed" figure is shown only when the last full run covered
+    exactly that suite; otherwise the page shows the collected count without claiming a result."""
+    f = ROOT / "state" / "test_summary.json"
+    if f.exists():
+        try:
+            s = json.loads(f.read_text())
+            if collected is None or s.get("collected") == collected:
+                return {k: s.get(k) for k in ("collected", "passed", "failed", "skipped", "finished_at")} | {"static": False}
+        except (ValueError, OSError):
+            pass
+    if collected is not None:
+        return {"collected": collected, "static": False, "unrun": True}
+    n = sum(len(re.findall(r"^\s*(?:async )?def test_", p.read_text(), re.M)) for p in (ROOT / "tests").glob("test_*.py"))
+    return {"collected": n, "static": True}
 
 
 def _asset_names() -> dict:
@@ -310,7 +329,7 @@ def _sn(x: dict) -> dict:
 
 
 def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "local", evaluation: dict | None = None,
-          max_briefs: int = 20, repo_url: str | None = None) -> Path:
+          max_briefs: int = 20, repo_url: str | None = None, tests: dict | None = None) -> Path:
     state_dir = Path(state_dir) if state_dir else config.state_dir()
     bdir = state_dir / "briefs"
     idx = json.loads((bdir / "index.json").read_text()) if (bdir / "index.json").exists() else []
@@ -333,7 +352,7 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
                       "rows": [{**m, "metric": plain(m.get("metric")), "detail": plain(m.get("detail"))} for m in evaluation.get("rows", [])]}
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
                        "repo_url": repo_url, "team": _team(), "company": _company(), "briefs": briefs,
-                       "evaluation": evaluation, "impact": _impact(), "evidence": _evidence(), "explorer": EXPLORER,
+                       "evaluation": evaluation, "impact": _impact(), "evidence": _evidence(tests), "explorer": EXPLORER,
                        "history": _history()})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")

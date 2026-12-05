@@ -31,7 +31,7 @@ def test_no_project_1_and_plain_tier_names():
     assert "Project 1" not in _visible(T)
     assert console.plain("vs Project 1's July 2026 reference month") == "vs our predictive AI's July 2026 reference month"
     assert console.plain("rests on the Project 1 model alone") == "rests on our predictive AI alone"
-    assert '"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Needs your decision"]' in T
+    assert '"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Beyond today\'s interruptions"]' in T
     assert '"NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
     assert "escalate: 'Suggests: patch now'" in T and "'PATCH NOW': 'Patch now'" in T   # Phase 4b: an action, not 'a higher tier' and ">Escalate" not in T and "Keep the model" not in T
     for old in ("Move it up", "Keep watching", "Leave it where it is", "Side with the AI analyst</button>"):      # Phase 3c

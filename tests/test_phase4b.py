@@ -80,11 +80,11 @@ def test_vendor_history_comes_from_the_catalog_before_the_brief():
 
 
 def test_layout_and_wording():
-    for s in ("['Exploited', nExp,", "['Urgent today', todayUse,", "['Needs your decision', cdLeft,", "['Planned maintenance next',", "['Watching', waN,",
+    for s in ("['Exploited', nExp,", "['Urgent today', todayUse,", "['Needs your decision', nDec,", "['Planned maintenance next',", "['Watching', waN,",
               "<h2>This morning's ranking</h2>", "$('t-rank').innerHTML = paTable(paRows().slice(0, 10));", "<h2>What to do today</h2>",
               '<h2 class="big">Triage board</h2>', '<section id="wip-sec"><h2>Work in progress</h2>', "The page cannot see real patch status",
               "Every decision is recorded with time and reason.", "Paste into Jira or ServiceNow", "Your asset list is what the AI analyst watches: keep it current.",
-              '<h3>Track record behind each recommendation</h3>', '<span class="badge">In depth</span>', "the lead vulnerability of every Urgent and Needs-your-decision patch"):
+              '<h3>Track record behind each recommendation</h3>', '<span class="badge">In depth</span>', "the lead vulnerability of every Urgent and beyond-today patch"):
         assert s in T, s
     for gone in ('id="tr-kev"', 'id="tr-pn"', 'id="tr-dis"', 'id="br-print"', "cannot print", "Draft tickets", "Suggests a higher tier"):
         assert gone not in T, gone

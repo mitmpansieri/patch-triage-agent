@@ -79,3 +79,22 @@ def record(cve_id, published, vendor="Acme", product="Widget", cna="psirt@acme.e
 def kev_entry(cve, date_added, vendor="Acme", product="Widget", ransomware="Unknown"):
     return {"cveID": cve, "vendorProject": vendor, "product": product, "dateAdded": date_added,
             "knownRansomwareCampaignUse": ransomware, "dueDate": date_added, "requiredAction": "Apply updates."}
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Proof tab (Phase 4c): after a FULL run (no -k/-m, the whole tests/ folder) record how many tests ran and passed
+    in state/test_summary.json (local, not committed). Partial runs (-x, --lf, a file, -k, --collect-only) write nothing. The console shows that count; nothing else reads it."""
+    import datetime
+    cfg = session.config
+    if (cfg.option.collectonly or cfg.option.keyword or cfg.option.markexpr or cfg.option.maxfail or getattr(cfg.option, "lf", False)
+            or getattr(cfg.option, "failedfirst", False) or {Path(a).resolve() for a in cfg.args} != {ROOT / "tests"}):
+        return
+    rep = cfg.pluginmanager.get_plugin("terminalreporter")
+    if rep is None:
+        return
+    passed, failed = len(rep.stats.get("passed", [])), len(rep.stats.get("failed", [])) + len(rep.stats.get("error", []))
+    out = ROOT / "state" / "test_summary.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps({"collected": session.testscollected, "passed": passed, "failed": failed,
+                               "skipped": len(rep.stats.get("skipped", [])),
+                               "finished_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds")}, indent=1))

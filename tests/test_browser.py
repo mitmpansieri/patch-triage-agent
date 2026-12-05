@@ -58,11 +58,11 @@ def test_promotion_into_patch_now(tmp_path):
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     before, outcome, after, inpn, undo = log
     pn = "Urgent, predicted (within your interruptions)"            # Phase 4a vocabulary
-    assert before == f"before:{pn}: 1 patch|Needs your decision: 0 patches"
+    assert before == f"before:{pn}: 1 patch|Beyond today's interruptions: 0 patches"   # 4b fix: own name
     assert outcome.startswith("outcome:Added to your Urgent list, 1 of 4 interruptions used this month")
-    assert after == f"after:{pn}: 1 patch|Needs your decision: 1 patch"          # the model's pick moves to your decision
+    assert after == f"after:{pn}: 1 patch|Beyond today's interruptions: 1 patch"          # the model's pick moves to your decision
     assert inpn == "inpn:true"
-    assert undo == f"undo:{pn}: 1 patch|Needs your decision: 0 patches|false"
+    assert undo == f"undo:{pn}: 1 patch|Beyond today's interruptions: 0 patches|false"
 
 
 def test_storage_unavailable_falls_back_to_0800_settings(tmp_path):

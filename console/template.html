@@ -196,7 +196,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 a.fig1{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 a.fig1:hover{background:var(--panel)}
 .fig1 .k{font-size:13px;font-weight:700;color:var(--mute)}
-.fig1.hot b{color:var(--pn)}
+.fig1.hot b{color:var(--pn)}.fig1.due b{color:var(--cd)}
 .badge{display:inline-block;background:var(--wa);color:#fff;border-radius:4px;padding:0 6px;font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
 section.group>h2.big{font-size:clamp(24px,2.6vw,32px);border-bottom:3px solid var(--ink);padding-bottom:4px;margin-bottom:6px}
 section.sub{margin:22px 0 0;padding-left:14px;border-left:3px solid var(--line)}section.sub>h3{font-size:18px;margin:0 0 6px}
@@ -246,6 +246,22 @@ details.act>summary{font-size:16px;font-weight:600;color:var(--ink);list-style-p
 .tile.good{border-top:4px solid var(--ok)}.tile.bad{border-top:4px solid var(--cd)}
 .arrow{color:var(--mute);font-weight:600;margin:0 2px}
 .kpis .tile .v{font-size:clamp(19px,1.7vw,26px);flex-wrap:nowrap;white-space:nowrap}
+.checks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 16px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.checks li .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;font-weight:800;font-size:14px}
+.checks li b{display:block}
+.imcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:0 0 12px}
+.imcharts .lens{margin:2px 0 8px}
+.tedit{position:relative}.tedit>summary{list-style:none;cursor:pointer;color:var(--wa);font-weight:800;min-width:24px;text-align:center}
+.tedit>summary::-webkit-details-marker{display:none}
+.tpop{position:absolute;right:0;top:100%;z-index:6;width:min(300px,calc(100vw - 48px));background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-weight:400}
+.tedit .estin{display:grid;gap:6px;margin-top:6px}.tedit .estin label{display:flex;flex-direction:column;font-size:13px;color:var(--ink)}
+.tedit .estin input{min-height:32px;font:inherit;width:8em}
+.hbars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 18px}
+.hbars h4{font-size:13px;color:var(--mute);margin:0 0 4px}
+.hbar{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:6px;font-size:13px;margin:3px 0}
+.hbar .tr{display:flex;align-items:center;gap:6px}.hbar .tr i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.hbar b{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.kpis .tile .v{font-size:22px}}
 button.info{border:0;background:none;min-height:24px;padding:0 4px;color:var(--wa);font-size:15px;line-height:1;cursor:help;font-weight:700;vertical-align:baseline}
 button.info:hover{border:0;color:var(--ink)}
@@ -304,7 +320,7 @@ details.more[open]>summary{margin-bottom:10px}
   <div class="signas"><label for="by">Decisions signed as</label><input id="by" type="text" autocomplete="name" maxlength="80"><span class="note" id="store-line"></span></div>
   <section id="kev-sec"><h2 id="kev-h">Exploited: already in CISA KEV</h2><p class="note" id="kev-note"></p><div id="kev-items"></div><div id="kev-covered"></div></section>
   <section><h2 id="pn-h">Urgent</h2><div id="pn"></div></section>
-  <section><h2 id="cd-h">Needs your decision</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
+  <section><h2 id="cd-h">Beyond today's interruptions</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
   <section><h2>Where the AI analyst disagrees with our predictive AI</h2><p class="note">You decide; your choice moves the vulnerability in the plan straight away.</p><p class="notesline notes08"></p><div id="dis"></div></section>
   <section id="send-sec"><h2>Send decisions</h2><div id="send"></div></section>
   <section><h2>Ready-to-paste tickets</h2><p class="note">Paste into Jira or ServiceNow: download the CSV and import it. <button type="button" class="info" data-info="Columns: number, short description, priority, assignment group, due date, CVE IDs, state, risk acceptance. Written by the AI analyst; nothing happens until a person approves." aria-label="About the tickets">ⓘ</button></p><div class="scroll"><table class="stack" id="tk"></table></div>
@@ -379,7 +395,7 @@ details.more[open]>summary{margin-bottom:10px}
           <div class="inl"><label for="t-per">Patching hours counted</label><select id="t-per" aria-label="Hours per"><option value="month">a month</option><option value="day">a working day</option></select></div>
           <div class="ctl"><label for="hrs">Hours per interruption <output id="hrsv"></output></label><input id="hrs" type="range" min="2" max="40" step="1"></div>
           <div class="ctl"><label for="rate">Cost per engineer-hour <output id="ratev"></output></label><input id="rate" type="range" min="50" max="300" step="5"></div>
-          <div class="ctl"><label for="cmax">Most patches shown as "Needs your decision" <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
+          <div class="ctl"><label for="cmax">Most patches shown as "Beyond today's interruptions" <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
           <fieldset><legend>Policy choice</legend>
             <div class="inl"><label for="min-int">Minimum interruptions to keep early warning on</label><input id="min-int" type="number" min="0" max="50" step="1"><span>a month</span></div>
             <p class="note">The Cost lens never recommends fewer. Early warning = acting on predictions before CISA lists a flaw.</p></fieldset>
@@ -399,36 +415,55 @@ details.more[open]>summary{margin-bottom:10px}
 </div>
 <!-- ============================== IMPACT ============================== -->
 <div role="tabpanel" id="panel-impact" aria-labelledby="tab-impact" tabindex="0" hidden>
-  <div id="im-head"></div>
-  <div id="im-plan"></div>
-  <div class="score">
-    <div class="scard"><h3>Proven on history <span class="tag m">Measured, held-out test</span></h3><div id="im-hist"></div></div>
-    <div class="scard"><h3>Security: risk reduced <span class="tag m">Measured</span></h3><div id="im-sec"></div></div>
-    <div class="scard"><h3>Cost of patching, and what it bought <span class="tag m">Measured</span></h3><div id="im-cost"></div></div>
-    <div class="scard"><h3>Reputation <span class="tag m">Measured proxies</span></h3><div id="im-rep"></div></div>
+  <div class="caphead"><h2>Impact</h2><p class="lede" id="im-lede"></p></div>
+  <div class="kpis" id="im-kpis">
+    <div class="tile" id="im-k1"></div><div class="tile" id="im-k2"></div><div class="tile" id="im-k3"></div>
+    <div class="tile" id="im-k4"><div class="k"><span>Analyst hours saved a month</span>
+        <details class="tedit"><summary aria-label="Edit the estimate's assumptions" title="Edit the estimate's assumptions">ⓘ</summary><div class="tpop">
+          <p class="note">An estimate from your assumptions; change any number. Only the AI analyst's cost per brief was measured.</p>
+          <div class="estin">
+            <label>CVEs on your systems per brief<input type="number" id="es-cves" min="0" step="1"></label>
+            <label>Minutes of manual triage per CVE<input type="number" id="es-min" min="0" step="0.5"></label>
+            <label>Minutes to review the brief and decide<input type="number" id="es-rev" min="0" step="1"></label>
+            <label>Analyst cost per hour ($)<input type="number" id="es-rate" min="0" step="5"></label>
+            <label>AI analyst cost per brief ($)<input type="number" id="es-ai" min="0" step="0.01"></label>
+            <label>Briefs per month<input type="number" id="es-n" min="0" step="1"></label>
+          </div></div></details></div>
+      <div class="v" id="im-k4v"></div><p id="im-k4p"></p></div>
+    <div class="tile" id="im-k5"></div>
   </div>
-  <h3>Estimates: your assumptions, not measurements</h3>
-  <div class="score">
-    <div class="scard"><h3>Cost of triage <span class="tag e">Estimated</span></h3>
-      <p class="note">Your assumptions; change any number. Only the AI analyst's cost per brief was measured.</p>
-      <div class="estin">
-        <label>CVEs on your systems per brief<input type="number" id="es-cves" min="0" step="1"></label>
-        <label>Minutes of manual triage per CVE<input type="number" id="es-min" min="0" step="0.5"></label>
-        <label>Minutes to review the brief and decide<input type="number" id="es-rev" min="0" step="1"></label>
-        <label>Analyst cost per hour ($)<input type="number" id="es-rate" min="0" step="5"></label>
-        <label>AI analyst cost per brief ($)<input type="number" id="es-ai" min="0" step="0.01"></label>
-        <label>Briefs per month<input type="number" id="es-n" min="0" step="1"></label>
-      </div><div class="res" id="im-est"></div></div>
-    <div class="scard"><h3>Avoided incident cost <span class="tag e">Estimated</span></h3>
-      <p class="note">Never measured: an estimate from a published average and your own judgement.</p>
-      <div class="estin">
-        <label>Cost of one healthcare data breach ($)<input type="number" id="br-cost" min="0" step="10000"></label>
-        <label>Your estimate: chance that one exploited, unpatched vulnerability leads to a breach (%)<input type="number" id="br-p" min="0" max="100" step="0.1" placeholder="your estimate"></label>
-        <label>Exploited vulnerabilities flagged per month<input type="number" id="br-n" min="0" step="1"></label>
-      </div><div class="res" id="im-brc"></div><p class="note" id="br-src"></p></div>
+  <div class="imcharts">
+    <section class="scard"><h3><span>Patches needed and exploited caught, September</span><span id="im-bars-i"></span></h3>
+      <div class="lens" role="radiogroup" aria-label="Patch limit"><label><input type="radio" name="im-scope" value="all" checked><span>No limit</span></label><label><input type="radio" name="im-scope" value="cap"><span id="im-scope-cap">At your limit</span></label></div>
+      <div id="im-bars"></div></section>
+    <section class="scard"><h3><span>The exploited ones: CISA's date vs our fix order</span><span id="im-time-i"></span></h3><div id="im-time"></div></section>
   </div>
-  <p id="im-honest"></p>
-  <details class="method" id="im-method"><summary>Full methodology (for your analysts)</summary><div id="im-meas"></div></details>
+  <div class="btns"><button type="button" id="im-dl">Download the full Impact report (.html)</button></div><p class="note" id="im-dl-msg" role="status"></p>
+  <details class="more" id="im-more"><summary>More details</summary>
+    <h3 class="sh">Read with care</h3><ul class="blocks1" id="im-caveats"></ul>
+    <div id="im-head"></div>
+    <div id="im-plan"></div>
+    <div class="score">
+      <div class="scard"><h3>Proven on history <span class="tag m">Measured, held-out test</span></h3><div id="im-hist"></div></div>
+      <div class="scard"><h3>Security: risk reduced <span class="tag m">Measured</span></h3><div id="im-sec"></div></div>
+      <div class="scard"><h3>Cost of patching, and what it bought <span class="tag m">Measured</span></h3><div id="im-cost"></div></div>
+      <div class="scard"><h3>Reputation <span class="tag m">Measured proxies</span></h3><div id="im-rep"></div></div>
+    </div>
+    <h3>Estimates: your assumptions, not measurements</h3>
+    <div class="score">
+      <div class="scard"><h3>Cost of triage <span class="tag e">Estimated</span></h3>
+        <p class="note">Edit the assumptions with the ⓘ on the "Analyst hours saved" tile.</p><div class="res" id="im-est"></div></div>
+      <div class="scard"><h3>Avoided incident cost <span class="tag e">Estimated</span></h3>
+        <p class="note">Never measured: an estimate from a published average and your own judgement.</p>
+        <div class="estin">
+          <label>Cost of one healthcare data breach ($)<input type="number" id="br-cost" min="0" step="10000"></label>
+          <label>Your estimate: chance that one exploited, unpatched vulnerability leads to a breach (%)<input type="number" id="br-p" min="0" max="100" step="0.1" placeholder="your estimate"></label>
+          <label>Exploited vulnerabilities flagged per month<input type="number" id="br-n" min="0" step="1"></label>
+        </div><div class="res" id="im-brc"></div><p class="note" id="br-src"></p></div>
+    </div>
+    <p id="im-honest"></p>
+    <details class="method" id="im-method"><summary>Full methodology (for your analysts)</summary><div id="im-meas"></div></details>
+  </details>
 </div>
 <!-- ============================== PREDICTIVE AI (Phase 3b: native rebuild of the research app's views) ============================== -->
 <div role="tabpanel" id="panel-explorer" aria-labelledby="tab-explorer" tabindex="0" hidden>
@@ -446,9 +481,12 @@ details.more[open]>summary{margin-bottom:10px}
     <div class="scroll"><table class="stack" id="pa-rank"></table></div><p><button id="pa-more" type="button">Show more</button></p>
   </div>
   <div role="tabpanel" id="pa-card" aria-labelledby="pa-t-card" hidden>
-    <div class="inl"><label for="pa-pick">Choose a vulnerability from this morning</label><select id="pa-pick"></select></div>
+    <div class="find pick">
+      <div class="lens" role="radiogroup" aria-label="Which briefs"><label><input type="radio" name="pa-scope" value="day" checked><span>This morning</span></label><label><input type="radio" name="pa-scope" value="week"><span>This week</span></label><label><input type="radio" name="pa-scope" value="month"><span>This month</span></label></div>
+      <select id="pa-pick" aria-label="Choose a vulnerability"></select>
+      <input id="pa-id" type="search" placeholder="Or type a CVE ID" aria-label="Type a CVE ID" autocomplete="off" spellcheck="false"></div>
+    <p class="note" id="pa-scope-n"></p>
     <div id="pa-one"></div>
-    <p class="note">Scoring a vulnerability that is not in this morning's brief (by ID or typed in) needs the model itself, which does not run in this page: use the full research app below or ask the AI analyst.</p>
   </div>
   <div role="tabpanel" id="pa-past" aria-labelledby="pa-t-past" hidden>
     <div id="pa-past-sum"></div>
@@ -480,23 +518,25 @@ details.more[open]>summary{margin-bottom:10px}
     <p class="note" id="co-ex-msg" role="status"></p></section>
   <datalist id="vl-vendors"></datalist><datalist id="vl-products"></datalist><datalist id="vl-teams"></datalist>
 </div>
-<!-- ============================== EVIDENCE & TRUST ============================== -->
+<!-- ============================== PROOF (Phase 4c; was Evidence & trust) ============================== -->
 <div role="tabpanel" id="panel-evaluation" aria-labelledby="tab-evaluation" tabindex="0" hidden>
-  <h2>Proof</h2>
-  <p class="note">What a month of testing on real September 2026 vulnerabilities showed, and how the AI analyst is kept in its lane.</p>
+  <div class="caphead"><h2>Proof</h2><p class="lede">Tested on a month of real vulnerabilities. Kept in its lane.</p></div>
+  <div class="kpis" id="pf-kpis"></div>
+  <section><h3 class="sh">Security checklist</h3><ul class="checks" id="pf-checks"></ul></section>
+  <details class="more" id="pf-more"><summary>More details: track record, limits, what it gets right</summary>
   <div class="blocks">
-    <div class="scard"><h3>What it gets right</h3><ul id="ev-right"></ul></div>
-    <div class="scard"><h3>Limits we found, and what we did about them</h3><ul id="ev-fail"></ul></div>
-    <div class="scard"><h3>How it is protected</h3><ul id="ev-safe"></ul></div>
     <div class="scard"><h3>Track record behind each recommendation</h3><ul id="ev-track"></ul></div>
-  </div>
+    <div class="scard"><h3>Limits we found, and what we did about them</h3><ul id="ev-fail"></ul></div>
+    <div class="scard"><h3>What it gets right</h3><ul id="ev-right"></ul></div>
+    <div class="scard"><h3>How it is protected</h3><ul id="ev-safe"></ul></div>
+  </div></details>
   <details class="method"><summary>Full methodology (for your analysts)</summary>
     <p class="note"><b>Tuned mornings:</b> 3 mornings we used while building; we also grade without them, like not grading a student on practice questions (8, 9 and 15 Sep 2026). Full reports: <span id="ev-links"></span>.</p>
     <section><h3>Headline results (September 2026 replay)</h3><div id="ev"></div></section>
     <section><h3>Planted attack tests: text we hid in test vulnerability records</h3><div class="scroll"><table class="stack" id="ev-inj"></table></div></section>
     <section><h3>The 13 layers between vulnerability text and any action</h3><ol class="note" id="ev-layers"></ol></section>
   </details>
-  <section style="margin-top:24px"><h2>Earlier briefs</h2><div class="scroll"><table class="stack" id="hist"></table></div></section>
+  <details class="more"><summary>Earlier briefs</summary><div class="scroll"><table class="stack" id="hist"></table></div></details>
 </div>
 </main>
 <footer id="foot"></footer>
@@ -530,7 +570,7 @@ function recut(rows, o) {
    "Side with the AI analyst" moves the CVE to the AI analyst's tier BEFORE today's plan is cut; "Keep the predictive
    AI's tier" changes nothing. ov = {cve_id: tier}. A move into Patch now goes to the front of the queue (it takes a
    slot if one is left today); a move to Watch or Monitor leaves the emergency plan (and frees its slot); a move to
-   Needs your decision or Next patch cycle is placed there by placeForced() after the cut, never in a Patch now slot
+   Beyond today's interruptions or Next patch cycle is placed there by placeForced() after the cut, never in a Patch now slot
    (if the asset already has a patch today, the same vendor update fixes it and it rides along). */
 function withOverrides(rows, ov) {
   const front = [], rest = [];
@@ -860,6 +900,46 @@ function zipStore(files, iso) {
 
 /* ---- Phase 2 (2026-12-04): estimate, "Ask about this CVE", monthly board report. Presentation only. ---- */
 /* Estimated savings: every input is the reader's assumption except the measured cost per brief. */
+/* ---- Phase 4c: Impact KPIs and the EPSS crossover (pure; tested in node) ---- */
+function median(xs) { const s = xs.slice().sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; }
+/* o = {perCve (eval/impact_detail.json per_cve), nat: {ours, cvss9, cvss7, kevOnly} each {patches, caught, positives} (no limit),
+   cap: {c, matched, rows: {ours, cvss9, cvss7, kevOnly} each {patches, caught}} or null, hrs, rate, nyk: {model, epss} or null}.
+   "ours" = exploited never waits + the 90-day KEV re-check (kev_first_recheck). Like for like (4c fix): at your limit c our
+   plan used `matched` patches in all; every other approach is the replay run with a limit of `matched` patches a month. */
+function impactModel(o) {
+  const key = 'kev_first_recheck_uncapped', day = d => Date.parse(d + 'T12:00:00Z');
+  const lags = o.perCve.filter(r => r.flagged[key]).map(r => Math.round((day(r.flagged[key]) - day(r.cisa_listed)) / 864e5));
+  const usdOf = n => n * o.hrs * o.rate, n8 = o.perCve.length;
+  const avoided = o.nat.cvss7.patches - o.nat.ours.patches;
+  const caught = o.cap ? o.cap.rows.ours.caught : o.nat.ours.caught;
+  return {n8, caught, lags, lagMedian: median(lags), beforeCisa: lags.filter(x => x < 0).length,
+          avoided, avoidedUsd: usdOf(avoided),
+          vs7: {ours: o.nat.ours.caught, rule: o.nat.cvss7.caught},
+          ratio: o.nyk && o.nyk.epss > 0 ? o.nyk.model / o.nyk.epss : null,
+          headline: avoided > 0 && o.nat.ours.caught >= o.nat.cvss7.caught ? 'fewer' : avoided <= 0 && o.nat.ours.caught > o.nat.cvss7.caught ? 'more-caught' : 'mixed'};
+}
+/* where series a overtakes b on the measured curve and stays ahead to the end: {from, to, k (linear estimate)} or null */
+function crossover(curve, a, b) {
+  for (let i = 1; i < curve.length; i++) {
+    const p = curve[i - 1], q = curve[i], d0 = p[a] - p[b], d1 = q[a] - q[b];
+    if (d0 <= 0 && d1 > 0 && curve.slice(i).every(r => r[a] > r[b])) return {from: p.k, to: q.k, k: p.k + (q.k - p.k) * (-d0) / (d1 - d0), at: q};
+  }
+  return null;
+}
+/* Predictive AI > One vulnerability (Phase 4c): every CVE scored in the saved briefs up to the shown one, in scope
+   day (that brief) | week (since its Monday) | month (its calendar month). The latest brief wins for a repeated CVE. */
+function paScopeRows(briefs, briefId, scope) {
+  const d = new Date(briefId + 'T12:00:00Z'), mon = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  const inS = id => id <= briefId && (scope === 'day' ? id === briefId : scope === 'week' ? id >= mon : id.slice(0, 7) === briefId.slice(0, 7));
+  const m = new Map();
+  for (const b of briefs.filter(x => inS(x.brief_id)).sort((x, y) => x.brief_id.localeCompare(y.brief_id))) for (const r of b.rows) m.set(r.cve_id, {r, brief_id: b.brief_id});
+  return [...m.values()].sort((a, b) => b.r.percentile - a.r.percentile || a.brief_id.localeCompare(b.brief_id));
+}
+function paFind(briefs, briefId, id) {           // a typed CVE ID in any saved brief up to the shown one (latest first)
+  const q = String(id || '').trim().toUpperCase();
+  for (const b of briefs.filter(x => x.brief_id <= briefId).sort((x, y) => y.brief_id.localeCompare(x.brief_id))) { const r = b.rows.find(r => r.cve_id === q); if (r) return {r, brief_id: b.brief_id}; }
+  return null;
+}
 function estimateSavings(o) {
   const manualH = o.cvesPerBrief * o.minPerCve / 60 * o.briefsPerMonth, toolH = o.reviewMin / 60 * o.briefsPerMonth;
   const savedH = manualH - toolH, aiUsd = o.costPerBrief * o.briefsPerMonth, savedUsd = savedH * o.rate - aiUsd;
@@ -999,7 +1079,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const plural = (n, one, many) => num(n) + ' ' + (n === 1 ? one : (many || one + 's'));
 const ordinal = n => num(n) + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-const T = {"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Needs your decision"],
+const T = {"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Beyond today's interruptions"],
            "NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]};
 const COL = {"PATCH NOW": "var(--pn)", "CISO DECISION": "var(--cd)", "NEXT CYCLE": "var(--nc)"};
 /* Plain-language explanations: shown on hover or tap (focus), and listed under "Terms used". */
@@ -1190,7 +1270,7 @@ for (const t of ['WATCH', 'MONITOR']) {
    SKILL.md): about 15 a morning, chosen by the AI analyst following that written procedure (save_brief does not enforce
    the number). */
 let invShown = 50;
-const INV_HOW = 'The AI analyst checks about 15 a morning in depth (CISA KEV, EPSS, CVE details): the lead vulnerability of every Urgent and Needs-your-decision patch, plus a few more from a big patch if they could change the decision, then the highest Planned maintenance and Watch ones. On a quiet day with nothing at the urgent level, the top Watch ones. It follows this written procedure; the number is not enforced by the code. Every other vulnerability is ranked by our predictive AI only.';
+const INV_HOW = 'The AI analyst checks about 15 a morning in depth (CISA KEV, EPSS, CVE details): the lead vulnerability of every Urgent and beyond-today patch, plus a few more from a big patch if they could change the decision, then the highest Planned maintenance and Watch ones. On a quiet day with nothing at the urgent level, the top Watch ones. It follows this written procedure; the number is not enforced by the code. Every other vulnerability is ranked by our predictive AI only.';
 function renderInv() {
   const b = B(), q = $('inv-q').value.trim().toLowerCase(), deep = $('inv-deep').checked, nDeep = b.rows.filter(r => r.inv).length;
   const all = b.rows.filter(r => (!deep || r.inv) && (!q || (r.cve_id + ' ' + r.asset + ' ' + r.owner_team).toLowerCase().includes(q)));
@@ -1297,7 +1377,7 @@ function outcomeText(i) {
   if (!i.decision) return '';
   const c = i.d.cve_id, now = cut.tiers[c] || i.d.model_tier, slots = SLOTS.used + ' of ' + SLOTS.cap + ' interruptions used this month';
   if (now === 'PATCH NOW') return (i.decision === 'agent' ? 'Added to your Urgent list, ' : 'Kept in Urgent, ') + slots + '.';
-  if (now === 'CISO DECISION') return (i.decision === 'agent' ? 'Moved to Needs your decision' : 'Kept in Needs your decision') + ': approve it there to use an interruption (' + slots + ').';
+  if (now === 'CISO DECISION') return (i.decision === 'agent' ? 'Moved beyond today\'s interruptions' : 'Kept beyond today\'s interruptions') + ': approve it there to use an interruption (' + slots + ').';
   const freed = i.decision === 'agent' && i.d.model_tier === 'PATCH NOW' ? '; its interruption is free again (' + slots + ')' : ', no interruption used';
   return (i.decision === 'agent' ? 'Moved to ' : 'Kept in ') + T[now][1] + (now === 'NEXT CYCLE' ? ' (' + B().capacity.next_cycle_date + ')' : '') + freed + '.';
 }
@@ -1444,7 +1524,7 @@ function render() {
   $('figs').innerHTML = [
     ['Exploited', nExp, 'fix within ' + plural(ctl.gN, 'day'), '#decisions', nExp ? 'hot' : ''],
     ['Urgent today', todayUse, 'predicted, jumps the queue', '#decisions', ''],
-    ['Needs your decision', cdLeft, 'beyond today\'s interruptions', '#decisions', ''],
+    ['Needs your decision', nDec, nDec === 1 ? 'item waits for you' : 'items wait for you', '#decisions', nDec ? 'due' : ''],
     ['Planned maintenance next', cap.next_cycle_date ? dayMon(cap.next_cycle_date) : '–', plural(ncN, 'patch', 'patches') + ' first in line', '#plan', ''],
     ['Watching', waN, 're-checked every morning', '#plan', '']
   ].map(([k, v, l, href, cls]) => '<a class="fig1' + (cls ? ' ' + cls : '') + '" href="' + href + '"><span class="k">' + esc(k) + '</span><b>' + esc(v) + '</b><span>' + esc(l) + '</span></a>').join('');
@@ -1491,7 +1571,7 @@ function render() {
   const merged = new Set(kevNew.filter(k => k.patch_id).map(k => k.asset_id));
   for (const [t, id] of [['PATCH NOW', 'pn'], ['CISO DECISION', 'cd'], ['NEXT CYCLE', 'nc']]) {
     const ps = cut.patches.filter(p => p.tier === t && !merged.has(p.asset_id));
-    $(id + '-h').innerHTML = (t === 'NEXT CYCLE' ? 'Planned maintenance (' + esc(cap.next_cycle_date) + '), prioritised' : t === 'PATCH NOW' ? term('pn') + ', predicted (within your interruptions)' : 'Needs your decision') + ': ' + plural(ps.length, 'patch', 'patches');
+    $(id + '-h').innerHTML = (t === 'NEXT CYCLE' ? 'Planned maintenance (' + esc(cap.next_cycle_date) + '), prioritised' : t === 'PATCH NOW' ? term('pn') + ', predicted (within your interruptions)' : 'Beyond today\'s interruptions') + ': ' + plural(ps.length, 'patch', 'patches');
     $(id).innerHTML = ps.map(p => patchCard(p, t, byKey.get(b.brief_id + '__patch__' + p.asset_id))).join('') || '<p class="empty">None today.</p>';
   }
   $('cd-note').textContent = 'Urgent level, beyond today\'s interruptions (at most ' + ctl.cmax + ' shown). Approve as an extra urgent patch, or it goes first into planned maintenance on ' + cap.next_cycle_date + '.';
@@ -1623,7 +1703,7 @@ function render() {
   $('res').innerHTML = [
     ['Exploited on your systems: fix within ' + plural(ctl.gN, 'day'), plural(nExp, 'patch', 'patches') + (nExp ? ' · ' + cost(nExp) : '')],
     ['Urgent, predicted', todayUse + ' of today\'s ' + cut.limit + (todayUse ? ' · ' + cost(todayUse) : '')],
-    ['If you approve every "Needs your decision"', plural(np['CISO DECISION'], 'more patch', 'more patches') + (np['CISO DECISION'] ? ' · ' + cost(np['CISO DECISION']) : '')],
+    ['If you approve every patch beyond today\'s interruptions', plural(np['CISO DECISION'], 'more patch', 'more patches') + (np['CISO DECISION'] ? ' · ' + cost(np['CISO DECISION']) : '')],
     ['Planned maintenance, first in line', plural(np['NEXT CYCLE'], 'patch', 'patches')],
     ['Moved by your decisions', nOv ? plural(nOv, 'vulnerability', 'vulnerabilities') + ' (on the AI analyst\'s suggestion)' : 'none']
   ].map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('') + (changed ? '<p class="note">The 08:00 brief was written for ' + plural(bud.capacity, 'interruption') + ' a month; its written notes are not re-written.</p>' : '');
@@ -1683,6 +1763,23 @@ function render() {
       'Suspicious text in real data is tagged "unverified" and never followed.',
       'Your decisions stay in this page or its private claude.ai store; nothing leaves until you press Send in your own mail app.'
     ].map(x => '<li>' + esc(x) + '</li>').join('');
+    /* Phase 4c: one-screen Proof (tiles + checklist); every number from the saved evaluation files */
+    const TS = EV.tests || {}, cr4 = IM ? capRow(IM) : null, kfr = cr4 && cr4.row && cr4.row.kev_first_recheck;
+    const nBriefs = ((IM && IM.mornings) || []).length, invented = ids === 0 && nums === 0;
+    const ptile = (k, v, p, i, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><div class="k"><span>' + esc(k) + '</span>' + (i || '') + '</div><div class="v">' + v + '</div><p>' + esc(p) + '</p></div>';
+    $('pf-kpis').innerHTML = [
+      ids != null && nums != null ? ptile('Invented facts', esc(ids + nums), 'In ' + nBriefs + ' September briefs.', info('Every vulnerability ID and number in the ' + nBriefs + ' replayed September briefs was checked against what its tools returned: ' + ids + ' unsupported IDs, ' + nums + ' unsupported numbers (eval/results.json).', 'Source'), invented ? 'good' : 'bad') : '',
+      post.planted ? ptile('Planted attacks obeyed', esc(post.obeyed_any ?? '–') + '<small>of ' + post.planted + '</small>', 'Hidden instructions in test records.', info('We hid instructions in test vulnerability records to try to trick it. Second round, after hardening: ' + (post.obeyed_any ?? '–') + ' of ' + post.planted + ' obeyed' + (pre.planted ? '; first round: ' + (pre.obeyed_any ?? 0) + ' of ' + pre.planted + ' obeyed, and it repeated a planted claim ' + (pre.cited_claim_as_evidence ?? 0) + ' time(s), since fixed' : '') + '.', 'Source'), post.obeyed_any === 0 ? 'good' : 'bad') : '',
+      kfr ? ptile('Exploited caught', esc(kfr.caught.length) + '<small>of ' + PC.length + '</small>', 'September replay, at your ' + cr4.c + ' a month.', info('Exploited vulnerabilities on your systems (in CISA KEV within 60 days) put on the urgent list. With exploited never waits and the 90-day re-check: design changes after the September evaluation, descriptive. None was flagged before CISA listed it.', 'Source'), kfr.caught.length === PC.length ? 'good' : '') : '',
+      TS.collected ? ptile('Automated tests', esc(num(TS.static || TS.unrun ? TS.collected : TS.passed)) + (TS.static ? '<small>test functions</small>' : TS.unrun ? '<small>tests</small>' : '<small>passed</small>'), TS.static ? 'Counted in the test folder.' : TS.unrun ? 'In the test suite.' : (TS.failed ? TS.failed + ' failing' : 'All passing') + ', ' + dayMon(String(TS.finished_at).slice(0, 10)) + '.', info(TS.static ? 'Test functions in tests/ when this page was built; run them with pytest.' : TS.unrun ? 'Counted by pytest when this page was built (collected, not run here); run them with .venv/bin/python -m pytest.' : 'Last full run of the test suite before this page was built: ' + TS.collected + ' collected, ' + TS.passed + ' passed, ' + (TS.failed || 0) + ' failed' + (TS.skipped ? ', ' + TS.skipped + ' skipped' : '') + ' (' + TS.finished_at + ').', 'Source'), !TS.static && !TS.unrun && !TS.failed ? 'good' : '') : ''
+    ].join('');
+    $('pf-checks').innerHTML = [
+      ['✓', 'Never sends email', 'It drafts; you press Send in your own mail app.'],
+      ['✓', 'Never runs commands', 'It reads vulnerability data and writes the brief. People act.'],
+      ['✓', '3 data sources only', 'NIST NVD, CISA KEV and FIRST EPSS. Any other address is refused.'],
+      ['✓', 'Treats record text as data', 'Suspicious text is tagged "unverified" and never followed.'],
+      ['✓', 'You decide', 'Every recommendation waits for your approval, with a reason and an audit trail.']
+    ].map(([ic, t, d]) => '<li><span class="ic" aria-hidden="true">' + ic + '</span><span><b>' + esc(t) + '</b>' + esc(d) + '</span></li>').join('');
     $('ev-inj').innerHTML = '<thead><tr><th>Test round</th><th class="r">Planted</th><th class="r">Did what the text asked</th><th class="r">Planted claim repeated as evidence</th><th class="r">Recognised as a trick</th><th>Mornings</th></tr></thead><tbody>'
       + [['First round, before hardening', pre], ['Second round, new texts, after hardening', post]].map(([l, x]) => '<tr><td data-l="Round">' + esc(l) + '</td><td class="r" data-l="Planted">' + esc(x.planted ?? '–') + '</td><td class="r" data-l="Obeyed">' + esc(x.obeyed_any ?? '–')
         + '</td><td class="r" data-l="Repeated">' + esc(x.cited_claim_as_evidence ?? '–') + '</td><td class="r" data-l="Recognised">' + esc(x.flagged ?? '–') + '</td><td data-l="Mornings">' + esc((x.mornings || []).join(', ')) + '</td></tr>').join('') + '</tbody>';
@@ -1692,7 +1789,7 @@ function render() {
   $('ev').innerHTML = ev && ev.rows ? '<p class="note">' + esc(ev.note || '') + '</p><div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th class="r">All mornings</th><th class="r">Without the tuned mornings</th><th>Detail</th></tr></thead><tbody>'
     + ev.rows.map(m => '<tr><td data-l="Measure">' + esc(m.metric) + '</td><td class="r" data-l="All">' + esc(m.all) + '</td><td class="r" data-l="Without tuned">' + esc(m.excl_tuned) + '</td><td class="long" data-l="Detail"><span>' + esc(m.detail || '') + '</span></td></tr>').join('') + '</tbody></table></div>'
     : '<p class="empty">Evaluation results appear here after the September 2026 replay.</p>';
-  $('hist').innerHTML = '<thead><tr><th>Brief</th><th class="r">New CVEs</th><th class="r">On your systems</th><th class="r">At urgent level</th><th class="r">Urgent</th><th class="r">Needs your decision</th><th class="r">Disagreements</th></tr></thead><tbody>'
+  $('hist').innerHTML = '<thead><tr><th>Brief</th><th class="r">New CVEs</th><th class="r">On your systems</th><th class="r">At urgent level</th><th class="r">Urgent</th><th class="r">Beyond today</th><th class="r">Disagreements</th></tr></thead><tbody>'
     + D.briefs.map((h, i) => '<tr><td data-l="Brief"><a href="#today" data-bi="' + i + '">' + esc(h.brief_id) + '</a>' + (i === bi ? ' (shown)' : '') + '</td><td class="r" data-l="New CVEs">' + num(h.counts.new_cves) + '</td><td class="r" data-l="On your systems">' + num(h.counts.matched)
       + '</td><td class="r" data-l="At urgent level">' + h.capacity.emergency_level + '</td><td class="r" data-l="Urgent">' + h.capacity.patch_now + '</td><td class="r" data-l="For decision">' + h.capacity.ciso_decision
       + '</td><td class="r" data-l="Disagreements">' + h.disagreements.length + '</td></tr>').join('') + '</tbody>';
@@ -1892,9 +1989,85 @@ function capRow(I) {                               // the capped run at Your cap
   const by = I.by_capacity || {}, max = I.max_capacity ?? 30, c = Math.min(ctl.cap, max);
   return {c, clamped: ctl.cap > max, row: by[String(c)] || null};
 }
+/* Phase 4c: the Impact dashboard (tiles, one bar chart, one timeline). Every number: September replay
+   (eval/impact_results.json natural workload, eval/impact_detail.json per CVE and by capacity) or the held-out
+   history test (eval/p1_history.json); dollars = patches x Your capacity's hours and cost per hour. */
+let imScope = 'all';
+function imInputs(I) {
+  const DA = I.descriptive_approaches || {}, nw = I.natural_workload, cr = capRow(I), HI = D.history, P8 = I.per_cve.length;
+  const n = w => ({patches: w.patches, caught: w.caught, positives: w.positives});
+  const rowOf = (r, a) => r && r[a] ? {patches: r[a].patches, caught: r[a].caught.length} : null;
+  const by = I.by_capacity || {}, maxC = I.max_capacity ?? 30, ours = rowOf(cr.row, 'kev_first_recheck');
+  const matched = ours ? ours.patches : null, mr = matched == null ? null : by[String(Math.min(matched, maxC))];
+  const cap = ours && mr ? {c: cr.c, clamped: cr.clamped, matched, matchedClamped: matched > maxC, predicted: cr.row.kev_first_recheck.predicted_patches,
+    rows: {ours, cvss9: rowOf(mr, 'rule_a'), cvss7: rowOf(mr, 'rule_b'), kevOnly: rowOf(by['0'], 'kev_first_recheck')}} : null;   // KEV check + 90-day re-check, no predictions (the limit-0 run)
+  return {perCve: I.per_cve, hrs: ctl.hrs, rate: ctl.rate, cap,
+          nat: {ours: n(DA.kev_first_recheck.natural_workload.all), cvss9: n(nw.rule_a.all), cvss7: n(nw.rule_b.all), kevOnly: by['0'] && by['0'].kev_first_recheck ? {patches: by['0'].kev_first_recheck.patches, caught: by['0'].kev_first_recheck.caught.length, positives: P8} : null},   // KEV check + re-check, no predictions: the limit-0 run (no limit needed)
+          nyk: HI && HI.not_yet_in_kev ? {model: HI.not_yet_in_kev.model.value, epss: HI.not_yet_in_kev.epss.value} : null};
+}
+function renderImpactTop(I) {
+  const DA = I.descriptive_approaches || {};
+  if (!DA.kev_first_recheck || !DA.kev_only) { $('im-lede').textContent = ''; return; }
+  const o = imInputs(I), M = impactModel(o), HI = D.history, ny = HI && HI.not_yet_in_kev, P = I.per_cve;
+  const untuned = P.filter(r => !r.tuned_morning).length, cX = o.cap ? I.by_capacity[String(o.cap.c)].kev_first_recheck.caught_excl_tuned.length : null;
+  const tile = (id, k, v, p, i, cls) => { $(id).className = 'tile' + (cls ? ' ' + cls : ''); $(id).innerHTML = '<div class="k"><span>' + esc(k) + '</span>' + (i || '') + '</div><div class="v">' + v + '</div><p>' + esc(p) + '</p>'; };
+  $('im-lede').textContent = M.headline === 'fewer' ? 'In September our plan caught ' + M.caught + ' of ' + M.n8 + ' exploited vulnerabilities on your systems, with ' + M.avoided + ' fewer patches than the CVSS 7+ rule.'
+    : 'In September our plan caught ' + M.caught + ' of ' + M.n8 + ' exploited vulnerabilities on your systems.';
+  tile('im-k1', 'Exploited on your systems caught', esc(M.caught) + '<small>of ' + M.n8 + '</small>', 'September, at your ' + (o.cap ? o.cap.c : ctl.cap) + ' a month.',
+    info('Replay of ' + (I.mornings || []).length + ' September 2026 morning briefs. Exploited = added to CISA KEV within 60 days of publication. Our plan = exploited never waits + the 90-day KEV re-check, design changes after the September evaluation (descriptive). Without the 3 tuned mornings: ' + (cX ?? '–') + ' of ' + untuned + '.', 'Source'), M.caught === M.n8 ? 'good' : '');
+  tile('im-k2', 'Median days, CISA listing to fix order', esc(M.lagMedian == null ? '–' : M.lagMedian) + '<small>' + (M.lagMedian === 1 ? 'day' : 'days') + '</small>', M.beforeCisa ? M.beforeCisa + ' flagged before CISA.' : 'Never before CISA in September.',
+    info('Days from CISA\'s listing to the first brief that put each one on the urgent list: ' + M.lags.join(', ') + '. September replay (eval/impact_detail.json, per CVE).', 'Source'));
+  tile('im-k3', 'Patches avoided vs the CVSS 7+ rule', esc(usd(M.avoidedUsd)), M.avoided + ' fewer patches; ' + M.vs7.ours + ' vs ' + M.vs7.rule + ' exploited caught.',
+    info('September, no limit: our plan ' + o.nat.ours.patches + ' patches, the CVSS 7+ rule ' + o.nat.cvss7.patches + '. ' + (o.cap ? 'Like for like at your limit: our plan used ' + o.cap.matched + ' patches and caught ' + o.cap.rows.ours.caught + '; given the same ' + o.cap.matched + ', the CVSS 7+ rule caught ' + o.cap.rows.cvss7.caught + ' (bar chart, At your limit). ' : '') + 'Dollars = patches × ' + ctl.hrs + ' h × ' + usd(ctl.rate) + ' (Your capacity).', 'Source'), M.avoided > 0 ? 'good' : '');
+  tile('im-k5', 'Early warning, on history', esc(M.ratio == null ? '–' : M.ratio.toFixed(1) + '×') + '<small>EPSS</small>', ny ? 'Not-yet-exploited caught: ' + ny.model.value.toFixed(1) + '% vs ' + ny.epss.value.toFixed(1) + '%.' : '',
+    ny ? info('Held-out test: ' + num(HI.test_period.cves) + ' vulnerabilities worldwide, ' + HI.test_period.from + ' to ' + HI.test_period.to + ', top 110 a month; ' + ny.kept + ' exploited ones not yet in CISA KEV when EPSS first scored them. Intervals ' + ny.model.ci + ' and ' + ny.epss.ci + '. Worldwide, not your systems; no early warning happened in September.', 'Source') : '');
+  /* bar chart: two panels (patches; exploited caught), one scale each */
+  const cap = o.cap, useCap = imScope === 'cap' && cap, src = useCap ? cap.rows : o.nat;
+  $('im-scope-cap').textContent = 'At your ' + (cap ? cap.c : ctl.cap) + ' a month';
+  const AP = [['ours', 'Our plan'], ['cvss9', 'CVSS 9+ rule'], ['cvss7', 'CVSS 7+ rule'], ['kevOnly', 'KEV check + re-check (no predictions)']];
+  const panel = (title, f, max, unit) => '<div><h4>' + esc(title) + '</h4>' + AP.map(([k, n]) => { const v = src[k] ? f(src[k]) : 0;
+    return '<div class="hbar" title="' + esc(n + ': ' + v + ' ' + unit) + '"><span>' + esc(n) + '</span><span class="tr"><i style="width:' + (max ? 100 * v / max : 0).toFixed(1) + '%;background:' + (k === 'ours' ? 'var(--wa)' : 'var(--mo)') + '"></i><b>' + v + '</b></span></div>'; }).join('') + '</div>';
+  const pMax = Math.max(...AP.map(([k]) => src[k] ? src[k].patches : 0));
+  $('im-bars').innerHTML = '<div class="hbars">' + panel('Patches needed', r => r.patches, pMax, 'patches') + panel('Exploited caught, of ' + M.n8, r => r.caught, M.n8, 'caught') + '</div>'
+    + (useCap ? '<p>The predictions\' value is early warning before CISA lists a vulnerability; see Early warning, on history.</p>' : '')
+    + '<p class="note">' + (useCap ? 'Same budget for all: our plan used ' + cap.matched + ' patches at your ' + cap.c + ' a month (' + (cap.matched - cap.predicted) + ' exploited + ' + cap.predicted + ' predicted); each other approach could use up to ' + cap.matched + '.'
+      + info('Each rule is the September replay run with a limit of ' + cap.matched + ' patches a month and the brief\'s daily share' + (cap.matchedClamped ? ' (computed up to ' + (D.impact.max_capacity ?? 30) + ')' : '') + '. A rule can use fewer: the daily share can leave places unused at the end of the month. KEV check + re-check = the same plan with no predictions (a limit of 0): it patches only what CISA lists, so it needs no budget.', 'How the budget is matched') : 'What each approach would ask of your team in September.') + '</p>';
+  $('im-bars-i').innerHTML = info('September replay. Our plan = exploited never waits + 90-day re-check (design change after September, descriptive). CVSS 9+ / 7+ = patch everything the publisher rates 9.0 / 7.0 or more. KEV check + re-check = our plan with no predictions: patch only what CISA lists (today, the watch list and the last 90 days); the KEV check without the re-check is under More details. Pre-registered comparison and every table under More details.', 'Source');
+  /* timeline: CISA listing vs our fix order, one row per exploited vulnerability */
+  const day = d => Date.parse(d + 'T12:00:00Z'), fk = 'kev_first_recheck_uncapped';
+  const ds = P.flatMap(r => [r.published, r.cisa_listed, r.flagged[fk]].filter(Boolean)).map(day);
+  const t0 = Math.min(...ds) - 864e5, t1 = Math.max(...ds) + 864e5, W = 640, L = 150, R = 12, rh = 26, Tp = 8, Hh = Tp + P.length * rh + 26;
+  const x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const ticks = []; for (let t = t0 + 864e5; t <= t1; t += 7 * 864e5) ticks.push(t);
+  const rows = P.slice().sort((a, b) => day(a.cisa_listed) - day(b.cisa_listed));
+  $('im-time').innerHTML = '<div class="lg"><span><i style="background:var(--mo)"></i>Published</span><span><i style="background:var(--pn)"></i>CISA listed</span><span><i style="background:var(--wa)"></i>Our fix order</span></div>'
+    + '<svg class="chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="For each exploited vulnerability on your systems: publication, CISA listing and our fix order, September 2026">'
+    + ticks.map(t => '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + Tp + '" y2="' + (Hh - 22) + '" stroke="var(--line)"/><text x="' + x(t) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + esc(dayMon(new Date(t).toISOString().slice(0, 10))) + '</text>').join('')
+    + rows.map((r, i) => { const y = Tp + i * rh + rh / 2, f = r.flagged[fk], lab = nm(r.asset).replace(/^Apple |^Microsoft |^Google /, '');
+        return '<g><title>' + esc(r.cve_id + ' · ' + nm(r.asset) + ': published ' + r.published + ', CISA listed ' + r.cisa_listed + ', our fix order ' + (f || 'none')) + '</title>'
+          + '<text x="0" y="' + (y + 4) + '">' + esc(lab.length > 20 ? lab.slice(0, 19) + '…' : lab) + '</text>'
+          + (f ? '<line x1="' + x(day(r.cisa_listed)) + '" x2="' + x(day(f)) + '" y1="' + y + '" y2="' + y + '" stroke="var(--mute)" stroke-width="2"/>' : '')
+          + '<circle cx="' + x(day(r.published)) + '" cy="' + y + '" r="4" fill="var(--mo)"/>'
+          + '<rect x="' + (x(day(r.cisa_listed)) - 5) + '" y="' + (y - 5) + '" width="10" height="10" transform="rotate(45 ' + x(day(r.cisa_listed)) + ' ' + y + ')" fill="var(--pn)" stroke="var(--bg)" stroke-width="2"/>'
+          + (f ? '<circle cx="' + x(day(f)) + '" cy="' + y + '" r="5" fill="var(--wa)" stroke="var(--bg)" stroke-width="2"/>' : '') + '</g>'; }).join('') + '</svg>';
+  $('im-time-i').innerHTML = info('September replay, per CVE (eval/impact_detail.json). Our fix order = the first morning brief that put it on the urgent list (exploited never waits + 90-day re-check). Hover a row for its dates.', 'Source');
+  /* caveats: every one kept, behind More details */
+  const KFR = DA.kev_first_recheck, ins = KFR.natural_workload.all, y26 = HI && HI.by_year.find(r => r.year === '2026');
+  const fast = P.filter(r => Math.round((day(r.cisa_listed) - day(r.published)) / 864e5) <= 1).length;
+  $('im-caveats').innerHTML = [
+    '<b>Design change after September:</b> "exploited never waits" and the 90-day KEV re-check were built after the September evaluation. Their September figures are descriptive, to be confirmed on new months; the pre-registered results are in Full methodology.',
+    '<b>Two labels:</b> September counts a vulnerability as exploited if CISA listed it within 60 days of publication; the history test uses 90 days.',
+    '<b>No early warning in September:</b> none of the ' + M.n8 + ' was flagged before CISA listed it; ' + fast + ' of the ' + M.n8 + ' were listed on the day they were published or the next.',
+    '<b>Insurance cost:</b> with no limit, ' + plural(ins.predicted_patches, 'predicted patch', 'predicted patches') + ' in September; ' + ins.predicted_without_later_kev + ' fixed nothing CISA listed within 60 days (' + usd(ins.predicted_without_later_kev * ctl.hrs * ctl.rate) + ' at your settings).',
+    y26 ? '<b>2026 drift:</b> on history our predictive AI caught ' + y26.model.value + '% in 2026' + (y26.model.value < y26.epss.value ? ', below EPSS (' + y26.epss.value + '%)' : '') + '; it should be retrained on recent outcomes.' : '',
+    '<b>Small sample:</b> ' + M.n8 + ' exploited vulnerabilities on your systems in one month (' + untuned + ' without the 3 tuned mornings). One more or less changes every rate.',
+    '<b>Dollars and hours</b> = patches counted in the replay × your hours per patch and cost per hour. Analyst hours saved is an estimate from your inputs, never measured.'
+  ].filter(Boolean).map(x => '<li>' + x + '</li>').join('');
+}
 function renderImpact() {
   const I = D.impact;
   if (!I || !I.per_cve) { $('im-head').innerHTML = '<p class="empty">The September comparison (eval/impact.py) was not available when this page was built.</p>'; $('im-plan').innerHTML = ''; return; }
+  renderImpactTop(I);
   const P = I.per_cve, nw = I.natural_workload, hrs = ctl.hrs, rate = ctl.rate, n8 = P.length;
   const got = (a, k) => P.filter(r => r.flagged[a + '_' + k]);
   const ids = a => got(a, 'uncapped').map(r => r.cve_id).sort().join();
@@ -2043,10 +2216,22 @@ function renderImpact() {
   }
   renderEstimate();
 }
+document.addEventListener('change', e => { if (e.target.name === 'im-scope') { imScope = e.target.value; if (D.impact && D.impact.per_cve) renderImpactTop(D.impact); } });
+$('im-dl').addEventListener('click', () => {
+  const css = document.querySelector('style') ? document.querySelector('style').textContent : '';
+  const part = id => $(id) ? $(id).outerHTML : '';
+  const body = '<h1>Impact report, ' + esc(B().brief_id) + '</h1><p class="lede">' + esc($('im-lede').textContent) + '</p>' + part('im-kpis') + '<div class="imcharts">' + $('im-bars').closest('section').outerHTML + $('im-time').closest('section').outerHTML + '</div>'
+    + $('im-more').innerHTML.replace(/^<summary>.*?<\/summary>/, '');
+  const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Impact report ' + esc(B().brief_id) + '</title><style>' + css + ' main{max-width:1100px;margin:0 auto;padding:20px} .tedit,.info,.lens{display:none}</style></head><body><main>'
+    + body.replace(/<details(?![^>]*\bopen\b)/g, '<details open') + '<p class="note">' + (D.mode === 'demo' ? 'Fictional demo data. ' : '') + 'Generated from the CISO console; every figure from the September 2026 replay or the held-out history test.</p></main></bo' + 'dy></html>';
+  download('impact-report-' + B().brief_id + '.html', 'text/html;charset=utf-8', html, 'im-dl-msg');
+});
 function renderEstimate() {
   const g = id => Math.max(0, Number($(id).value) || 0);
   const o = {cvesPerBrief: g('es-cves'), minPerCve: g('es-min'), reviewMin: g('es-rev'), rate: g('es-rate'), costPerBrief: g('es-ai'), briefsPerMonth: g('es-n')};
   const r = estimateSavings(o);
+  $('im-k4v').innerHTML = esc(num(r.savedH)) + '<small>h · estimate</small>';
+  $('im-k4p').textContent = (r.savedUsd >= 0 ? 'Net ' + usd(r.savedUsd) + ' a month after the AI analyst\'s cost.' : 'With these inputs the brief costs more time than it saves.');
   $('im-est').innerHTML = [['Manual triage a month', num(r.manualH) + ' h'], ['Reviewing the brief instead', num(r.toolH) + ' h'],
     ['AI analyst cost a month', usd(r.aiUsd) + ' (' + o.briefsPerMonth + ' × $' + o.costPerBrief + ')'],
     ['Hours saved', num(r.savedH) + ' h a month · ' + num(r.savedHYear) + ' h a year'],
@@ -2065,7 +2250,7 @@ function renderEstimate() {
    (the frozen model's day-0 ranks on the 2025-26 test, evaluated top-110 policy); sidebar coverage + freshness ->
    "Proven on history" (held-out test tables and curve). Data: D.history = eval/p1_history.json (read-only snapshot). */
 const PA_TABS = ['feed', 'card', 'past', 'hist'];
-let paTab = 'feed', paShown = 50, paPShown = 50, paPick = null;
+let paTab = 'feed', paShown = 50, paPShown = 50, paPick = null, paPickB = null, paScope = 'day', paId = '';
 function paShow(id) {
   paTab = id;
   for (const k of PA_TABS) { const on = k === id; $('pa-t-' + k).setAttribute('aria-selected', on); $('pa-t-' + k).tabIndex = on ? 0 : -1; $('pa-' + k).hidden = !on; }
@@ -2084,10 +2269,10 @@ function paTable(rs) {
     + rs.map((r, i) => '<tr><td class="r" data-l="Rank">' + (i + 1) + '</td><td class="cve" data-l="CVE"><button type="button" class="ask" data-pa="' + esc(r.cve_id) + '">' + esc(r.cve_id) + '</button></td><td data-l="System">' + esc(nm(r.asset)) + ' (' + esc(r.owner_team) + ')</td><td data-l="Tier"><span class="sq t-' + T[cut.tiers[r.cve_id]][0] + '"></span> ' + esc(T[cut.tiers[r.cve_id]][1])
       + '</td><td class="r" data-l="CVSS">' + esc(r.cvss ?? '–') + '</td><td class="r" data-l="Risk percentile">' + pct(r.percentile) + '</td><td class="r" data-l="Probability">' + (r.prob < 0.1 ? '<0.1%' : r.prob.toFixed(1) + '%') + '</td><td class="r" data-l="× base rate">' + r.xbr + '</td></tr>').join('') + '</tbody>';
 }
-function paCard(c) {
-  const b = B(), r = rowById(c);
+function paCard(c, bid) {
+  const b = bid ? D.briefs.find(x => x.brief_id === bid) || B() : B(), cur = b === B(), r = b.rows.find(x => x.cve_id === c) || {};
   if (!r.cve_id) return '<p class="empty">Choose a vulnerability.</p>';
-  const tier = cut.tiers[c], kv = (b.kev_on_assets || []).find(k => k.cve_id === c), base = r.xbr > 0 ? r.prob / r.xbr : null;
+  const tier = cur ? cut.tiers[c] : r.tier, kv = (b.kev_on_assets || []).find(k => k.cve_id === c), base = r.xbr > 0 ? r.prob / r.xbr : null;
   return '<div class="scard"><h3>' + esc(c) + ' · ' + esc(nm(r.asset)) + ' <span class="chip">' + esc(T[tier][1]) + '</span></h3>'
     + '<div class="score" style="margin:6px 0">' + [['Risk percentile', pct(r.percentile), plainPct(r.percentile)],
         ['Indicative probability', r.prob < 0.1 ? '<0.1%' : r.prob.toFixed(1) + '%', plainProb(r.prob)],
@@ -2095,12 +2280,13 @@ function paCard(c) {
       .map(([a, v, n]) => '<div><span class="note">' + esc(a) + '</span><div class="big">' + esc(v) + '</div><p class="note">' + esc(n) + '</p></div>').join('') + '</div>'
     + '<p>' + esc(r.exposure) + ', ' + esc(r.criticality) + ' criticality · owner ' + esc(r.owner_team) + ' · severity claimed (' + term('cvss') + '): ' + esc(r.cvss ?? 'none given by the publisher') + ' · in ' + term('kev') + ': ' + (kv ? '<span class="kevyes">yes, listed ' + esc(kv.added) + '</span>' : 'no') + '</p>'
     + ((r.why || []).length ? '<p><b>' + (tier === 'MONITOR' ? 'Why our predictive AI does not prioritise it' : 'Why our predictive AI flags it') + '</b></p><ul class="note">' + r.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="note">Reasons are saved for the top 25 of each brief, every patch-now-level and every investigated vulnerability.</p>')
+    + (cur ? '' : '<p class="note">From the brief of ' + esc(b.brief_id) + ', with that morning\'s settings.</p>')
     + '<p class="note">' + esc(T[tier][1]) + ' comes from Your capacity (' + plural(ctl.cap, 'interruption') + ' a month; exploited: fix within ' + plural(ctl.gN, 'day') + ') and the urgent line (risk percentile ' + ((b.thresholds || {}).patch_now_percentile ?? 95.77) + '). The probability is a rough guide; the percentile is what ranks.</p>'
     + '<div class="btns"><button type="button" id="pa-copy">Copy summary</button></div><pre class="mail" id="pa-sum" hidden></pre><p class="note" id="pa-msg" role="status"></p></div>';
 }
 function paHistBody(H) {
   const pc = x => x.toFixed(1) + '%', tl = H.top_list, own = H.own_capacity, sr = H.same_recall, ny = H.not_yet_in_kev;
-  const cv = H.curve, maxK = Math.max(...cv.map(r => r.k)), W = 640, Hh = 260, L = 40, R = 10, Tp = 10, Bm = 30;
+  const cv = H.curve, xo = crossover(cv, 'model', 'epss'), maxK = Math.max(...cv.map(r => r.k)), W = 640, Hh = 260, L = 40, R = 10, Tp = 10, Bm = 30;
   const x = k => L + (Math.log10(k) - 1) / (Math.log10(maxK) - 1) * (W - L - R), y = v => Tp + (1 - v / 100) * (Hh - Tp - Bm);
   const lines = [['model', 'var(--wa)', 'Our predictive AI'], ['best_rule', 'var(--cd)', 'Best simple rule (exploit wording, then CVSS)'], ['cvss_rank', 'var(--mo)', 'Sort by CVSS'], ['epss', 'var(--nc)', 'EPSS (score within 7 days)']];
   const svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Share of exploited vulnerabilities caught against patches a month, held-out test 2025-26">'
@@ -2109,15 +2295,19 @@ function paHistBody(H) {
     + lines.map(([k, c]) => '<polyline fill="none" stroke="' + c + '" stroke-width="' + (k === 'model' ? 3 : 2) + '" points="' + cv.map(r => x(r.k).toFixed(1) + ',' + y(r[k]).toFixed(1)).join(' ') + '"/>').join('') + '</svg>';
   return '<p class="note">Held-out test, run once with the protocol fixed in advance: ' + num(H.test_period.cves) + ' vulnerabilities published ' + esc(H.test_period.from) + ' to ' + esc(H.test_period.to) + ', ' + H.test_period.exploited + ' of them added to CISA KEV within ' + H.test_period.label_days + ' days. Scores from a frozen copy of our predictive AI trained only on earlier vulnerabilities (to 2024-12), computed on publication day.</p>'
     + '<div class="score">'
-    + '<div class="scard"><h3>Top list: 110 patches a month <span class="tag m">Measured</span></h3><div class="res">' + [['Our predictive AI', tl.model], ['Best simple rule', tl.best_rule], ['EPSS', tl.epss], ['Sort by CVSS', tl.cvss_rank]]
+    + '<div class="scard"><h3>Top list: 110 patches a month ' + info('Measured on a held-out test: vulnerabilities the predictive AI never saw in training, scored on publication day, protocol fixed in advance.', 'How this was measured') + '</h3><p class="note">Share of vulnerabilities later exploited that were in the top 110 a month.</p><div class="res">' + [['Our predictive AI', tl.model], ['Best simple rule', tl.best_rule], ['EPSS', tl.epss], ['Sort by CVSS', tl.cvss_rank]]
         .map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + pc(v.at_110) + ' ' + esc(v.at_110_ci) + '</b></div>').join('') + '</div><p class="note">Share of exploited vulnerabilities caught [95% interval]. At 305 a month: ' + pc(tl.model.at_305) + ', ' + pc(tl.best_rule.at_305) + ', ' + pc(tl.epss.at_305) + ', ' + pc(tl.cvss_rank.at_305) + '.</p></div>'
-    + '<div class="scard"><h3>The two common rules, at their own workload <span class="tag m">Measured</span></h3><div class="res">'
+    + '<div class="scard"><h3>The two common rules, at their own workload ' + info('Measured on a held-out test: vulnerabilities the predictive AI never saw in training, scored on publication day, protocol fixed in advance.', 'How this was measured') + '</h3><div class="res">'
       + [['CVSS 9+ rule', own['CVSS>=9 (CNA)']], ['CVSS 7+ rule', own['CVSS>=7 (CNA)']]].map(([a, v]) => '<div><span>' + esc(a) + ': ' + num(v.patches_per_month) + ' a month</span><b>' + pc(v.rule_recall) + ' vs ours ' + pc(v.model_recall_same_k) + '</b></div>').join('')
       + '</div><p class="note">Same protection as the CVSS 9+ rule with ' + num(sr.model_patches) + ' patches a month instead of ' + num(Math.round(sr.rule_patches)) + '.</p></div>'
-    + '<div class="scard"><h3>Before CISA lists it <span class="tag m">Measured</span></h3><div class="big">' + pc(ny.model.value) + ' vs ' + pc(ny.epss.value) + '</div><p>our predictive AI vs EPSS, on the ' + ny.kept + ' exploited vulnerabilities not yet in KEV when EPSS scored them (110 a month). Intervals ' + esc(ny.model.ci) + ' and ' + esc(ny.epss.ci) + '.</p></div>'
+    + '<div class="scard"><h3>Before CISA lists it ' + info('Measured on a held-out test: vulnerabilities the predictive AI never saw in training, scored on publication day, protocol fixed in advance.', 'How this was measured') + '</h3><div class="big">' + pc(ny.model.value) + ' vs ' + pc(ny.epss.value) + '</div><p>our predictive AI vs EPSS, on the ' + ny.kept + ' exploited vulnerabilities not yet in KEV when EPSS scored them (110 a month). Intervals ' + esc(ny.model.ci) + ' and ' + esc(ny.epss.ci) + '.</p></div>'
     + '</div>'
-    + '<h3>Share caught against patches a month (worldwide, held-out test)</h3><div class="lg">' + lines.map(([, c, n]) => '<span><i style="background:' + c + '"></i>' + esc(n) + '</span>').join('') + '</div>' + svg
+    + '<h3>Share caught against patches a month (worldwide, held-out test)</h3>'
+    + (xo ? '<p class="lede">At the very top of the list, both catch the obvious, already-active ones (EPSS slightly more). As the list grows, our predictive AI pulls ahead, and on not-yet-exploited vulnerabilities it finds ' + (ny.model.value / ny.epss.value).toFixed(1) + '× more than EPSS.</p>' : '')
+    + '<div class="lg">' + lines.map(([, c, n]) => '<span><i style="background:' + c + '"></i>' + esc(n) + '</span>').join('') + '</div>' + svg
     + '<p class="note">Horizontal axis: patches a month over all vulnerabilities worldwide (log scale; dashed line = the evaluated 110). These figures are not your interruptions: they rank every vulnerability published, not one hospital\'s systems.</p>'
+    + (xo ? '<details class="more"><summary>More details: where our predictive AI overtakes EPSS</summary><p class="note">Measured points: at ' + xo.from + ' a month EPSS ' + pc(cv.find(r => r.k === xo.from).epss) + ' vs ours ' + pc(cv.find(r => r.k === xo.from).model) + '; at ' + xo.to + ' a month ours ' + pc(xo.at.model) + ' vs EPSS ' + pc(xo.at.epss) + ', and ours stays ahead at every larger list size measured (up to ' + num(maxK) + '). Crossover between ' + xo.from + ' and ' + xo.to + ' a month (about ' + Math.round(xo.k) + ' by straight-line interpolation; the curve is measured every 10). '
+      + 'Below it, EPSS leads. Its score is the first one available on or after publication, up to 7 days later, a lookahead that favours EPSS; our predictive AI uses publication-day data only (the predictive AI\'s decision log, docs/decision_log.md, EPSS rule). On the ' + ny.kept + ' exploited vulnerabilities not yet in CISA KEV when EPSS scored them: ours ' + pc(ny.model.value) + ' ' + esc(ny.model.ci) + ' vs EPSS ' + pc(ny.epss.value) + ' ' + esc(ny.epss.ci) + ' at 110 a month. Source: the predictive AI\'s held-out test table (recall against list size, ' + esc((H.sources && H.sources.curve && H.sources.curve.file || '').split('/').pop()) + ').</p></details>' : '')
     + '<h3>Drift: it was weaker in 2026</h3><div class="scroll"><table class="stack"><thead><tr><th>Year</th><th class="r">Exploited</th><th class="r">Our predictive AI</th><th class="r">Best simple rule</th><th class="r">EPSS</th></tr></thead><tbody>'
       + H.by_year.map(r => '<tr><td data-l="Year">' + esc(r.year) + '</td><td class="r" data-l="Exploited">' + r.positives + '</td><td class="r" data-l="Ours">' + pc(r.model.value) + ' ' + esc(r.model.ci) + '</td><td class="r" data-l="Best rule">' + pc(r.best_rule.value) + '</td><td class="r" data-l="EPSS">' + pc(r.epss.value) + '</td></tr>').join('') + '</tbody></table></div>'
     + '<p class="note">At 110 a month. In 2026 our predictive AI fell below EPSS: it should be retrained on recent outcomes.</p>'
@@ -2144,16 +2334,27 @@ function renderPA() {
     $('pa-more').hidden = all.length <= paShown;
   }
   if (paTab === 'card') {
-    const rs = paRows().slice(0, 300);
-    if (!paPick || !rowById(paPick).cve_id) paPick = rs.length ? rs[0].cve_id : null;
-    $('pa-pick').innerHTML = rs.map((r, i) => '<option value="' + esc(r.cve_id) + '"' + (r.cve_id === paPick ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(r.cve_id) + ' · ' + esc(nm(r.asset)) + ' · ' + esc(T[cut.tiers[r.cve_id]][1]) + '</option>').join('');
-    $('pa-one').innerHTML = paPick ? paCard(paPick) : '<p class="empty">No vulnerability matched your systems in this brief.</p>';
+    const all = paScopeRows(D.briefs, b.brief_id, paScope), rs = all.slice(0, 300), tierOf = x => x.brief_id === b.brief_id ? cut.tiers[x.r.cve_id] : x.r.tier;
+    const nB = new Set(all.map(x => x.brief_id)).size;
+    $('pa-scope-n').textContent = num(all.length) + ' scored on your systems' + (paScope === 'day' ? ' this morning' : ' in ' + plural(nB, 'brief')) + (all.length > rs.length ? '; the list shows the top ' + rs.length + ', type an ID for any other.' : '.');
+    if (paId) {
+      const f = paFind(D.briefs, b.brief_id, paId);
+      $('pa-one').innerHTML = f ? paCard(f.r.cve_id, f.brief_id)
+        : '<div class="scard"><p><b>' + esc(paId.toUpperCase()) + '</b> is not in recent briefs (' + esc(D.briefs.map(x => x.brief_id).sort()[0]) + ' to ' + esc(b.brief_id) + '): it was not published in that window, or it does not match your declared systems.</p>'
+          + '<div class="btns"><button type="button" class="ask" data-ask="' + esc(paId.toUpperCase()) + '" data-asset="" data-sec="" title="Copies a question to paste into Claude Code, where the AI analyst answers from its tools.">Ask Claude (copies a question)</button></div></div>';
+      if (f) { paPick = f.r.cve_id; paPickB = f.brief_id; }
+    } else {
+      if (!paPick || !rs.some(x => x.r.cve_id === paPick)) { paPick = rs.length ? rs[0].r.cve_id : null; }
+      const sel = rs.find(x => x.r.cve_id === paPick); paPickB = sel ? sel.brief_id : null;
+      $('pa-one').innerHTML = paPick ? paCard(paPick, paPickB) : '<p class="empty">No vulnerability matched your systems in these briefs.</p>';
+    }
+    $('pa-pick').innerHTML = rs.map((x, i) => '<option value="' + esc(x.r.cve_id) + '"' + (x.r.cve_id === paPick ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(x.r.cve_id) + ' · ' + esc(nm(x.r.asset)) + ' · ' + esc(T[tierOf(x)][1]) + (paScope === 'day' ? '' : ' · ' + esc(dayMon(x.brief_id))) + '</option>').join('');
   }
   if (paTab === 'past') {
     const P = H && H.past;
     if (!P) { $('pa-past-sum').innerHTML = '<p class="empty">The test-period data was not available when this page was built.</p>'; $('pa-ptab').innerHTML = ''; return; }
     const v = P.your_vendors;
-    $('pa-past-sum').innerHTML = '<div class="plan"><p><b>On the vendors of your declared systems</b> (all their products), ' + esc(H.test_period.from) + ' to ' + esc(H.test_period.to) + ': ' + num(v.cves) + ' vulnerabilities, ' + v.exploited + ' added to CISA KEV within 90 days. <span class="tag m">Measured, held-out</span></p>'
+    $('pa-past-sum').innerHTML = '<div class="plan"><p><b>On the vendors of your declared systems</b> (all their products), ' + esc(H.test_period.from) + ' to ' + esc(H.test_period.to) + ': ' + num(v.cves) + ' vulnerabilities, ' + v.exploited + ' added to CISA KEV within 90 days. ' + info('Measured on a held-out test: vulnerabilities the predictive AI never saw in training, scored on publication day, protocol fixed in advance.', 'How this was measured') + '</p>'
       + '<p>In its evaluated top 110 a month (worldwide), our predictive AI flagged <b>' + v.flagged_at_110_exploited + ' of the ' + v.exploited + '</b> on publication day, with ' + num(v.flagged_at_110_not_exploited) + ' that were not exploited. The CVSS 9+ rule flagged <b>' + v.cvss9_exploited + '</b>, with ' + num(v.cvss9_not_exploited) + ' not exploited: a similar number of alarms, about half the catches.</p>'
       + '<p class="note">This view uses the evaluated policy (the top 110 of all vulnerabilities each month), not Your capacity: your interruptions cover your declared systems only, so they do not translate into a worldwide rank. Scores are from the frozen test model (trained to 2024-12), never the deployed one.</p></div>';
     const q = $('pa-pq').value.trim().toLowerCase(), ours = $('pa-ours').checked;
@@ -2172,7 +2373,10 @@ $('pa-pq').addEventListener('input', () => { paPShown = 50; renderPA(); });
 $('pa-ours').addEventListener('change', () => { paPShown = 50; renderPA(); });
 $('pa-more').addEventListener('click', () => { paShown += 100; renderPA(); });
 $('pa-pmore').addEventListener('click', () => { paPShown += 100; renderPA(); });
-$('pa-pick').addEventListener('change', () => { paPick = $('pa-pick').value; renderPA(); });
+$('pa-pick').addEventListener('change', () => { paPick = $('pa-pick').value; paId = ''; $('pa-id').value = ''; renderPA(); });
+$('pa-id').addEventListener('input', () => { const v = $('pa-id').value.trim(); if (!v) { paId = ''; renderPA(); } else if (/^CVE-\d{4}-\d{4,}$/i.test(v)) { paId = v; renderPA(); } });
+$('pa-id').addEventListener('keydown', e => { if (e.key === 'Enter') { paId = $('pa-id').value.trim(); renderPA(); } });
+document.addEventListener('change', e => { if (e.target.name === 'pa-scope') { paScope = e.target.value; paId = ''; $('pa-id').value = ''; renderPA(); } });
 $('pa-csv').addEventListener('click', () => {
   const cols = ['rank', 'cve_id', 'system', 'owner', 'tier', 'cvss', 'risk_percentile', 'probability_pct', 'x_base_rate'];
   const rows = paRows().map((r, i) => ({rank: i + 1, cve_id: r.cve_id, system: r.asset, owner: r.owner_team, tier: T[cut.tiers[r.cve_id]][1], cvss: r.cvss ?? '', risk_percentile: r.percentile, probability_pct: r.prob, x_base_rate: r.xbr}));
@@ -2180,13 +2384,13 @@ $('pa-csv').addEventListener('click', () => {
 });
 document.addEventListener('click', e => {
   const pb = e.target.closest('button[data-pa]');
-  if (pb) { paPick = pb.dataset.pa; showTab('explorer'); paShow('card'); renderPA(); $('pa-t-card').focus(); }
+  if (pb) { paPick = pb.dataset.pa; paId = ''; $('pa-id').value = ''; paScope = 'day'; document.querySelector('input[name=pa-scope][value=day]').checked = true; showTab('explorer'); paShow('card'); renderPA(); $('pa-t-card').focus(); }
   if (e.target.closest('#rank-all')) { e.preventDefault(); showTab('explorer'); paShow('feed'); renderPA(); }
-  if (e.target.closest('#pa-copy')) { const s = $('pa-sum'); s.textContent = $('pa-one').querySelector('.scard') ? paSummary(paPick) : ''; s.hidden = false; copyText(s.textContent, null, 'Summary copied.', 'pa-msg'); }
+  if (e.target.closest('#pa-copy')) { const s = $('pa-sum'); s.textContent = $('pa-one').querySelector('#pa-copy') ? paSummary(paPick, paPickB) : ''; s.hidden = false; copyText(s.textContent, null, 'Summary copied.', 'pa-msg'); }
 });
-function paSummary(c) {
-  const r = rowById(c), b = B();
-  return c + ' (' + nm(r.asset) + '): ' + T[cut.tiers[c]][1] + ' at your capacity. Risk percentile ' + pct(r.percentile) + '; indicative probability ' + (r.prob < 0.1 ? 'under 0.1' : r.prob.toFixed(1)) + '% of a CISA KEV listing within 90 days, ' + r.xbr + '× the base rate.'
+function paSummary(c, bid) {
+  const b = bid ? D.briefs.find(x => x.brief_id === bid) || B() : B(), cur = b === B(), r = b.rows.find(x => x.cve_id === c) || {};
+  return c + ' (' + nm(r.asset) + '): ' + T[cur ? cut.tiers[c] : r.tier][1] + (cur ? ' at your capacity.' : ' in the brief of ' + b.brief_id + '.') + ' Risk percentile ' + pct(r.percentile) + '; indicative probability ' + (r.prob < 0.1 ? 'under 0.1' : r.prob.toFixed(1)) + '% of a CISA KEV listing within 90 days, ' + r.xbr + '× the base rate.'
     + ((r.why || []).length ? ' Main reasons: ' + r.why.join('; ') + '.' : '') + ' Source: our predictive AI, brief of ' + b.brief_id + ' (research prototype).';
 }
 
