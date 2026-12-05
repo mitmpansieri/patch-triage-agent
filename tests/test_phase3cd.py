@@ -31,8 +31,8 @@ def test_never_waits_is_descriptive_and_preregistered_files_unchanged():
     assert set(DA) >= {"kev_only", "kev_first", "kev_first_recheck"}
     assert "kev_first" not in SAVED["same_workload"] and "kev_first" not in json.dumps(json.loads((ROOT / "eval" / "impact_baselines.json").read_text()))
     assert "design change after the September evaluation" in DA["kev_first"]["label"]
-    assert "Exploited never waits, watch-list re-check only** (Phase 3d; descriptive)" in T                     # renamed in Phase 3e
-    assert "Our plan now: never waits + 90-day KEV re-check** (design change; descriptive)" in T
+    assert "Exploited first, watch-list re-check only** (Phase 3d; descriptive)" in T                     # renamed in Phase 3e
+    assert "Our plan now: exploited first + 90-day KEV re-check** (design change; descriptive)" in T
 
 
 def test_never_waits_replay_numbers():
@@ -64,7 +64,7 @@ def test_seven_of_eight_listed_at_disclosure_and_no_lead_possible():
     assert len(at) == 7 and all(r["first_brief"] >= r["cisa_listed"] for r in at)
     late = [r for r in P if days(r["published"], r["cisa_listed"]) > 1]
     assert [(r["vendor"], days(r["published"], r["cisa_listed"]), r["percentile"]) for r in late] == [("WordPress", 3, 94.77)]
-    assert "they were already being exploited when they were disclosed." in T and "just under the Patch-now line of " in T
+    assert "they were already being exploited when they were disclosed." in T and "just under the urgent line of " in T
 
 
 def test_cost_card_claim():
@@ -104,21 +104,28 @@ def test_no_emergency_framing_shown():
     for old in ("emergency slot", "Emergency slot", "Share of their time", "Share of patching", "shares</label>", "Exploited first.", "Emergency capacity",
                 "Hours per emergency patch", "Critical-only", "High-and-critical", "Move it up", "Keep watching", "Leave it where it is"):
         assert old not in v, old
-    assert "The Patch-now limit stops everything from being called urgent: the predictive AI may only put a few at the front of the queue." in T
-    for f in ("Your team", "Patch-now limit", "Target for exploited vulnerabilities", "Routine monthly cycle"):
-        assert f in T
-    assert console.plain("keeps the emergency slot free; today's emergency limit of 1") == "keeps the Patch-now place free; today's Patch-now limit of 1"
+    # Phase 4a (2026-12-05): one queue, CISO vocabulary; the long capacity paragraphs are gone
+    for gone in ("The Patch-now limit stops everything", "All of your team's patching in one plan", "The routine cycle applies every vendor update",
+                 "always now", "Always now", "Patch-now limit", "Evidence &amp; trust</button>", ">Patch plan<", "<h2>Draft tickets</h2>"):
+        assert gone not in v, gone
+    for f in ("Your team", "Interruptions your team can absorb", "Exploited deadline", "Planned maintenance", ">Patch dashboard<", ">Proof<", "Ready-to-paste tickets"):
+        assert f in T, f
+    assert console.plain("keeps the emergency slot free; today's emergency limit of 1") == "keeps the interruption free; today's interruption limit of 1"
+    assert console.plain("Tier PATCH NOW; the rest go to the NEXT CYCLE") == "Tier Urgent; the rest go to planned maintenance"
 
 
 def test_two_lines_everywhere():
-    assert T.lower().count("exploited on your systems (always now)") >= 4 and T.count("Predicted (within your Patch-now limit)") >= 2
+    assert T.count("fix within ' + plural(ctl.gN, 'day')") >= 6 and "Urgent, predicted (within your interruptions)" in T
     assert "AI analyst suggests: <b>' + esc(T[d.agent_tier][1]) + '</b> · Predictive AI says: <b>' + esc(T[d.model_tier][1])" in T
     assert ">Move to ' + esc(T[i.d.agent_tier][1])" in T and ">Keep in ' + esc(" in T
 
 
 def test_strategic_options_and_ui():
-    assert "Strategic options" in T and "guidance, not a guarantee" in T and "<b>Pace:</b> this month, " in T
-    assert "Same protection for less:" in T and "More protection for more:" in T and "Raising or lowering the limit:" in T
+    """Phase 4a: the strategy block (three lenses, one recommendation), the September table collapsed at the bottom."""
+    for s in ('value="cost"><span>Lower cost', 'value="risk"><span>Lower risk', 'value="target"><span>Hit a target', 'id="rec"', 'id="rec-kpis"',
+              '<details class="more" id="sept-more">', "guidance, not a guarantee", "Pace: about "):
+        assert s in T, s
+    assert T.index('id="team-tiles"') < T.index('id="this-month"') < T.index('id="sept-more"')
     assert "'Hide the report'" in T and "'Show the report'" in T
     assert "Ask Claude for more (copies a question to paste into Claude Code)" in T and 'title="Copies a question' in T
     assert "tr.evrow td{display:table-cell}" in T                         # the evidence card spans the whole table

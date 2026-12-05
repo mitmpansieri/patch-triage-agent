@@ -67,7 +67,7 @@ def test_predictive_ai_tab_is_native_and_uses_your_capacity():
     for sub in ("This morning\\'s ranking", "One vulnerability", "Track record on your vendors", "Proven on history"):
         assert sub.replace("\\'", "'") in T
     assert "T[cut.tiers[r.cve_id]][1]" in T                                   # tiers from Your capacity, live
-    assert "not Your capacity: your Patch-now limit covers your declared systems only" in T  # the one view that cannot use it says why
+    assert "not Your capacity: your interruptions cover your declared systems only" in T  # the one view that cannot use it says why
     assert "Expected new CVEs per month" not in T and "Watch list: extra CVEs" not in T   # research-app sidebar inputs dropped
 
 

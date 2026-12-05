@@ -31,8 +31,8 @@ def test_no_project_1_and_plain_tier_names():
     assert "Project 1" not in _visible(T)
     assert console.plain("vs Project 1's July 2026 reference month") == "vs our predictive AI's July 2026 reference month"
     assert console.plain("rests on the Project 1 model alone") == "rests on our predictive AI alone"
-    assert '"PATCH NOW": ["PN", "Patch now"], "CISO DECISION": ["CD", "Needs your decision"]' in T
-    assert '"NEXT CYCLE": ["NC", "Next patch cycle"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
+    assert '"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Needs your decision"]' in T
+    assert '"NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
     assert "escalate: 'Suggests a higher tier'" in T and ">Escalate" not in T and "Keep the model" not in T
     for old in ("Move it up", "Keep watching", "Leave it where it is", "Side with the AI analyst</button>"):      # Phase 3c
         assert old not in T
@@ -61,7 +61,7 @@ def test_built_page_has_no_project_1_in_shown_brief_text():
 # ---------- 2. capacity is the single source of truth ----------
 def test_capacity_drives_every_tab_and_can_be_copied():
     assert "No \"What-if\"" not in T and "What-if from the Policy tab" not in T
-    assert "Notes written at 08:00 for a Patch-now limit of ' + bud.capacity + ' a month" in T
+    assert "Notes written at 08:00 for ' + plural(bud.capacity, 'interruption') + ' a month" in T
     assert "'emergency_patches_per_month = ' + ctl.cap" in T and 'id="copy-settings"' in T and ">Copy settings line<" in T
     # render() cuts the plan from ctl (Your capacity) and the Impact tab reads the capped run at ctl.cap
     assert "capacity: ctl.cap, used: bud.used_before" in T and "Math.min(ctl.cap, max)" in T
@@ -103,7 +103,7 @@ def test_headline_claims_match_the_table():
     # Phase 3d: the 13-vs-39 line is a secondary line of the cost card, next to the KEV-only line
     assert "our predictive AI alone matched the CVSS 7+ rule (the same ' + m.caught + ') with ' + m.patches + ' patches instead of ' + rb.patches" in T
     assert "the KEV check alone caught ' + (kon ? kon.caught + ' with ' + kon.patches" in T
-    assert "Honest label: the KEV check was added after the September evaluation" in T
+    assert "The KEV check was added after the September evaluation" in T and "'Honest label')" in T   # Phase 4a: behind an info icon
 
 
 def test_impact_cards_are_tagged_and_breach_cost_is_cited():
@@ -156,7 +156,7 @@ def test_no_overrides_changes_nothing():
 
 
 def test_decision_outcome_undo_and_evidence_card():
-    assert "'Added to your Patch now list, ' : 'Kept in Patch now, ') + slots" in T and "' Patch-now places used this month'" in T
+    assert "'Added to your Urgent list, ' : 'Kept in Urgent, ') + slots" in T and "' interruptions used this month'" in T
     assert 'data-undo="' in T and "async function undo(i)" in T
     for f in ("Known exploited (", "Why it is in ", "Affected system and owner", "What would change it", "Ask Claude for more (copies a question to paste into Claude Code)"):
         assert f in T
@@ -169,4 +169,4 @@ def test_board_report_wording():
             "briefs": [{"brief_id": "2026-09-09", "counts": {"new_cves": 5, "matched": 2}, "capacity": {"emergency_level": 1, "patch_now": 1}, "kev": []}],
             "decisions": [], "hours": 16, "rate": 120, "costPerBrief": 0.64}
     h = js("boardReport(DATA)", data)
-    assert "Patch now recommended" in h and "At patch-now level" in h and "Urgent patches recommended" not in h
+    assert "Urgent recommended" in h and "At urgent level" in h and "Urgent patches recommended" not in h

@@ -419,3 +419,21 @@ still reproduces (`eval/impact.py --check`).
   labelled as a design change after the September evaluation. RESULTS.md has the per-CVE table.
 - Tests: `tests/test_kevcheck.py` (6), updated `test_browser.py` (28 Sep: 3 exploited patches incl. Chrome) and
   `test_phase3cd.py` labels. 217 passed.
+
+## Phase 4a (2026-12-05): CISO-grade UX, one queue
+Presentation only: the plan's mechanics (recut, policyPlan, kevPlan, capacity maths) and the brief JSON are unchanged;
+the agent was not run; Project 1 read-only.
+- **Your capacity rebuilt:** A) Strategy: lens (Lower cost / Lower risk / Hit a target) → ONE recommendation with a "Use N"
+  button and 5 comparison tiles; B) Your team: 4 editable tiles (Team, Planned maintenance, Interruptions your team can
+  absorb, Exploited deadline); This month bars (interruptions used vs budget, exploited approved vs open, pace); the
+  September table + today's plan collapsed at the bottom. Old explanatory paragraphs removed (content kept in ⓘ / details).
+- **strategyModel()** (pure, recut-js block): company numbers only from the September replay (`kev_first_recheck` rows);
+  the worldwide history curve is quoted as worldwide/relative only. Defaults: Cost → 0 interruptions, same 8 of 8 (5 of 5
+  untuned), save $7,680; Risk → 8 (4 more predictions fixed early, +$7,680; above 8 nothing until 19); Target (7 days,
+  50%) → find 90 h a month (September needed 160 h; 70 h free after planned maintenance). Worldwide 50% = top 325 a month.
+- **Whole page:** full width (1600px), Today tiles on one row, vocabulary (Urgent, Planned maintenance, Interruptions your
+  team can absorb, Exploited: fix within N days, Patch dashboard, Proof, Ready-to-paste tickets), ⓘ info icons; long notes
+  on Today, Decisions, Patch dashboard, Company, Predictive AI and the Impact plan card moved behind ⓘ.
+  `console.plain()` maps the AI analyst's words to the same vocabulary (brief JSON on disk unchanged).
+- **Tests:** `tests/test_phase4a.py` (6), browser test for lenses + "Use N"; wording tests updated. 224 passed.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; every tab at 375 px: no sideways scroll; no page errors.

@@ -57,9 +57,9 @@ def test_promotion_into_patch_now(tmp_path):
     log = _page(tmp_path, "", probe, edit)
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     before, outcome, after, inpn, undo = log
-    pn = "Patch now, predicted (within your Patch-now limit)"
+    pn = "Urgent, predicted (within your interruptions)"            # Phase 4a vocabulary
     assert before == f"before:{pn}: 1 patch|Needs your decision: 0 patches"
-    assert outcome.startswith("outcome:Added to your Patch now list, 1 of 4 Patch-now places used this month")
+    assert outcome.startswith("outcome:Added to your Urgent list, 1 of 4 interruptions used this month")
     assert after == f"after:{pn}: 1 patch|Needs your decision: 1 patch"          # the model's pick moves to your decision
     assert inpn == "inpn:true"
     assert undo == f"undo:{pn}: 1 patch|Needs your decision: 0 patches|false"
@@ -72,8 +72,8 @@ def test_storage_unavailable_falls_back_to_0800_settings(tmp_path):
              "L.push(txt('#plan-t'));")
     log = _page(tmp_path, head, probe)
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
-    assert log[0].startswith("Patch-now limit: 4 a month.")                  # the 08:00 settings
-    assert "Patch-now limit 7 a month" in log[1]                              # still usable for this visit
+    assert log[0].startswith("Interruptions your team can absorb: 4 a month.")                  # the 08:00 settings
+    assert "Plan at your capacity: 7 interruptions a month" in log[1]                              # still usable for this visit
 
 
 def test_exploited_never_waits_on_28_september(tmp_path):
@@ -87,8 +87,24 @@ def test_exploited_never_waits_on_28_september(tmp_path):
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     kev_h, pn_h, kev_items, ratio = log
     # Phase 3e: + Chrome (both CVEs on one asset = one patch), found by the 90-day re-check and still undecided in the replay
-    assert kev_h == "Exploited on your systems (always now): 3 patches"
-    assert pn_h == "Patch now, predicted (within your Patch-now limit): 1 patch"
-    assert kev_items.count("Always now: does not count against your Patch-now limit") == 3 and "WordPress WordPress" not in kev_items
+    assert kev_h == "Exploited on your systems: 3 patches, fix within 7 days"
+    assert pn_h == "Urgent, predicted (within your interruptions): 1 patch"
+    assert kev_items.count("Exploited: fix within 7 days. Outside your interruptions budget") == 3 and "WordPress WordPress" not in kev_items
     assert "listed by CISA after it first appeared in the brief of 2026-09-04" in kev_items
     assert float(ratio) > 0.9
+
+
+def test_capacity_lenses_and_use_button(tmp_path):
+    """Phase 4a: each lens shows one recommendation; "Use N" sets the interruptions in place; the target inputs show
+    only for "Hit a target"."""
+    probe = ("showTab('policy');await w();const R=[];"
+             "for(const l of ['cost','risk','target']){q('input[name=lens][value='+l+']').click();await w();R.push(l+'|'+txt('#rec h4')+'|'+q('#lens-target').hidden);}"
+             "L.push(...R);q('input[name=lens][value=risk]').click();await w();q('button[data-use]').click();await w();"
+             "L.push('d-n='+q('#d-n').value+'|'+txt('#plan-t'));q('#reset').click();await w();L.push('reset='+q('#d-n').value);")
+    log = _page(tmp_path, "", probe)
+    assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
+    cost, risk, target, used, reset = log
+    assert cost.startswith("cost|Lower interruptions to 0: same protection in September, save $7,680 a month.") and cost.endswith("|true")
+    assert risk.startswith("risk|Raise interruptions to 8: 4 more urgent predictions fixed early in September, for $7,680 a month.")
+    assert target.startswith("target|Find 90 h a month to fix exploited ones within 7 days and keep 4 interruptions.") and target.endswith("|false")
+    assert used.startswith("d-n=8|Plan at your capacity: 8 interruptions a month") and reset == "reset=4"

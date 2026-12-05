@@ -9,11 +9,14 @@
 <style>
 /* VOICE work: a hospital CISO's morning triage, calm and exact, in plain words
    IDEA the emergency-department triage board: every vulnerability is a patient with a triage colour
-   LAYOUT header (brief picker) + tabs: Today · Decisions · Patch plan · Your capacity · Impact · Company · Predictive AI · Evidence; one column on phones
+   LAYOUT header (brief picker) + tabs: Today · Decisions · Patch dashboard · Your capacity · Impact · Company · Predictive AI · Proof;
+           fluid full width (max 1600px), tile rows on one line on desktop, one column on phones
+   RULES (Phase 4a) numbers first, max ~2 lines per block; caveats and method behind ⓘ or More details, never deleted
    COLOUR white ground, ink, triage red / orange / amber / blue / grey; deep slate at night
    TYPE Public Sans throughout, weights for hierarchy */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#14181f,#e8edf2);--mute:light-dark(#5b6573,#9aa6b4);--line:light-dark(#dfe3e8,#2a333d);--panel:light-dark(#f5f7f9,#17202a);--pn:#c8102e;--cd:#e0610e;--nc:#c99700;--wa:#2f6fd6;--mo:light-dark(#aab2bc,#5d6875);--ok:#1d7a46;--redbg:light-dark(#fdecee,#3a1318)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1{font-size:clamp(24px,3.2vw,36px);line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px;text-wrap:balance}
@@ -22,16 +25,16 @@ h3{font-size:16px;margin:0}
 a{color:var(--wa)}
 .intro{background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);font-size:14px}
 .intro b{margin-right:4px}
-.top{padding:16px max(4vw,16px) 0}
+.top{padding:16px max(3vw,16px) 0;max-width:1600px}
 .meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
 select,input[type=search]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
 [role=tablist]{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0;border-bottom:1px solid var(--line)}
 [role=tab]{border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:none;color:var(--mute);font-weight:700;padding:8px 14px;min-height:44px;margin-bottom:-1px}
 [role=tab][aria-selected=true]{color:var(--ink);border-color:var(--line);background:var(--bg);box-shadow:inset 0 3px 0 var(--pn)}
 [role=tab] .cnt{display:inline-block;margin-left:6px;font-size:12px;background:var(--pn);color:#fff;border-radius:10px;padding:0 7px}
-main{padding:18px max(4vw,16px) 40px;max-width:1200px}
+main{padding:18px max(3vw,16px) 40px;max-width:1600px}
 [role=tabpanel]:focus-visible{outline:3px solid var(--wa);outline-offset:4px}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 22px}
 .fig1{background:var(--bg);padding:10px 12px}
 .fig1 b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;font-variant-numeric:tabular-nums}
 .fig1 span{font-size:13px;color:var(--mute)}
@@ -190,6 +193,50 @@ dl.gl dt{font-weight:700}dl.gl dd{margin:0}
 footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-size:13px;color:var(--mute)}
 @media(max-width:900px){.policy{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}[role=tab]{padding:8px 10px;font-size:14px}.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}.stack td>*{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>*{text-align:left}.stack tr.evrow td{display:block}}
+/* Phase 4a (2026-12-05): CISO-grade layout. Tiles, lens picker, one recommendation, info icons, More details. */
+.caphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:6px}.caphead h2{margin:0}
+.lede{margin:0;font-size:15px;color:var(--mute)}
+.sh{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 10px}
+.sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sthead h3{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.lens{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--panel)}
+.lens label{position:relative;cursor:pointer}
+.lens input{position:absolute;opacity:0;width:1px;height:1px}
+.lens span{display:inline-block;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mute);min-height:36px}
+.lens input:checked+span{background:var(--ink);color:var(--bg)}
+.lens input:focus-visible+span{outline:3px solid var(--wa);outline-offset:2px}
+.objectives{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;margin:0 0 10px}
+.objectives input{width:4.2em;font-weight:700}
+.rec{border-left:6px solid var(--ok);background:var(--panel);border-radius:10px;padding:14px 18px;margin:0 0 12px}
+.rec.warn{border-left-color:var(--cd)}
+.rec h4{font-size:clamp(19px,2vw,25px);line-height:1.25;margin:0 0 4px;text-wrap:balance}
+.rec p{margin:2px 0;font-size:14px;color:var(--mute);max-width:110ch}
+.rec .btns{margin:8px 0 0}
+.kpis,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:0 0 14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.tile .k{font-size:13px;color:var(--mute);font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:start}
+.tile .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0}
+.tile .v small{font-size:14px;font-weight:600;color:var(--mute)}
+.tile .v .u{font-size:15px;font-weight:600;color:var(--mute)}
+.tile .v input{font:inherit;font-size:24px;font-weight:800;width:3.4em;padding:0 6px;min-height:40px;border:1px dashed var(--mute);border-radius:6px;background:var(--panel);color:var(--ink)}
+.tile p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.tile.good{border-top:4px solid var(--ok)}.tile.bad{border-top:4px solid var(--cd)}
+.arrow{color:var(--mute);font-weight:600;margin:0 2px}
+.kpis .tile .v{font-size:clamp(19px,1.7vw,26px);flex-wrap:nowrap;white-space:nowrap}
+@media(max-width:600px){.kpis .tile .v{font-size:22px}}
+button.info{border:0;background:none;min-height:24px;padding:0 4px;color:var(--wa);font-size:15px;line-height:1;cursor:help;font-weight:700;vertical-align:baseline}
+button.info:hover{border:0;color:var(--ink)}
+details.more{margin:6px 0 18px}
+details.more>summary{font-size:14px;font-weight:700;color:var(--wa)}
+details.more[open]>summary{margin-bottom:10px}
+.settings2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px}
+.pbar{margin:0 0 14px}
+.pbar .lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.pbar .lbl span{font-weight:600;color:var(--mute)}
+.month2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 28px}
+.mini{width:100%;max-width:640px;height:auto;display:block}
+.mini text{font:12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.sq{transition:background-color .35s}}
 </style>
 </head>
@@ -201,12 +248,12 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
   <div role="tablist" aria-label="Console sections" id="tabs">
     <button role="tab" id="tab-today" aria-controls="panel-today" type="button">Today</button>
     <button role="tab" id="tab-decisions" aria-controls="panel-decisions" type="button">Decisions<span class="cnt" id="dec-cnt" hidden></span></button>
-    <button role="tab" id="tab-plan" aria-controls="panel-plan" type="button">Patch plan</button>
+    <button role="tab" id="tab-plan" aria-controls="panel-plan" type="button">Patch dashboard</button>
     <button role="tab" id="tab-policy" aria-controls="panel-policy" type="button">Your capacity</button>
     <button role="tab" id="tab-impact" aria-controls="panel-impact" type="button">Impact</button>
     <button role="tab" id="tab-company" aria-controls="panel-company" type="button">Company</button>
     <button role="tab" id="tab-explorer" aria-controls="panel-explorer" type="button">Predictive AI</button>
-    <button role="tab" id="tab-evaluation" aria-controls="panel-evaluation" type="button">Evidence &amp; trust</button>
+    <button role="tab" id="tab-evaluation" aria-controls="panel-evaluation" type="button">Proof</button>
   </div>
 </header>
 <main>
@@ -220,23 +267,23 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
   <section><h2>The AI analyst's summary</h2><p class="notesline notes08"></p><ol class="heads" id="heads"></ol></section>
   <section><h2>Watch list: what changed since the previous brief</h2><ul id="chg"></ul></section>
   <section><h2>Not in your inventory, but extremely high risk</h2><p class="note" id="sn-rule"></p><div class="scroll"><table class="stack" id="sn"></table></div></section>
-  <section id="rel-sec"><h2>Treat with care: scores that rely on unverified text</h2><p class="note">The publisher's description claims the flaw is being exploited, but nothing independent confirms it (not in <span data-term="kev"></span>, no high <span data-term="epss"></span>), and without that wording our predictive AI would rank it lower. A claim, not evidence: anyone can write CVE text.</p><ul id="rel"></ul></section>
+  <section id="rel-sec"><h2>Treat with care: scores that rely on unverified text</h2><p class="note">The publisher claims exploitation; nothing independent confirms it. <button type="button" class="info" data-info="Not in CISA KEV and no high EPSS score, and without that wording our predictive AI would rank it lower. A claim, not evidence: anyone can write CVE text." aria-label="Why treat with care">ⓘ</button></p><ul id="rel"></ul></section>
   <section><h2>What the AI analyst is unsure about</h2><ul id="uns"></ul></section>
-  <section><h2>Names we could not match to your assets</h2><p class="note">Products named in CVEs that might be on your list but were not matched with confidence. Review them; add an alias in the Company tab if they are yours.</p><ul id="um"></ul></section>
+  <section><h2>Names we could not match to your assets</h2><p class="note">Possibly yours, not matched with confidence. Add an alias in the Company tab if they are.</p><ul id="um"></ul></section>
   <section><h2>Terms used</h2><dl class="gl" id="gloss"></dl></section>
 </div>
 <!-- ============================== DECISIONS ============================== -->
 <div role="tabpanel" id="panel-decisions" aria-labelledby="tab-decisions" tabindex="0" hidden>
   <div class="planline" id="whatif-d" hidden></div>
-  <p class="note">Everything here waits for you. The AI analyst recommends; it takes no action and sends nothing. Rejecting a patch means accepting the risk until a date you set.</p>
+  <p class="note">Everything here waits for you: the AI analyst recommends and never acts. Rejecting = accepting the risk until a date you set.</p>
   <div class="signas"><label for="by">Decisions signed as</label><input id="by" type="text" autocomplete="name" maxlength="80"><span class="note" id="store-line"></span></div>
-  <section id="kev-sec"><h2 id="kev-h">Exploited: already in CISA KEV</h2><p class="note">Exploited never waits: if CISA lists a vulnerability as exploited and it affects one of your systems, it goes to Patch now, due within your target (or CISA's due date if earlier), whatever our predictive AI's score. It does not count against your Patch-now limit. Every vulnerability matched to your systems in the last 90 days is re-checked each morning, so a later listing is caught too. <small>Design change after the September 2026 evaluation; replayed descriptively, to be confirmed on new months.</small></p><span class="trust" id="tr-kev"></span><div id="kev-items"></div><div id="kev-covered"></div></section>
-  <section><h2 id="pn-h">Patch now</h2><span class="trust" id="tr-pn"></span><div id="pn"></div></section>
+  <section id="kev-sec"><h2 id="kev-h">Exploited: already in CISA KEV</h2><p class="note" id="kev-note"></p><span class="trust" id="tr-kev"></span><div id="kev-items"></div><div id="kev-covered"></div></section>
+  <section><h2 id="pn-h">Urgent</h2><span class="trust" id="tr-pn"></span><div id="pn"></div></section>
   <section><h2 id="cd-h">Needs your decision</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
-  <section><h2>Where the AI analyst disagrees with our predictive AI</h2><p class="note">Our predictive AI ranks; the AI analyst investigates and may recommend another tier, citing what it checked. You decide, and your choice moves the vulnerability in the plan straight away.</p><p class="notesline notes08"></p><span class="trust" id="tr-dis"></span><div id="dis"></div></section>
+  <section><h2>Where the AI analyst disagrees with our predictive AI</h2><p class="note">You decide; your choice moves the vulnerability in the plan straight away.</p><p class="notesline notes08"></p><span class="trust" id="tr-dis"></span><div id="dis"></div></section>
   <section id="send-sec"><h2>Send decisions</h2><div id="send"></div></section>
-  <section><h2>Draft tickets</h2><p class="note">Drafts written by the AI analyst. Nothing happens until a person approves.</p><div class="scroll"><table class="stack" id="tk"></table></div>
-    <div class="btns" id="tk-btns"><button type="button" id="dl-tickets">Download tickets (CSV)</button></div><p class="note">The CSV uses common ServiceNow / Jira import columns (number, short description, priority, assignment group, due date, CVE IDs, state, risk acceptance).</p></section>
+  <section><h2>Ready-to-paste tickets</h2><p class="note">Written by the AI analyst. Nothing happens until a person approves.</p><div class="scroll"><table class="stack" id="tk"></table></div>
+    <div class="btns" id="tk-btns"><button type="button" id="dl-tickets">Download tickets (CSV)</button></div><p class="note">ServiceNow / Jira import columns. <button type="button" class="info" data-info="Columns: number, short description, priority, assignment group, due date, CVE IDs, state, risk acceptance." aria-label="CSV columns">ⓘ</button></p></section>
   <section><h2>Risk-acceptance register</h2><p class="note">Every rejected patch: the risk you accepted, why, and until when. An expired acceptance comes back for a new decision.</p><div class="scroll"><table class="stack" id="reg"></table></div></section>
   <section><h2>Audit log</h2><p class="note" id="audit-note"></p><div class="scroll"><table class="stack" id="audit"></table></div><div class="btns" id="audit-btns"></div></section>
   <section><h2>What the AI analyst checked</h2><div class="scroll"><table class="stack" id="inv"></table></div></section>
@@ -244,48 +291,78 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 <!-- ============================== PATCH PLAN ============================== -->
 <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0" hidden>
   <div class="planline" id="whatif-p" hidden></div>
-  <section><h2 id="month-h">Patch-now limit this month</h2><div id="month"></div></section>
-  <section><h2>Deadlines</h2><p class="note">Today's items with their due dates, earlier approved patches (the page cannot see whether a patch was applied, so a passed date asks you to check), and risk acceptances that end.</p><div class="scroll"><table class="stack" id="dead"></table></div>
+  <section><h2 id="month-h">Interruptions this month</h2><div id="month"></div></section>
+  <section><h2>Deadlines</h2><p class="note">Today's items, earlier approvals and risk acceptances that end. <button type="button" class="info" data-info="The page cannot see whether a patch was applied, so a passed due date asks you to check with the owner team." aria-label="About deadlines">ⓘ</button></p><div class="scroll"><table class="stack" id="dead"></table></div>
     <details><summary>How due dates are set</summary><div class="res" id="rules"></div></details></section>
-  <section id="br-sec"><h2>Monthly board report</h2><p class="note">A one-page summary for the board: the month's trend, patches approved, risks accepted with their expiry, exploited CVEs and deadlines, and cost.</p>
+  <section id="br-sec"><h2>Monthly board report</h2><p class="note">One page: trend, approvals, accepted risks, exploited CVEs, cost.</p>
     <div class="btns"><label for="br-month" class="note" style="align-self:center">Month</label><select id="br-month"></select><button type="button" id="br-show" aria-expanded="false" aria-controls="br-prev">Show the report</button><button type="button" id="br-dl">Download (.html)</button><button type="button" id="br-print">Print</button></div>
     <p class="note" id="br-msg" role="status"></p><div id="br-prev" hidden></div></section>
   <section id="board-sec"><h2 id="board-title">Triage board</h2>
     <div class="board"><div class="legend" id="legend"></div><div id="board"></div></div></section>
-  <section><h2 id="nc-h">Next patch cycle, prioritised</h2><div id="nc"></div></section>
+  <section><h2 id="nc-h">Planned maintenance, prioritised</h2><div id="nc"></div></section>
   <section><h2 id="wa-h">Watch</h2><div class="find"><input id="wa-q" type="search" placeholder="Filter by CVE, asset or owner" aria-label="Filter Watch"><span class="note" id="wa-n"></span></div><div class="scroll"><table class="stack" id="wa"></table></div><p><button id="wa-more" type="button">Show more</button></p></section>
   <section><h2 id="mo-h">Monitor</h2><div class="find"><input id="mo-q" type="search" placeholder="Filter by CVE, asset or owner" aria-label="Filter Monitor"><span class="note" id="mo-n"></span></div><div class="scroll"><table class="stack" id="mo"></table></div><p><button id="mo-more" type="button">Show more</button></p></section>
 </div>
-<!-- ============================== YOUR CAPACITY ============================== -->
+<!-- ============================== YOUR CAPACITY (Phase 4a: one queue; A strategy, B your team) ============================== -->
 <div role="tabpanel" id="panel-policy" aria-labelledby="tab-policy" tabindex="0" hidden>
-  <h2>Your capacity</h2>
-  <p class="note">All of your team's patching in one plan: the routine monthly cycle, the few vulnerabilities that jump the queue (Patch now), and exploited ones, which never wait. <b>This is the plan:</b> Today, Decisions, Patch plan and Impact all follow these numbers as you change them. Only the AI analyst's written notes stay as written at 08:00.</p>
-  <p class="callout"><b>The Patch-now limit stops everything from being called urgent: the predictive AI may only put a few at the front of the queue.</b> Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now, within your target for exploited vulnerabilities, and do not count against the limit. Every morning, every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV. <small class="note">Exploited never waits and the 90-day re-check are design changes made after the September evaluation; they were replayed on September descriptively and must be confirmed on new months.</small></p>
-  <div class="policy">
-    <div class="card">
-      <fieldset><legend>Your team</legend>
-        <div class="inl"><label for="t-n">Engineers who patch</label><input id="t-n" type="number" min="0" max="200" step="1"></div>
-        <div class="inl"><label for="t-h">Patching hours each</label><input id="t-h" type="number" min="0" max="744" step="1"><select id="t-per" aria-label="Hours per"><option value="month">a month</option><option value="day">a working day</option></select></div>
-        <div class="inl"><label for="t-rh">Routine monthly cycle</label><input id="t-rh" type="number" min="0" max="20000" step="1"><span>hours a month</span></div>
-      </fieldset>
-      <fieldset><legend>Patch-now limit</legend>
-        <label class="radio"><input type="radio" name="pmode" value="team"> from your team's hours: what is left after the routine cycle</label>
-        <label class="radio"><input type="radio" name="pmode" value="direct"> a number you choose</label>
-        <div id="m-direct" hidden><div class="inl"><label for="d-n">Patch-now limit</label><input id="d-n" type="number" min="0" max="500" step="1"><select id="d-per" aria-label="Limit per"><option value="month">a month</option><option value="day">a working day</option></select></div></div>
-      </fieldset>
-      <p class="derived" id="derived" role="status"></p>
-      <div class="inl"><label for="g-n">Target for exploited vulnerabilities</label><input id="g-n" type="number" min="1" max="90" step="1"><span>days (CISA's due date if that is earlier)</span></div>
-      <div class="ctl"><label for="hrs">Hours per Patch-now patch <output id="hrsv"></output></label><input id="hrs" type="range" min="2" max="40" step="1"></div>
-      <div class="ctl"><label for="rate">Cost per engineer-hour <output id="ratev"></output></label><input id="rate" type="range" min="50" max="300" step="5"></div>
-      <div class="ctl"><label for="cmax">Most patches shown as "Needs your decision" <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
-      <p class="note">The routine cycle applies every vendor update due that month together, so it is counted in hours, not patch by patch: your settings give one cost per patch (for Patch now) and none for a routine patch.</p>
+  <div class="caphead"><h2>Your capacity</h2><p class="lede" id="cap-lede"></p></div>
+  <!-- A) Strategy -->
+  <section class="strategy" aria-labelledby="strat-h">
+    <div class="sthead"><h3 id="strat-h">Strategy</h3>
+      <div class="lens" role="radiogroup" aria-label="Strategy lens">
+        <label><input type="radio" name="lens" value="cost"><span>Lower cost</span></label>
+        <label><input type="radio" name="lens" value="risk"><span>Lower risk</span></label>
+        <label><input type="radio" name="lens" value="target"><span>Hit a target</span></label>
+      </div></div>
+    <div class="objectives" id="lens-target" hidden>
+      <label>Fix exploited vulnerabilities within <input id="o-days" type="number" min="1" max="90" step="1" aria-label="Days to fix exploited vulnerabilities"> days</label>
+      <label>Catch at least <input id="o-pct" type="number" min="1" max="100" step="1" aria-label="Share of later-exploited vulnerabilities to catch"> % of vulnerabilities that later get exploited</label>
+    </div>
+    <div class="rec" id="rec" role="status"></div>
+    <div class="kpis" id="rec-kpis"></div>
+    <details class="more" id="strat-more"><summary>More details</summary><div id="strat-detail"></div></details>
+  </section>
+  <!-- B) Your team -->
+  <section aria-labelledby="team-h"><h3 id="team-h" class="sh">Your team</h3>
+    <div class="tiles" id="team-tiles">
+      <div class="tile"><div class="k">Team</div>
+        <div class="v"><input id="t-n" type="number" min="0" max="200" step="1" aria-label="Engineers who patch"><span class="u">×</span><input id="t-h" type="number" min="0" max="744" step="1" aria-label="Patching hours each"><span class="u" id="t-h-u">h</span></div>
+        <p id="tile-team"></p></div>
+      <div class="tile"><div class="k">Planned maintenance</div>
+        <div class="v"><input id="t-rh" type="number" min="0" max="20000" step="1" aria-label="Planned maintenance hours a month"><span class="u">h</span></div>
+        <p id="tile-pm"></p></div>
+      <div class="tile"><div class="k"><span>Interruptions your team can absorb</span><span id="tile-int-i"></span></div>
+        <div class="v"><input id="d-n" type="number" min="0" max="500" step="1" aria-label="Interruptions your team can absorb"><span class="u" id="d-n-u">a month</span></div>
+        <p id="tile-int"></p></div>
+      <div class="tile"><div class="k">Exploited deadline</div>
+        <div class="v"><input id="g-n" type="number" min="1" max="90" step="1" aria-label="Days to fix exploited vulnerabilities"><span class="u">days</span></div>
+        <p>Or CISA's date, if earlier. Always interrupts.</p></div>
+    </div>
+    <details class="more"><summary>More settings</summary>
+      <div class="settings2">
+        <fieldset><legend>Interruptions your team can absorb</legend>
+          <label class="radio"><input type="radio" name="pmode" value="team"> what your team's hours leave after planned maintenance</label>
+          <label class="radio"><input type="radio" name="pmode" value="direct"> a number you choose</label>
+          <div class="inl" id="m-direct"><label for="d-per">Counted</label><select id="d-per" aria-label="Interruptions per"><option value="month">a month</option><option value="day">a working day</option></select></div>
+          <p class="derived" id="derived" role="status"></p></fieldset>
+        <div>
+          <div class="inl"><label for="t-per">Patching hours counted</label><select id="t-per" aria-label="Hours per"><option value="month">a month</option><option value="day">a working day</option></select></div>
+          <div class="ctl"><label for="hrs">Hours per interruption <output id="hrsv"></output></label><input id="hrs" type="range" min="2" max="40" step="1"></div>
+          <div class="ctl"><label for="rate">Cost per engineer-hour <output id="ratev"></output></label><input id="rate" type="range" min="50" max="300" step="5"></div>
+          <div class="ctl"><label for="cmax">Most patches shown as "Needs your decision" <output id="cmaxv"></output></label><input id="cmax" type="range" min="0" max="10" step="1"></div>
+        </div>
+      </div>
       <div class="btns"><button id="copy-settings" type="button" class="yes">Copy settings line</button><button id="reset" type="button">Back to the 08:00 settings</button></div>
       <p class="note" id="cap-msg" role="status"></p>
-      <details><summary>Make it permanent for the 08:00 run</summary><p class="note">Copy settings line copies these lines for <code>company/settings.toml</code>. In the file the Patch-now limit is still called <code>emergency_patches_per_month</code>. Paste the first four lines over the same keys near the top of the file and the <code>[console]</code> lines at the end, then review and commit the change as usual. The next morning's brief uses them. The Company tab's export can also write them for you.</p><pre class="mail" id="settings-line"></pre></details>
-    </div>
-    <div><h3>Your patching month</h3><div class="res" id="res-month"></div><h3 style="margin-top:16px">Today's plan</h3><div class="res" id="res"></div>
-      <h3 style="margin-top:16px">Strategic options <span class="tag m">Measured, September replay</span></h3><div id="strat"></div></div>
-  </div>
+      <p class="note">To make it permanent: paste the lines into <code>company/settings.toml</code> (the interruptions are <code>emergency_patches_per_month</code> there), or use the Company tab's export. The next brief uses them.</p><pre class="mail" id="settings-line"></pre>
+    </details>
+  </section>
+  <section aria-labelledby="tm-h"><h3 id="tm-h" class="sh">This month</h3><div id="this-month"></div></section>
+  <details class="more" id="sept-more"><summary>More details: September comparison and today's plan</summary>
+    <div id="strat"></div>
+    <h3 class="sh">Today's plan</h3><div class="res" id="res"></div>
+    <h3 class="sh">Your patching month</h3><div class="res" id="res-month"></div>
+  </details>
 </div>
 <!-- ============================== IMPACT ============================== -->
 <div role="tabpanel" id="panel-impact" aria-labelledby="tab-impact" tabindex="0" hidden>
@@ -323,7 +400,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 <!-- ============================== PREDICTIVE AI (Phase 3b: native rebuild of the research app's views) ============================== -->
 <div role="tabpanel" id="panel-explorer" aria-labelledby="tab-explorer" tabindex="0" hidden>
   <h2>Our predictive AI</h2>
-  <p class="note">The model that ranks every new vulnerability by its chance of being added to CISA KEV, using only what is known on publication day. These views use this morning's saved scores and the model's saved test results; nothing is re-scored in your browser, and your capacity comes from Your capacity. <span id="pa-fresh"></span></p>
+  <p class="note">Ranks every new vulnerability by its chance of being exploited (added to CISA KEV), from publication-day data. <button type="button" class="info" data-info="These views use this morning's saved scores and the model's saved test results; nothing is re-scored in the page. Tiers follow Your capacity." aria-label="About these views">ⓘ</button> <span id="pa-fresh"></span></p>
   <div class="subtabs" role="tablist" aria-label="Predictive AI views" id="pa-tabs">
     <button role="tab" id="pa-t-feed" aria-controls="pa-feed" type="button">This morning's ranking</button>
     <button role="tab" id="pa-t-card" aria-controls="pa-card" type="button">One vulnerability</button>
@@ -351,7 +428,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 <!-- ============================== COMPANY ============================== -->
 <div role="tabpanel" id="panel-company" aria-labelledby="tab-company" tabindex="0" hidden>
   <h2>Company configuration</h2>
-  <p class="note"><b>Edits here are a draft, kept in this browser.</b> The AI analyst reads only the reviewed files in the project's <code>company/</code> folder (<code>assets.csv</code>, <code>settings.toml</code>, <code>team.csv</code>, <code>aliases.csv</code>). The declared asset list is the most important input: a product that is not on it is invisible to the AI analyst, so treat it as a reviewed, versioned file, changed through your normal change process.</p>
+  <p class="note"><b>A draft until you export it.</b> A product not on the asset list is invisible to the AI analyst. <button type="button" class="info" data-info="Edits are kept in this browser. The AI analyst reads only the reviewed files in the project's company/ folder (assets.csv, settings.toml, team.csv, aliases.csv): treat the asset list as a reviewed, versioned file, changed through your normal change process." aria-label="How company files are used">ⓘ</button></p>
   <details><summary>How to apply an export</summary><ol class="note">
     <li>Fix every red message below; then <b>Export configuration</b> saves a .zip with the four files.</li>
     <li>Unzip it into the project's <code>company/</code> folder, replacing the files.</li>
@@ -363,14 +440,14 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
     <div id="co-assets"></div><div class="btns"><button type="button" id="add-asset">Add an asset</button></div></section>
   <section><h3 id="co-th">Team: who receives decisions</h3><div id="co-team"></div><div class="btns"><button type="button" id="add-member">Add a person</button></div></section>
   <section><h3>Export</h3>
-    <label class="chk"><input type="checkbox" id="co-pol"><span>Also write Your capacity settings into settings.toml (<span id="co-pol-d"></span>). Off: the Patch-now limit, hours, cost and the target for exploited vulnerabilities stay as they are.</span></label>
+    <label class="chk"><input type="checkbox" id="co-pol"><span>Also write Your capacity settings into settings.toml (<span id="co-pol-d"></span>). Off: interruptions, hours, cost and the exploited deadline stay as they are.</span></label>
     <div class="btns"><button type="button" class="yes" id="co-export">Export configuration (.zip)</button><button type="button" id="co-discard">Discard the draft</button></div>
     <p class="note" id="co-ex-msg" role="status"></p></section>
   <datalist id="vl-vendors"></datalist><datalist id="vl-products"></datalist><datalist id="vl-teams"></datalist>
 </div>
 <!-- ============================== EVIDENCE & TRUST ============================== -->
 <div role="tabpanel" id="panel-evaluation" aria-labelledby="tab-evaluation" tabindex="0" hidden>
-  <h2>Evidence &amp; trust</h2>
+  <h2>Proof</h2>
   <p class="note">What a month of testing on real September 2026 vulnerabilities showed, and how the AI analyst is kept in its lane.</p>
   <div class="blocks">
     <div class="scard"><h3>What it gets right</h3><ul id="ev-right"></ul></div>
@@ -486,7 +563,7 @@ function policyCapacity(m, o) {
     const hm = m.tPer === 'day' ? m.tH * o.wdMonth : m.tH, all = m.tN * hm, left = Math.max(0, all - (m.tRH || 0));
     const cap = m.hrs > 0 ? Math.floor(left / m.hrs + 1e-9) : 0;
     return {capacity: cap, detail: m.tN + ' engineers × ' + f(hm) + ' patching hours a month' + (m.tPer === 'day' ? ' (' + m.tH + ' h a working day × ' + o.wdMonth + ' working days)' : '')
-      + ' = ' + f(all) + ' h; minus ' + f(m.tRH || 0) + ' h for the routine monthly cycle = ' + f(left) + ' h ÷ ' + m.hrs + ' h per Patch-now patch = ' + f(m.hrs > 0 ? left / m.hrs : 0) + ', rounded down: ' + cap + ' a month'};
+      + ' = ' + f(all) + ' h; minus ' + f(m.tRH || 0) + ' h for planned maintenance = ' + f(left) + ' h ÷ ' + m.hrs + ' h per interruption = ' + f(m.hrs > 0 ? left / m.hrs : 0) + ', rounded down: ' + cap + ' a month'};
   }
   if (m.dPer === 'day') { const cap = o.used + m.dN * o.daysLeft;
     return {capacity: cap, detail: m.dN + ' a working day × ' + o.daysLeft + ' working days left + ' + o.used + ' used = ' + cap + ' this month (about ' + m.dN * o.wdMonth + ' in a full month)'}; }
@@ -522,17 +599,84 @@ function policyPlan(cut, kev, decidedBefore, cisoMax) {
 function deadlineRows(todayItems, decs, today, dueDays) {
   const days = d => Math.round((new Date(d + 'T12:00:00Z') - new Date(today + 'T12:00:00Z')) / 864e5), out = [];
   for (const i of todayItems.filter(i => i.kind !== 'disagreement'))
-    out.push({what: i.label, team: i.team || '', due: i.due, days: days(i.due), rule: i.section === 'KEV' ? 'Exploited: your target or CISA due date' : 'Patch now: ' + dueDays + ' days',
+    out.push({what: i.label, team: i.team || '', due: i.due, days: days(i.due), rule: i.section === 'KEV' ? 'Exploited: your deadline or CISA due date' : 'Urgent: ' + dueDays + ' days',
               status: i.decision === 'approved' ? 'Approved' : i.decision === 'rejected' ? 'Risk accepted until ' + i.expiry : 'Waiting for your decision', overdue: days(i.due) < 0, src: 'today'});
   for (const d of decs.filter(d => d && (d.kind === 'patch' || d.kind === 'kev') && d.brief_id < today)) {
     if (d.decision === 'approved') { const due = d.due || plusDays(d.brief_id, dueDays);
-      out.push({what: d.label || d.key, team: d.owner_team || '', due, days: days(due), rule: d.kind === 'kev' || /^Exploited/.test(d.label || '') ? 'CISA KEV due date' : 'Patch now: ' + dueDays + ' days',
+      out.push({what: d.label || d.key, team: d.owner_team || '', due, days: days(due), rule: d.kind === 'kev' || /^Exploited/.test(d.label || '') ? 'CISA KEV due date' : 'Urgent: ' + dueDays + ' days',
                 status: days(due) < 0 ? 'Due date passed: confirm with the owner team that it was patched' : 'Approved on ' + d.brief_id, overdue: days(due) < 0, src: 'earlier'}); }
     else if (d.decision === 'rejected' && d.expiry)
       out.push({what: d.label || d.key, team: d.owner_team || '', due: d.expiry, days: days(d.expiry), rule: 'Risk acceptance ends',
                 status: days(d.expiry) < 0 ? 'Expired: decide again' : 'Risk accepted on ' + d.brief_id, overdue: days(d.expiry) < 0, src: 'earlier'});
   }
   return out.sort((a, b) => (b.overdue - a.overdue) || String(a.due).localeCompare(String(b.due)));
+}
+
+/* ---- Strategy (Phase 4a, 2026-12-05): ONE recommendation for the lens the CISO picks. Re-framing only: the plan's
+   mechanics (recut, policyPlan, kevPlan) are unchanged. One queue: the team's monthly hours = planned maintenance +
+   interruptions (exploited ones always, within the deadline; predicted ones up to "interruptions your team can absorb").
+   Sources, and nothing else:
+   - Company level: the September 2026 replay (eval/impact_detail.json, by_capacity[c].kev_first_recheck = exploited fixed
+     within the deadline + 90-day KEV re-check, predicted within c a month; descriptive, a design change after the
+     evaluation). patches = interruptions in September (exploited + predicted), one per system and day.
+   - Worldwide: the predictive AI's held-out history curve (eval/p1_history.json, curve[k] = % of later-exploited
+     vulnerabilities caught with the top k of ALL new vulnerabilities a month). It ranks every vulnerability published,
+     not this company's systems, so it is never turned into a number of interruptions here: it is quoted as a worldwide,
+     relative figure only (see the Predictive AI tab: the same rule).
+   o = {rows: [{patches, predicted, caught, caughtX}] indexed by c = 0..max, n8, n8X, fixes: [{asset_id, date}] (exploited
+        fixes in September), curve, cvesPerMonth, cap, hrs, rate, teamH, plannedH, days, pct, lens} */
+function histAt(curve, k) {                          // linear interpolation on the worldwide curve (null outside it)
+  const c = curve || [];
+  if (!c.length || k < c[0].k || k > c[c.length - 1].k) return null;
+  for (let i = 1; i < c.length; i++) if (k <= c[i].k) { const a = c[i - 1], b = c[i]; return a.model + (b.model - a.model) * (k - a.k) / (b.k - a.k); }
+  return c[0].model;
+}
+function histK(curve, pct) {                         // smallest worldwide list size a month that reaches pct (null if never)
+  const c = curve || [];
+  if (!c.length) return null;
+  if (c[0].model >= pct) return c[0].k;
+  for (let i = 1; i < c.length; i++) if (c[i].model >= pct) { const a = c[i - 1], b = c[i]; return Math.ceil(a.k + (b.k - a.k) * (pct - a.model) / (b.model - a.model)); }
+  return null;
+}
+function peakFixes(fixes, days) {                    // most exploited fixes due inside any `days`-day window
+  const d = (fixes || []).map(f => Date.parse(f.date + 'T12:00:00Z')).sort((a, b) => a - b);
+  let best = 0;
+  for (let i = 0; i < d.length; i++) { let j = i; while (j + 1 < d.length && d[j + 1] - d[i] < days * 864e5) j++; best = Math.max(best, j - i + 1); }
+  return best;
+}
+function strategyModel(o) {
+  const max = o.rows.length - 1, clamp = c => Math.max(0, Math.min(c, max)), R = c => o.rows[clamp(c)];
+  const usdOf = n => n * o.hrs * o.rate, cur = clamp(o.cap), now = R(cur);
+  const freeH = Math.max(0, o.teamH - o.plannedH);              // hours a month not reserved for planned maintenance
+  const at = c => { const r = R(c); return {c: clamp(c), patches: r.patches, predicted: r.predicted, caught: r.caught, caughtX: r.caughtX,
+    usd: usdOf(r.patches), hours: r.patches * o.hrs, exploited: r.patches - r.predicted}; };
+  const exploited = R(0).patches;                               // at 0 interruptions every September fix is an exploited one
+  const peak = peakFixes(o.fixes, o.days);
+  const k110 = histAt(o.curve, 110), k220 = histAt(o.curve, 220);
+  const world = {doubling: k110 != null && k220 != null ? {from: k110, to: k220, points: k220 - k110, rel: (k220 - k110) / k110} : null,
+                 k: histK(o.curve, o.pct), maxK: o.curve && o.curve.length ? o.curve[o.curve.length - 1] : null};
+  if (world.k != null && o.cvesPerMonth) world.share = world.k / o.cvesPerMonth;
+  let rec;
+  if (o.lens === 'risk') {
+    let c = cur + 1;
+    while (c <= max && R(c).predicted <= now.predicted) c++;
+    if (c > max) rec = {kind: 'keep', to: cur, why: 'nomore'};
+    else { while (c + 1 <= max && R(c + 1).predicted > R(c).predicted) c++;   // up to where one more interruption buys nothing
+      rec = {kind: 'raise', to: c, extraUsd: usdOf(R(c).patches - now.patches), morePredicted: R(c).predicted - now.predicted}; }
+  } else if (o.lens === 'target') {
+    const ok = c => o.n8 > 0 && 100 * R(c).caught / o.n8 >= o.pct;
+    let to = cur;
+    if (!ok(cur)) { to = -1; for (let c = cur + 1; c <= max; c++) if (ok(c)) { to = c; break; } }
+    const reach = to >= 0, c = reach ? to : cur, need = R(c).patches * o.hrs;
+    rec = {kind: reach ? (c === cur ? 'keep' : 'raise') : 'unreachable', to: c, catchMet: reach, best: Math.max(...o.rows.map(r => r.caught)),
+           needH: need, freeH, shortH: Math.max(0, need - freeH), extraUsd: usdOf(R(c).patches - now.patches)};
+  } else {
+    let L = cur;
+    for (let c = 0; c < cur; c++) if (R(c).caught >= now.caught && R(c).caughtX >= now.caughtX) { L = c; break; }
+    rec = L < cur ? {kind: 'lower', to: L, saveUsd: usdOf(now.patches - R(L).patches)} : {kind: 'keep', to: cur, why: 'cheapest'};
+  }
+  return {lens: o.lens || 'cost', cur: at(cur), rec: {...rec, row: at(rec.to)}, exploited, exploitedH: exploited * o.hrs, peak, peakH: peak * o.hrs,
+          freeH, n8: o.n8, n8X: o.n8X, world, clamped: o.cap > max};
 }
 
 /* ---- Company configuration (step 3): an edited DRAFT exported in the exact formats analyst/profile.py reads ---- */
@@ -666,7 +810,7 @@ function boardReport(r) {
   const sum = f => bs.reduce((a, b) => a + (f(b) || 0), 0), maxM = Math.max(1, ...bs.map(b => b.counts.matched || 0));
   const monthName = new Date(r.month + '-15T12:00:00Z').toLocaleString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
   const figs = [['Mornings briefed', bs.length], ['New CVEs', n(sum(b => b.counts.new_cves))], ['On your systems', n(sum(b => b.counts.matched))],
-    ['Patch now recommended', n(sum(b => b.capacity.patch_now))], ['Patches approved', appr.length], ['Risks accepted', acc.length],
+    ['Urgent recommended', n(sum(b => b.capacity.patch_now))], ['Patches approved', appr.length], ['Risks accepted', acc.length],
     ['Exploited CVEs on your assets', kev.size], ['Engineer time approved', n(appr.length * r.hours) + ' h · ' + usd(appr.length * r.hours * r.rate)],
     ['AI analyst cost', usd(bs.length * r.costPerBrief)]];
   const table = (head, rows) => rows.length ? '<table><thead><tr>' + head.map(h => '<th>' + e(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(x => '<tr>' + x.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>' : '<p class="none">None.</p>';
@@ -678,14 +822,14 @@ function boardReport(r) {
     + '<h1>' + e(r.company) + ': vulnerability patching, ' + e(monthName) + '</h1><p class="sub">Board report from the CISO Console, made ' + e(r.made) + '. ' + (r.demo ? 'Fictional demo hospital; CVEs and CISA KEV data are real. ' : '')
     + 'The AI analyst recommends; people decided everything listed here.' + (r.replay ? ' Replayed mornings record no approvals, so approvals and risks show only decisions made in this browser.' : '') + '</p>'
     + '<div class="figs">' + figs.map(([a, v]) => '<div>' + e(a) + '<b>' + e(v) + '</b></div>').join('') + '</div>'
-    + '<h2>Month trend</h2>' + table(['Brief', 'New CVEs', 'On your systems', '', 'At patch-now level', 'Patch now'], bs.map(b => [e(b.brief_id), n(b.counts.new_cves), n(b.counts.matched),
+    + '<h2>Month trend</h2>' + table(['Brief', 'New CVEs', 'On your systems', '', 'At urgent level', 'Urgent'], bs.map(b => [e(b.brief_id), n(b.counts.new_cves), n(b.counts.matched),
         '<span class="bar" style="width:' + Math.round(120 * (b.counts.matched || 0) / maxM) + 'px"></span>', n(b.capacity.emergency_level), n(b.capacity.patch_now)]))
     + '<h2>Patches approved</h2>' + table(['Brief', 'Patch', 'Owner', 'Due', 'By'], appr.map(d => [e(d.brief_id), e(d.label), e(d.owner_team || ''), e(d.due || ''), e(d.decided_by || '')]))
     + '<p class="sub">Done or not: the console does not track completion. Confirm with the owner teams.</p>'
     + '<h2>Risks accepted</h2>' + table(['Brief', 'What', 'Reason', 'By', 'Until'], acc.map(d => [e(d.brief_id), e(d.label), e(d.reason), e(d.decided_by || ''), e(d.expiry)]))
     + '<h2>Exploited (CISA KEV) CVEs on your assets</h2>' + table(['CVE', 'Asset', 'In KEV since', 'CISA due date', 'First seen', 'Decision'], [...kev.values()].sort((a, b) => String(a.due).localeCompare(String(b.due)))
         .map(k => [e(k.cve_id), e(k.asset), e(k.added), e(k.due), e(k.first), e(decidedCve(k.cve_id))]))
-    + '<h2>Cost</h2><p>Approved Patch-now patches (ahead of the routine cycle): ' + appr.length + ' × ' + e(r.hours) + ' h × ' + usd(r.rate) + ' = <b>' + usd(appr.length * r.hours * r.rate) + '</b>. AI analyst: ' + bs.length + ' briefs × $' + e(r.costPerBrief) + ' (measured mean per brief) = <b>' + usd(bs.length * r.costPerBrief) + '</b>.</p>'
+    + '<h2>Cost</h2><p>Approved urgent patches (ahead of planned maintenance): ' + appr.length + ' × ' + e(r.hours) + ' h × ' + usd(r.rate) + ' = <b>' + usd(appr.length * r.hours * r.rate) + '</b>. AI analyst: ' + bs.length + ' briefs × $' + e(r.costPerBrief) + ' (measured mean per brief) = <b>' + usd(bs.length * r.costPerBrief) + '</b>.</p>'
     + '</div><\/body><\/html>';
 }
 
@@ -773,8 +917,8 @@ const num = n => Number(n).toLocaleString('en-US');
 const plural = (n, one, many) => num(n) + ' ' + (n === 1 ? one : (many || one + 's'));
 const ordinal = n => num(n) + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-const T = {"PATCH NOW": ["PN", "Patch now"], "CISO DECISION": ["CD", "Needs your decision"],
-           "NEXT CYCLE": ["NC", "Next patch cycle"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]};
+const T = {"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Needs your decision"],
+           "NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]};
 const COL = {"PATCH NOW": "var(--pn)", "CISO DECISION": "var(--cd)", "NEXT CYCLE": "var(--nc)"};
 /* Plain-language explanations: shown on hover or tap (focus), and listed under "Terms used". */
 const GL = {
@@ -783,7 +927,7 @@ const GL = {
   cve: ['CVE', 'Common Vulnerabilities and Exposures: the public ID of one security flaw, such as CVE-2026-81963. One vendor update often fixes several.'],
   cvss: ['CVSS', "Common Vulnerability Scoring System: the 0 to 10 severity score the publisher gives a flaw (9 to 10 critical, 7 to 8.9 high). Severity is not the same as being exploited."],
   pct: ['Risk percentile', "How this CVE's predicted chance of being added to CISA KEV ranks against a reference month of CVEs (July 2026). 99 means riskier than 99% of them. From our predictive AI."],
-  pn: ['Patch now', "Applied ahead of the routine monthly cycle, normally within 7 days. Exploited vulnerabilities on your systems always go here; our predictive AI may add only up to your Patch-now limit a month. Everything else waits for the routine monthly cycle."],
+  pn: ['Urgent', "Jumps the queue: fixed ahead of planned maintenance, normally within 7 days. Exploited vulnerabilities on your systems always do; our predictive AI may add only up to the interruptions your team can absorb each month. Everything else waits for planned maintenance."],
   watch: ['Watch', 'High enough to re-check every morning (new CISA KEV listing, rising EPSS), but not one to jump the queue.'],
   net: ['Safety net', 'CVEs on products not in your declared list that rank in the top 0.5% of risk: check you really do not run them.']
 };
@@ -792,18 +936,23 @@ const GL = {
 const term = k => '<span class="term" tabindex="0" data-tip="' + k + '" aria-describedby="gl-' + k + '">' + esc(GL[k][0]) + '</span>';
 document.getElementById('gl-defs').innerHTML = Object.entries(GL).map(([k, [t, d]]) => '<span id="gl-' + k + '">' + esc(d) + '</span>').join('');
 function showTip(el) { const k = el.dataset.tip, tip = document.getElementById('tip'); tip.innerHTML = '<b>' + esc(GL[k][0]) + '</b>' + esc(GL[k][1]); tip.hidden = false; tip.dataset.for = k; }
+/* ⓘ (Phase 4a): caveats, sources and method live here, not in the main flow. The text is escaped once, into the attribute. */
+const info = (text, label) => '<button type="button" class="info" data-info="' + esc(text) + '" aria-label="' + esc(label || 'More details') + ': ' + esc(text) + '">ⓘ</button>';
+function showInfo(el) { const tip = document.getElementById('tip'); tip.textContent = el.dataset.info; tip.hidden = false; tip.dataset.for = 'info'; }
 function hideTip() { document.getElementById('tip').hidden = true; }
-document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
-document.addEventListener('mouseout', e => { if (e.target.closest('.term')) hideTip(); });
-document.addEventListener('focusin', e => { const el = e.target.closest('.term'); if (el) showTip(el); else hideTip(); });
-document.addEventListener('focusout', e => { if (e.target.closest('.term')) hideTip(); });
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'), i = e.target.closest('button.info'); if (el) showTip(el); else if (i) showInfo(i); });
+document.addEventListener('mouseout', e => { if (e.target.closest('.term') || e.target.closest('button.info')) hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest('.term'), i = e.target.closest('button.info'); if (el) showTip(el); else if (i) showInfo(i); else hideTip(); });
+document.addEventListener('focusout', e => { if (e.target.closest('.term') || e.target.closest('button.info')) hideTip(); });
+document.addEventListener('click', e => { const i = e.target.closest('button.info'); if (i) { const tip = $('tip'); if (!tip.hidden && tip.textContent === i.dataset.info) hideTip(); else showInfo(i); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 let bi = D.briefs.length - 1, ctl = {}, cut = null, decisions = {}, db = null, shown = {WATCH: 25, MONITOR: 25};
 
 /* ---------- tabs: keyboard (arrows, Home, End), deep links (#today, #decisions ...) ---------- */
 const TABS = ['today', 'decisions', 'plan', 'policy', 'impact', 'company', 'explorer', 'evaluation'];
 function showTab(id, focus) {
-  if (id === 'evidence') id = 'evaluation';
+  if (id === 'evidence' || id === 'proof') id = 'evaluation';
+  if (id === 'dashboard') id = 'plan';
   if (id === 'capacity') id = 'policy';
   if (id === 'predictive') id = 'explorer';
   if (id === 'retrain') { id = 'explorer'; setTimeout(() => { paShow('hist'); renderPA(); const r = $('pa-retrain'); if (r) r.scrollIntoView({block: 'start'}); }, 0); }
@@ -890,7 +1039,8 @@ const CAP_LS = 'ciso-console-capacity-v2';         // v2 (Phase 3c): patching ho
 function ctlDefaults() {
   const s = B().settings, b = B().capacity.budget;
   const d = {mode: 'team', dN: b.capacity, dPer: 'month', tN: 4, tH: 70, tPer: 'month', tRH: (s.patch_cycle || {}).regular_hours_per_month ?? 210,
-             gN: (s.console || {}).exploited_target_days ?? (s.due_days || {}).patch_now ?? 7, cap: b.capacity, hrs: s.hours_per_patch, rate: s.cost_per_hour_usd, cmax: s.ciso_decision_max ?? 5};
+             gN: (s.console || {}).exploited_target_days ?? (s.due_days || {}).patch_now ?? 7, cap: b.capacity, hrs: s.hours_per_patch, rate: s.cost_per_hour_usd, cmax: s.ciso_decision_max ?? 5,
+             lens: 'cost', tPct: 50};   // Phase 4a: the strategy lens and the catch target (page only, not in settings.toml)
   if (policyCapacity(d, {used: 0, daysLeft: 1, wdMonth: 21}).capacity !== b.capacity) d.mode = 'direct';
   return d;
 }
@@ -899,7 +1049,8 @@ function saveCtl() { try { localStorage.setItem(CAP_LS, JSON.stringify(ctl)); } 
 function loadCtl() {
   let s = null; try { s = JSON.parse(localStorage.getItem(CAP_LS) || 'null'); } catch (e) {}
   /* storage unavailable (e.g. inside the Artifact) or a damaged value: silently the 08:00 settings, key by key */
-  const d = ctlDefaults(), ok = {mode: v => ['team', 'direct'].includes(v), dPer: v => ['month', 'day'].includes(v), tPer: v => ['month', 'day'].includes(v), gN: v => Number.isInteger(v) && v >= 1 && v <= 90};
+  const d = ctlDefaults(), ok = {mode: v => ['team', 'direct'].includes(v), dPer: v => ['month', 'day'].includes(v), tPer: v => ['month', 'day'].includes(v), gN: v => Number.isInteger(v) && v >= 1 && v <= 90,
+    lens: v => ['cost', 'risk', 'target'].includes(v), tPct: v => Number.isFinite(v) && v >= 1 && v <= 100};
   ctl = {...d};
   if (s && typeof s === 'object') for (const k of Object.keys(d)) {
     const v = s[k], good = ok[k] ? ok[k](v) : typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -907,15 +1058,28 @@ function loadCtl() {
   }
   syncCtl();
 }
-const CTL_IN = {hrs: 'hrs', rate: 'rate', cmax: 'cmax', dN: 'd-n', dPer: 'd-per', tN: 't-n', tH: 't-h', tPer: 't-per', tRH: 't-rh', gN: 'g-n'};
+const CTL_IN = {hrs: 'hrs', rate: 'rate', cmax: 'cmax', dN: 'd-n', dPer: 'd-per', tN: 't-n', tH: 't-h', tPer: 't-per', tRH: 't-rh', gN: 'g-n', tPct: 'o-pct'};
 function syncCtl() {
   for (const [k, id] of Object.entries(CTL_IN)) $(id).value = ctl[k];
   for (const r of document.querySelectorAll('input[name=pmode]')) r.checked = r.value === ctl.mode;
+  for (const r of document.querySelectorAll('input[name=lens]')) r.checked = r.value === ctl.lens;
+  $('o-days').value = ctl.gN;
   $('m-direct').hidden = ctl.mode !== 'direct';
+  $('lens-target').hidden = ctl.lens !== 'target';
 }
 for (const [k, id] of Object.entries(CTL_IN)) $(id).addEventListener('input', () => {
   const v = $(id).value; if ($(id).tagName === 'SELECT') ctl[k] = v; else if (v !== '' && Number(v) >= 0) ctl[k] = Number(v); else return; saveCtl(); render(); });
-for (const r of document.querySelectorAll('input[name=pmode]')) r.addEventListener('change', () => { ctl.mode = r.value; syncCtl(); saveCtl(); render(); });
+for (const r of document.querySelectorAll('input[name=pmode]')) r.addEventListener('change', () => { ctl.mode = r.value; if (r.value === 'direct') ctl.dN = ctl.cap; syncCtl(); saveCtl(); render(); });
+for (const r of document.querySelectorAll('input[name=lens]')) r.addEventListener('change', () => { ctl.lens = r.value; syncCtl(); saveCtl(); render(); });
+/* Edit in place (Phase 4a): typing a number of interruptions means "a number you choose"; the deadline has two inputs */
+$('d-n').addEventListener('input', () => { if ($('d-n').value !== '' && ctl.mode !== 'direct') { ctl.mode = 'direct'; ctl.dPer = ctl.dPer || 'month'; syncCtl(); saveCtl(); render(); } });
+$('o-days').addEventListener('input', () => { const v = Number($('o-days').value); if (Number.isInteger(v) && v >= 1 && v <= 90) { ctl.gN = v; $('g-n').value = v; saveCtl(); render(); } });
+$('g-n').addEventListener('input', () => { $('o-days').value = $('g-n').value; });
+document.addEventListener('click', e => {           // "Use N" on the recommendation: a number you choose, this visit (and saved in this browser)
+  const u = e.target.closest('button[data-use]'); if (!u) return;
+  ctl.mode = 'direct'; ctl.dPer = 'month'; ctl.dN = Number(u.dataset.use); syncCtl(); saveCtl(); render();
+  $('cap-msg').textContent = 'Interruptions set to ' + ctl.dN + ' a month for this plan. "Back to the 08:00 settings" undoes it.';
+});
 $('reset').addEventListener('click', () => { resetCtl(); render(); $('cap-msg').textContent = 'Back to the settings the 08:00 brief used.'; });
 $('copy-settings').addEventListener('click', () => copyText(settingsLine(), null, 'Settings copied. Paste them into company/settings.toml (see "Make it permanent for the 08:00 run").', 'cap-msg'));
 $('brief').addEventListener('change', () => { bi = Number($('brief').value); shown = {WATCH: 25, MONITOR: 25}; render(); });
@@ -964,7 +1128,7 @@ function items() {
       const lead = rowById(p.cves[0]), tk = ticketFor(p.asset_id);
       out.push({key: b.brief_id + '__patch__' + p.asset_id, kind: 'patch', section: t, asset_id: p.asset_id, team: lead.owner_team, patch: p,
                 due: b.due_pn, ticket_id: tk ? tk.ticket_id : null, cves: p.cves.concat(p.also),
-                label: (t === 'PATCH NOW' ? 'Patch now ' : 'Extra Patch-now patch ') + p.patch_id + ': ' + lead.asset + ' (' + p.asset_id + ')'});
+                label: (t === 'PATCH NOW' ? 'Urgent ' : 'Extra urgent patch ') + p.patch_id + ': ' + lead.asset + ' (' + p.asset_id + ')'});
     }
   for (const d of b.disagreements) {
     const r = b.rows.find(x => x.cve_id === d.cve_id) || b.rows.find(x => x.asset === d.asset) || {};
@@ -1012,27 +1176,27 @@ const VERB = {escalate: 'Suggests a higher tier', watch: 'Suggests Watch', hold:
 /* Outcome of a decision on a disagreement, written on the card: where the CVE is now and what it costs in slots */
 function outcomeText(i) {
   if (!i.decision) return '';
-  const c = i.d.cve_id, now = cut.tiers[c] || i.d.model_tier, slots = SLOTS.used + ' of ' + SLOTS.cap + ' Patch-now places used this month';
-  if (now === 'PATCH NOW') return (i.decision === 'agent' ? 'Added to your Patch now list, ' : 'Kept in Patch now, ') + slots + '.';
-  if (now === 'CISO DECISION') return (i.decision === 'agent' ? 'Moved to Needs your decision' : 'Kept in Needs your decision') + ': approve it there to use a Patch-now place (' + slots + ').';
-  const freed = i.decision === 'agent' && i.d.model_tier === 'PATCH NOW' ? '; its Patch-now place is free again (' + slots + ')' : ', no Patch-now place used';
+  const c = i.d.cve_id, now = cut.tiers[c] || i.d.model_tier, slots = SLOTS.used + ' of ' + SLOTS.cap + ' interruptions used this month';
+  if (now === 'PATCH NOW') return (i.decision === 'agent' ? 'Added to your Urgent list, ' : 'Kept in Urgent, ') + slots + '.';
+  if (now === 'CISO DECISION') return (i.decision === 'agent' ? 'Moved to Needs your decision' : 'Kept in Needs your decision') + ': approve it there to use an interruption (' + slots + ').';
+  const freed = i.decision === 'agent' && i.d.model_tier === 'PATCH NOW' ? '; its interruption is free again (' + slots + ')' : ', no interruption used';
   return (i.decision === 'agent' ? 'Moved to ' : 'Kept in ') + T[now][1] + (now === 'NEXT CYCLE' ? ' (' + B().capacity.next_cycle_date + ')' : '') + freed + '.';
 }
 function evCard(c) {
   const b = B(), r = rowById(c), sn = !r.cve_id ? b.safety_net.find(x => x.cve_id === c) : null, kv = (b.kev_on_assets || []).find(k => k.cve_id === c);
   const th = b.thresholds || {}, pnL = th.patch_now_percentile ?? 95.77, waL = th.watch_percentile ?? 81.0, tier = cut.tiers[c];
   const per = r.percentile ?? (sn && sn.percentile), d = b.disagreements.find(x => x.cve_id === c), ovr = overrides()[c];
-  const level = per == null ? '' : 'Risk percentile ' + pct(per) + (per >= pnL ? ': at patch-now level (' + pnL + ' or more).' : per >= waL ? ': Watch level (' + waL + ' to ' + pnL + ').' : ': below the Watch line (' + waL + ').');
+  const level = per == null ? '' : 'Risk percentile ' + pct(per) + (per >= pnL ? ': at urgent level (' + pnL + ' or more).' : per >= waL ? ': Watch level (' + waL + ' to ' + pnL + ').' : ': below the Watch line (' + waL + ').');
   const p = r.asset_id ? cut.patches.find(x => x.asset_id === r.asset_id) : null;
   const why = sn ? 'Not on your declared systems; listed because it is in the top 0.5% of risk this morning.'
-    : tier === 'PATCH NOW' ? ((cut.kevAssets || []).includes(r.asset_id) ? 'Same vendor update as an exploited vulnerability on this system: exploited never waits.' : 'It takes one of today\'s Patch-now places (today\'s limit: ' + cut.limit + ').')
-    : tier === 'CISO DECISION' ? 'Patch-now level, but today\'s Patch-now places are taken: approving it uses a place from later days.'
-    : tier === 'NEXT CYCLE' ? 'Patch-now level, beyond today\'s limit and your decision list: first in line for the routine cycle on ' + b.capacity.next_cycle_date + '.'
+    : tier === 'PATCH NOW' ? ((cut.kevAssets || []).includes(r.asset_id) ? 'Same vendor update as an exploited vulnerability on this system: fix within ' + plural(ctl.gN, 'day') + '.' : 'It takes one of today\'s interruptions (today\'s share: ' + cut.limit + ').')
+    : tier === 'CISO DECISION' ? 'Urgent level, but today\'s interruptions are taken: approving it uses one from later days.'
+    : tier === 'NEXT CYCLE' ? 'Urgent level, beyond today\'s share and your decision list: first in line for planned maintenance on ' + b.capacity.next_cycle_date + '.'
     : tier === 'WATCH' ? 'Re-checked every morning for a CISA KEV listing or a rising EPSS score.' : 'Low predicted risk: the regular monthly cycle fixes it.';
   const change = [];
-  if (!kv) change.push('A CISA KEV listing: it would go to Patch now (exploited never waits), whatever its score.');
+  if (!kv) change.push('A CISA KEV listing: it would become Urgent (exploited: fix within ' + plural(ctl.gN, 'day') + '), whatever its score.');
   if (sn) change.push('If you do run this product, add it in the Company tab so it is matched to your systems.');
-  else if (tier === 'CISO DECISION' || tier === 'NEXT CYCLE') change.push('A higher Patch-now limit (Your capacity), or approving it as an extra Patch-now patch.');
+  else if (tier === 'CISO DECISION' || tier === 'NEXT CYCLE') change.push('More interruptions your team can absorb (Your capacity), or approving it as an extra urgent patch.');
   else if (tier === 'PATCH NOW') change.push('You can reject it: you accept the risk until a date you set, with a reason.');
   else if (per != null && per < pnL) change.push('Its risk percentile is fixed at publication; for an earlier patch it needs a CISA listing, a rising EPSS score, or your own call.');
   if (d && !ovr) change.push('The AI analyst suggests ' + T[d.agent_tier][1] + ': choose "Move to ' + T[d.agent_tier][1] + '" in Decisions.');
@@ -1049,7 +1213,7 @@ function evCard(c) {
 }
 function kevCard(i) {
   const k = i.kev, b = B(), p = i.patch, late = k.due && k.due < b.brief_id;
-  const chip = '<span class="chip">Always now: does not count against your Patch-now limit</span>';
+  const chip = '<span class="chip">Exploited: fix within ' + plural(ctl.gN, 'day') + '. Outside your interruptions budget</span>';
   return '<div class="patch" style="--c:var(--pn)"><div><h3><span class="kevtag">Exploited</span> patch by ' + esc(k.patch_by || k.due || '–') + ' · ' + esc(nm(k.asset)) + '</h3>'
     + '<p class="note">Your target: ' + plural(ctl.gN, 'day') + (k.due ? ' · CISA due date ' + esc(k.due) : '') + '</p>'
     + '<p>' + chip + (late ? ' <b class="kevyes">CISA due date already passed</b>' : '') + ' · owner ' + esc(k.owner_team || '–') + '</p>'
@@ -1106,7 +1270,8 @@ function render() {
   const pc = policyCapacity({...ctl}, {used: bud.used_before, daysLeft: bud.business_days_left, wdMonth: workdaysInMonth(b.brief_id)});
   ctl.cap = pc.capacity;
   const gDefault = (b.settings.console || {}).exploited_target_days ?? (b.settings.due_days || {}).patch_now ?? 7;
-  $('derived').innerHTML = '<b>Patch-now limit: ' + pc.capacity + ' a month.</b> ' + esc(pc.detail);
+  $('derived').innerHTML = '<b>Interruptions your team can absorb: ' + pc.capacity + ' a month.</b> ' + esc(pc.detail);
+  if (document.activeElement !== $('d-n')) $('d-n').value = ctl.mode === 'team' ? pc.capacity : ctl.dN;
   const ov = overrides(), assetOf = Object.fromEntries(b.rows.map(r => [r.cve_id, r.asset_id]));
   const pol = policyPlan(recut(withOverrides(b.rows.map(r => ({cve_id: r.cve_id, asset_id: r.asset_id, emergency: r.emergency, tier: r.tier})), ov),
               {capacity: ctl.cap, used: bud.used_before, daysLeft: bud.business_days_left, cisoMax: ctl.cmax}), b.kev_on_assets, decidedBefore, ctl.cmax);
@@ -1119,10 +1284,12 @@ function render() {
   const nOv = Object.keys(ov).length;
   for (const id of ['plan-t', 'whatif-d', 'whatif-p']) {
     $(id).hidden = !changed && !nOv;
-    $(id).innerHTML = 'Plan at your capacity: Patch-now limit ' + ctl.cap + ' a month' + (ctl.hrs !== b.settings.hours_per_patch ? ', ' + ctl.hrs + ' h each' : '') + (ctl.gN !== gDefault ? ', exploited within ' + ctl.gN + ' days' : '')
+    $(id).innerHTML = 'Plan at your capacity: ' + plural(ctl.cap, 'interruption') + ' a month' + (ctl.hrs !== b.settings.hours_per_patch ? ', ' + ctl.hrs + ' h each' : '') + (ctl.gN !== gDefault ? ', exploited within ' + ctl.gN + ' days' : '')
       + (changed ? ' (the 08:00 brief was written for ' + bud.capacity + ')' : '') + (nOv ? '. ' + plural(nOv, 'vulnerability', 'vulnerabilities') + ' moved by your decisions on the AI analyst\'s advice' : '') + '. <a href="#policy">Your capacity</a>';
   }
-  document.querySelectorAll('.notes08').forEach(el => { el.textContent = 'Notes written at 08:00 for a Patch-now limit of ' + bud.capacity + ' a month, before exploited vulnerabilities stopped counting against it.'; });
+  document.querySelectorAll('.notes08').forEach(el => { el.innerHTML = info('Notes written at 08:00 for ' + plural(bud.capacity, 'interruption') + ' a month, before exploited vulnerabilities stopped counting against it. Numbers on the page follow Your capacity; the notes stay as written.', 'About these notes'); });
+  $('kev-note').innerHTML = 'Fix within ' + plural(ctl.gN, 'day') + ' (or CISA\'s date, if earlier), whatever the score. Outside your interruptions budget. '
+    + info('Every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV each morning, so a later listing is caught too. Design change after the September 2026 evaluation; replayed descriptively, to be confirmed on new months.', 'How exploited items are found');
   /* header, intro (public demo only) */
   $('company').textContent = b.settings.company || 'Demo hospital';
   $('mode').textContent = D.mode === 'demo' ? 'Public demo with saved data' : (b.provenance && b.provenance.replay ? 'Replay of a past morning' : 'Live');
@@ -1142,7 +1309,7 @@ function render() {
   SLOTS = {used: bud.used_before + todayUse, cap: ctl.cap};
 
   /* ===== TODAY ===== */
-  const urgent = todayUse + nExp;                           // exploited (always now) + predicted (within your Patch-now limit)
+  const urgent = todayUse + nExp;                           // exploited (always now) + predicted (within your interruption budget)
   $('news').textContent = num(b.counts.new_cves) + ' new CVEs ' + sinceWords(b) + ', ' + num(b.counts.matched) + ' on your systems, '
     + (urgent ? urgent + ' to patch now (' + nExp + ' exploited, ' + todayUse + ' predicted)' : 'nothing to patch now') + (cdLeft ? ', ' + cdLeft + ' more for your decision' : '') + '.';
   $('news-sub').innerHTML = 'Brief of ' + esc(b.as_of_local) + '. Each ' + term('cve') + ' is one published security flaw.';
@@ -1150,16 +1317,16 @@ function render() {
   $('kev-banner').innerHTML = kv == null ? '<p class="ok">The CISA KEV check was not available when this page was built.</p>'
     : kv.length ? '<div class="banner" role="region" aria-label="Already exploited"><h2>Already exploited: ' + plural(kv.length, 'CVE') + ' on your systems ' + (kv.length === 1 ? 'is' : 'are') + ' in ' + term('kev') + '</h2>'
       + '<ul>' + kv.map(k => '<li><b>' + esc(k.cve_id) + '</b> · ' + esc(k.asset) + ' · listed ' + esc(k.added) + (k.source === 'watch list' ? ' · from your watch list' : '') + (k.note ? ' · ' + esc(k.note) : '')
-        + (patchFor(k.asset_id) ? ' · fixed by patch ' + esc(patchFor(k.asset_id).patch_id) + ' (' + esc(T[patchFor(k.asset_id).tier][1]) + ')' : ' · Patch now: exploited never waits') + '</li>').join('')
+        + (patchFor(k.asset_id) ? ' · fixed by patch ' + esc(patchFor(k.asset_id).patch_id) + ' (' + esc(T[patchFor(k.asset_id).tier][1]) + ')' : ' · Urgent: fix within ' + plural(ctl.gN, 'day')) + '</li>').join('')
       + '</ul><p><a href="#decisions">Go to Decisions</a></p></div>'
     : '<p class="ok">No CVE on your systems (today\'s, on the watch list, or matched in the last 90 days) is in CISA KEV yet.</p>';
   const left = leftM;
   $('figs').innerHTML = [
     [num(b.counts.new_cves), 'new CVEs ' + sinceWords(b)],
     [num(b.counts.matched), 'on your declared systems'],
-    [nExp, 'exploited on your systems (always now)'],
-    [todayUse, 'predicted, within your Patch-now limit (today ' + cut.limit + ')' + (cdLeft ? ' · ' + cdLeft + ' more for your decision' : '')],
-    [left + ' of ' + ctl.cap, 'Patch-now places left this month after today · ' + plural(bud.business_days_left, 'working day') + ' left']
+    [nExp, 'exploited on your systems: fix within ' + plural(ctl.gN, 'day')],
+    [todayUse, 'urgent, predicted (today\'s share ' + cut.limit + ')' + (cdLeft ? ' · ' + cdLeft + ' more for your decision' : '')],
+    [left + ' of ' + ctl.cap, 'interruptions left this month · ' + plural(bud.business_days_left, 'working day') + ' left']
   ].map(([v, l]) => '<div class="fig1"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
   $('heads').innerHTML = b.headlines.map(h => '<li>' + esc(h) + '</li>').join('');
   $('chg').innerHTML = b.what_changed.map(c => '<li><b>' + esc(c.cve_id) + '</b>: ' + esc(c.change) + '</li>').join('') || '<li class="empty">Nothing changed on the watch list.</li>';
@@ -1179,19 +1346,19 @@ function render() {
 
   /* ===== DECISIONS ===== */
   if (!$('by').value) $('by').value = (() => { try { return localStorage.getItem('ciso-console-by') || ''; } catch (e) { return ''; } })() || defaultSigner();
-  $('store-line').innerHTML = (D.mode === 'demo' ? '<span class="demo-label">Demo</span> ' : '') + esc(storeNote);
+  $('store-line').innerHTML = (D.mode === 'demo' ? '<span class="demo-label">Demo</span> ' : '') + (db ? 'Saved with this Artifact' : 'Saved in this browser') + ' ' + info(storeNote, 'Where decisions are saved');
   const byKey = new Map(ITEMS.map(i => [i.key, i]));
-  $('kev-h').textContent = 'Exploited on your systems (always now): ' + plural(kevNew.length, 'patch', 'patches');
+  $('kev-h').textContent = 'Exploited on your systems: ' + plural(kevNew.length, 'patch', 'patches') + ', fix within ' + plural(ctl.gN, 'day');
   $('kev-items').innerHTML = ITEMS.filter(i => i.section === 'KEV').map(kevCard).join('') || '<p class="empty">No exploited CVE on your systems needs a decision.</p>';
   const cov = KP.filter(k => k.status === 'covered');
-  $('kev-covered').innerHTML = cov.length ? '<p class="note">Already in today\'s Patch-now plan: ' + cov.map(k => esc(k.cves.join(', ')) + ' (' + esc(k.asset) + ', patch ' + esc(k.patch_id) + ', CISA due ' + esc(k.due) + ')').join('; ') + '.</p>' : '';
+  $('kev-covered').innerHTML = cov.length ? '<p class="note">Already in today\'s urgent plan: ' + cov.map(k => esc(k.cves.join(', ')) + ' (' + esc(k.asset) + ', patch ' + esc(k.patch_id) + ', CISA due ' + esc(k.due) + ')').join('; ') + '.</p>' : '';
   const merged = new Set(kevNew.filter(k => k.patch_id).map(k => k.asset_id));
   for (const [t, id] of [['PATCH NOW', 'pn'], ['CISO DECISION', 'cd'], ['NEXT CYCLE', 'nc']]) {
     const ps = cut.patches.filter(p => p.tier === t && !merged.has(p.asset_id));
-    $(id + '-h').innerHTML = (t === 'NEXT CYCLE' ? 'Next patch cycle (' + esc(cap.next_cycle_date) + '), prioritised' : t === 'PATCH NOW' ? term('pn') + ', predicted (within your Patch-now limit)' : 'Needs your decision') + ': ' + plural(ps.length, 'patch', 'patches');
+    $(id + '-h').innerHTML = (t === 'NEXT CYCLE' ? 'Planned maintenance (' + esc(cap.next_cycle_date) + '), prioritised' : t === 'PATCH NOW' ? term('pn') + ', predicted (within your interruptions)' : 'Needs your decision') + ': ' + plural(ps.length, 'patch', 'patches');
     $(id).innerHTML = ps.map(p => patchCard(p, t, byKey.get(b.brief_id + '__patch__' + p.asset_id))).join('') || '<p class="empty">None today.</p>';
   }
-  $('cd-note').textContent = 'At patch-now level, but beyond today\'s Patch-now limit (at most ' + ctl.cmax + ' shown). Approve one as an extra Patch-now patch, or it goes first into the ' + cap.next_cycle_date + ' routine cycle.';
+  $('cd-note').textContent = 'Urgent level, beyond today\'s interruptions (at most ' + ctl.cmax + ' shown). Approve as an extra urgent patch, or it goes first into planned maintenance on ' + cap.next_cycle_date + '.';
   $('dis').innerHTML = ITEMS.filter(i => i.kind === 'disagreement').map(i => {
     const d = i.d;
     return '<div class="dis"><h3>' + esc(d.cve_id) + askBtn(d.cve_id) + ' · ' + esc(d.asset) + '</h3>' + evAfter(d.cve_id) + '<p class="views">AI analyst suggests: <b>' + esc(T[d.agent_tier][1]) + '</b> · Predictive AI says: <b>' + esc(T[d.model_tier][1]) + '</b></p>'
@@ -1242,30 +1409,28 @@ function render() {
   /* trust markers (from the September evaluation) next to each recommendation type */
   const EV = D.evidence, IM = D.impact;
   $('tr-kev').innerHTML = '<b>Trust:</b> a lookup in CISA\'s catalog at the brief time, not a prediction. If it says exploited, it is.';
-  $('tr-pn').innerHTML = EV && EV.positives ? '<b>Trust:</b> in September our predictive AI put ' + Math.round(EV.recall_emergency * EV.positives) + ' of ' + EV.positives + ' later-exploited vulnerabilities on your systems at patch-now level, none before CISA listed them.' + (IM ? ' Context: 7 of the 8 were listed by CISA on the day they were published or the next, so no prediction could get ahead of them; with the same limit of 4 the CVSS 9+ rule did as well or better (Impact tab).' : '') : '';
+  $('tr-pn').innerHTML = EV && EV.positives ? '<b>Trust:</b> in September our predictive AI put ' + Math.round(EV.recall_emergency * EV.positives) + ' of ' + EV.positives + ' later-exploited vulnerabilities on your systems at urgent level, none before CISA listed them.' + (IM ? ' Context: 7 of the 8 were listed by CISA on the day they were published or the next, so no prediction could get ahead of them; with the same limit of 4 the CVSS 9+ rule did as well or better (Impact tab).' : '') : '';
   $('tr-dis').innerHTML = EV ? '<b>Trust, and why you decide:</b> AI analyst suggestions to move a vulnerability up: ' + EV.promotions.right + ' of ' + EV.promotions.n + ' right in testing (all leaned on the publisher\'s own severity score). Demotions: ' + EV.demotions.right + ' of ' + EV.demotions.n + ' right, but that is about the base rate'
     + (IM && IM.base_rate_watch_monitor_not_kev ? ' (' + (100 * IM.base_rate_watch_monitor_not_kev.share).toFixed(2) + '% of Watch and Monitor CVEs never reach CISA KEV)' : '') + ', so it shows little skill. That is why every disagreement waits for you.' : '';
 
   /* ===== PATCH PLAN ===== */
   const monthName = new Date(b.brief_id + 'T12:00:00Z').toLocaleString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-  $('month-h').textContent = 'Patch-now limit, ' + monthName + ': ' + ctl.cap + ' predicted a month · exploited ones always now';
+  $('month-h').textContent = 'Interruptions, ' + monthName + ': ' + ctl.cap + ' predicted a month · exploited: fix within ' + plural(ctl.gN, 'day');
   const seg = (n, c) => n > 0 && ctl.cap > 0 ? '<span style="width:' + (100 * Math.min(n, ctl.cap) / ctl.cap) + '%;background:' + c + '"></span>' : '';
   $('month').innerHTML = '<div class="mbar" role="img" aria-label="' + bud.used_before + ' used before today, ' + todayUse + ' planned today, ' + leftM + ' left">' + seg(bud.used_before, 'var(--mute)') + seg(todayUse, 'var(--pn)') + seg(leftM, 'var(--ok)') + '</div>'
     + '<div class="mlegend"><span><i style="background:var(--mute)"></i>Used before today: ' + bud.used_before + '</span><span><i style="background:var(--pn)"></i>Planned today: ' + todayUse + '</span><span><i style="background:var(--ok)"></i>Left after today: ' + leftM + '</span></div>'
-    + '<div class="res"><div><span>Exploited on your systems (always now)</span><b>' + plural(nExp, 'patch', 'patches') + ' today · not counted against the limit</b></div><div><span>Predicted (within your Patch-now limit)</span><b>' + todayUse + ' today · ' + (bud.used_before + todayUse) + ' of ' + ctl.cap + ' this month</b></div></div>'
-    + '<p class="note">Today\'s limit for predicted patches is ' + plural(cut.limit, 'patch', 'patches') + ': the ' + cut.remaining + ' left this month spread over ' + plural(bud.business_days_left, 'working day') + ' (today included), rounded up. '
-    + (cdLeft ? plural(cdLeft, 'more patch', 'more patches') + ' wait for your decision; each one you approve uses capacity from later days. ' : '')
-    + '</p>'
-    + (b.provenance && b.provenance.replay ? '<p class="note"><b>Replay:</b> no approvals were recorded, so capacity used shows 0.</p>' : '');
+    + '<div class="res"><div><span>Exploited on your systems: fix within ' + plural(ctl.gN, 'day') + '</span><b>' + plural(nExp, 'patch', 'patches') + ' today · outside the budget</b></div><div><span>Urgent, predicted (within your interruptions)</span><b>' + todayUse + ' today · ' + (bud.used_before + todayUse) + ' of ' + ctl.cap + ' this month</b></div></div>'
+    + '<p class="note">Today\'s share: ' + plural(cut.limit, 'interruption') + (cdLeft ? ' · ' + plural(cdLeft, 'more patch', 'more patches') + ' wait for your decision' : '') + ' '
+    + info('The ' + cut.remaining + ' interruptions left this month, spread over ' + plural(bud.business_days_left, 'working day') + ' (today included), rounded up. Each extra patch you approve uses capacity from later days.' + (b.provenance && b.provenance.replay ? ' Replay: no approvals were recorded, so capacity used shows 0.' : ''), 'How today\'s share is set') + '</p>';
   const dl0 = deadlineRows(ITEMS, Object.values(decisions), b.brief_id, (b.settings.due_days || {}).patch_now || 7);
   $('dead').innerHTML = dl0.length ? '<thead><tr><th>Due</th><th class="r">Days left</th><th>What</th><th>Owner</th><th>Rule</th><th>Status</th></tr></thead><tbody>'
     + dl0.map(r => '<tr><td data-l="Due">' + esc(r.due || '–') + '</td><td class="r" data-l="Days left">' + (r.overdue ? '<span class="over">' + (-r.days) + ' overdue</span>' : r.days) + '</td><td class="long" data-l="What"><span>' + esc(r.what) + (r.src === 'earlier' ? ' <small class="note">(earlier brief)</small>' : '') + '</span></td><td data-l="Owner">' + esc(r.team || '–')
       + '</td><td data-l="Rule">' + esc(r.rule) + '</td><td data-l="Status">' + (r.overdue ? '<span class="over">' + esc(r.status) + '</span>' : esc(r.status)) + '</td></tr>').join('') + '</tbody>'
-    : '<tbody><tr><td class="empty">Nothing due: no Patch-now or exploited item today, and no earlier decision with a date.</td></tr></tbody>';
+    : '<tbody><tr><td class="empty">Nothing due: no urgent or exploited item today, and no earlier decision with a date.</td></tr></tbody>';
   const dd = b.settings.due_days || {};
   $('rules').innerHTML = [['Exploited (CISA KEV)', 'brief date + your target (' + plural(ctl.gN, 'day') + '), or CISA\'s due date if that is earlier (CISA\'s date is usually 3 weeks after listing; US federal agencies must meet it)'],
-    [T['PATCH NOW'][1], 'brief date + ' + (dd.patch_now ?? 7) + ' days'], ['Extra Patch-now patch you approve', 'brief date + ' + (dd.patch_now ?? 7) + ' days'],
-    ['Next regular patch cycle', 'week ' + ((b.settings.patch_cycle || {}).week_of_month ?? '–') + ' of the month, ' + ((b.settings.patch_cycle || {}).weekday || '–') + ' (next: ' + (cap.next_cycle_date || '–') + ')'],
+    [T['PATCH NOW'][1], 'brief date + ' + (dd.patch_now ?? 7) + ' days'], ['Extra urgent patch you approve', 'brief date + ' + (dd.patch_now ?? 7) + ' days'],
+    ['Planned maintenance', 'week ' + ((b.settings.patch_cycle || {}).week_of_month ?? '–') + ' of the month, ' + ((b.settings.patch_cycle || {}).weekday || '–') + ' (next: ' + (cap.next_cycle_date || '–') + ')'],
     ['Watch', 're-check within ' + (dd.watch ?? 30) + ' days'], ['Risk acceptance', 'the expiry date you set; then it comes back for a decision']]
     .map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('');
   const order = ['PATCH NOW', 'CISO DECISION', 'NEXT CYCLE', 'WATCH', 'MONITOR'];
@@ -1282,28 +1447,52 @@ function render() {
   }).join('') || '<p class="empty">No CVE matched a declared asset in this window.</p>';
   for (const t of ['WATCH', 'MONITOR']) { $((t === 'WATCH' ? 'wa' : 'mo') + '-h').textContent = T[t][1] + ': ' + plural(rowsOf(t).length, 'CVE'); renderList(t); }
 
-  /* ===== YOUR CAPACITY: all patching: routine cycle + Patch now (predicted, limited) + exploited (always now) ===== */
-  const pcy = b.settings.patch_cycle || {}, hm = ctl.tPer === 'day' ? ctl.tH * workdaysInMonth(b.brief_id) : ctl.tH, f1 = x => num(Math.round(x * 10) / 10);
-  const allH = ctl.mode === 'team' ? ctl.tN * hm : null;
+  /* ===== YOUR CAPACITY (Phase 4a): one queue. Team hours = planned maintenance + interruptions (exploited always, within
+     the deadline; predicted up to the interruptions your team can absorb). Same mechanics as before, new labels. ===== */
+  const wdM = workdaysInMonth(b.brief_id), hm = ctl.tPer === 'day' ? ctl.tH * wdM : ctl.tH, f1 = x => num(Math.round(x * 10) / 10);
+  const allH = ctl.tN * hm, freeH = Math.max(0, allH - ctl.tRH);
+  $('t-h-u').textContent = ctl.tPer === 'day' ? 'h a day' : 'h';
+  $('d-n-u').textContent = ctl.mode === 'direct' && ctl.dPer === 'day' ? 'a working day' : 'a month';
+  $('cap-lede').textContent = f1(allH) + ' h a month: ' + f1(ctl.tRH) + ' h planned maintenance, ' + plural(ctl.cap, 'interruption') + ', exploited fixed within ' + plural(ctl.gN, 'day') + '.';
+  $('tile-team').textContent = ctl.tN + ' engineers × ' + f1(hm) + ' h = ' + f1(allH) + ' h a month.';
+  $('tile-pm').textContent = 'Monthly window for routine vendor updates. Next: ' + (cap.next_cycle_date || '–') + '.';
+  $('tile-int').textContent = usd(ctl.cap * ctl.hrs * ctl.rate) + ' a month (' + ctl.hrs + ' h each). Urgent items that jump the queue.';
+  $('tile-int-i').innerHTML = info(pc.detail + '. Exploited vulnerabilities interrupt on top of this number, within your deadline.', 'How this number is set');
+  /* This month: urgent used vs budget; exploited approved vs open (the page cannot see a patch being applied: "approved") */
+  const mk = b.brief_id.slice(0, 7), expD = Object.values(decisions).filter(d => d && d.section === 'KEV' && d.brief_id && d.brief_id.slice(0, 7) === mk && d.brief_id <= b.brief_id && d.decision);
+  const eAppr = expD.filter(d => d.decision === 'approved').length, eAcc = expD.filter(d => d.decision === 'rejected').length, eOpen = ITEMS.filter(i => i.section === 'KEV' && !i.decision).length;
+  const eAll = eAppr + eAcc + eOpen, bar = (parts, total, label) => '<div class="mbar" role="img" aria-label="' + esc(label) + '">' + parts.map(([n, c]) => n > 0 && total > 0 ? '<span style="width:' + (100 * Math.min(n, total) / total) + '%;background:' + c + '"></span>' : '').join('') + '</div>';
+  const wdNow = Math.max(1, wdM - bud.business_days_left + 1), usedM = bud.used_before + todayUse, proj = Math.round(usedM / wdNow * wdM);
+  $('this-month').innerHTML = '<div class="month2">'
+    + '<div class="pbar"><div class="lbl">Interruptions used<span>' + usedM + ' of ' + ctl.cap + ' · ' + leftM + ' left</span></div>'
+      + bar([[bud.used_before, 'var(--mute)'], [todayUse, 'var(--pn)'], [leftM, 'var(--ok)']], ctl.cap, bud.used_before + ' used before today, ' + todayUse + ' today, ' + leftM + ' left')
+      + '<div class="mlegend"><span><i style="background:var(--mute)"></i>Before today ' + bud.used_before + '</span><span><i style="background:var(--pn)"></i>Today ' + todayUse + '</span><span><i style="background:var(--ok)"></i>Left ' + leftM + '</span>'
+      + '<span>Pace: about ' + proj + ' by month end' + info('Working day ' + wdNow + ' of ' + wdM + '. Today\'s share: ' + plural(cut.limit, 'interruption') + ' (the ' + cut.remaining + ' left, spread over ' + plural(bud.business_days_left, 'working day') + ', rounded up). '
+        + (b.provenance && b.provenance.replay ? 'Replay: no approvals were recorded, so only today\'s plan counts.' : ''), 'Pace') + '</span></div></div>'
+    + '<div class="pbar"><div class="lbl">Exploited this month<span>' + eAppr + ' approved · ' + eOpen + ' open' + (eAcc ? ' · ' + eAcc + ' risk accepted' : '') + '</span></div>'
+      + (eAll ? bar([[eAppr, 'var(--ok)'], [eAcc, 'var(--nc)'], [eOpen, 'var(--pn)']], eAll, eAppr + ' approved, ' + eAcc + ' risk accepted, ' + eOpen + ' open') : '<div class="mbar" role="img" aria-label="none this month"></div>')
+      + '<div class="mlegend"><span><i style="background:var(--ok)"></i>Approved for fix ' + eAppr + '</span><span><i style="background:var(--pn)"></i>Open ' + eOpen + '</span>'
+      + info('Approved = sent to the owner team in a decision; the page cannot see the patch being applied, so passed due dates appear in the Patch dashboard\'s deadlines. Exploited fixes do not use your interruptions budget.', 'Exploited') + '</span></div></div>'
+    + '</div>';
   $('res-month').innerHTML = [
-      allH != null ? ['Your team', ctl.tN + ' engineers × ' + f1(hm) + ' patching hours = ' + f1(allH) + ' h a month'] : null,
-      ['Routine monthly cycle', f1(ctl.tRH) + ' h: every vendor update due this month, applied together in week ' + (pcy.week_of_month ?? '–') + ' (' + (pcy.weekday || '') + '; next: ' + (cap.next_cycle_date || '–') + '); counted in hours, not patch by patch'],
-      ['Patch now, predicted', 'up to ' + ctl.cap + ' a month × ' + ctl.hrs + ' h = ' + num(ctl.cap * ctl.hrs) + ' h · ' + cost(ctl.cap) + (allH != null && allH - ctl.tRH - ctl.cap * ctl.hrs >= 1 ? ' (' + f1(allH - ctl.tRH - ctl.cap * ctl.hrs) + ' h spare)' : '')],
-      ['Patch now, exploited', 'every one on your systems, within ' + plural(ctl.gN, 'day') + ' (or CISA\'s date), on top of the limit: ' + ctl.hrs + ' h · ' + cost(1) + ' each'],
-      ['This month so far', 'predicted ' + (bud.used_before + todayUse) + ' of ' + ctl.cap + ' (used before today ' + bud.used_before + ', planned today ' + todayUse + ') · exploited today ' + nExp]]
-    .filter(Boolean).map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('');
+      ['Your team', ctl.tN + ' engineers × ' + f1(hm) + ' h = ' + f1(allH) + ' h a month'],
+      ['Planned maintenance', f1(ctl.tRH) + ' h, week ' + ((b.settings.patch_cycle || {}).week_of_month ?? '–') + ' of the month (next: ' + (cap.next_cycle_date || '–') + ')'],
+      ['Interruptions, predicted', 'up to ' + ctl.cap + ' a month × ' + ctl.hrs + ' h = ' + num(ctl.cap * ctl.hrs) + ' h · ' + cost(ctl.cap)],
+      ['Interruptions, exploited', 'every one on your systems, within ' + plural(ctl.gN, 'day') + ' (or CISA\'s date): ' + ctl.hrs + ' h · ' + cost(1) + ' each'],
+      ['Hours left after planned maintenance', f1(freeH) + ' h']]
+    .map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('');
   $('res').innerHTML = [
-    ['Exploited on your systems (always now)', plural(nExp, 'patch', 'patches') + (nExp ? ' · ' + cost(nExp) : '')],
-    ['Predicted (within your Patch-now limit)', todayUse + ' of today\'s ' + cut.limit + ' (the ' + cut.remaining + ' left this month spread over ' + plural(bud.business_days_left, 'working day') + ')' + (todayUse ? ' · ' + cost(todayUse) : '')],
+    ['Exploited on your systems: fix within ' + plural(ctl.gN, 'day'), plural(nExp, 'patch', 'patches') + (nExp ? ' · ' + cost(nExp) : '')],
+    ['Urgent, predicted', todayUse + ' of today\'s ' + cut.limit + (todayUse ? ' · ' + cost(todayUse) : '')],
     ['If you approve every "Needs your decision"', plural(np['CISO DECISION'], 'more patch', 'more patches') + (np['CISO DECISION'] ? ' · ' + cost(np['CISO DECISION']) : '')],
-    ['Next patch cycle, first in line', plural(np['NEXT CYCLE'], 'patch', 'patches')],
+    ['Planned maintenance, first in line', plural(np['NEXT CYCLE'], 'patch', 'patches')],
     ['Moved by your decisions', nOv ? plural(nOv, 'vulnerability', 'vulnerabilities') + ' (on the AI analyst\'s suggestion)' : 'none']
-  ].map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('') + (changed ? '<p class="note">The 08:00 brief was written for a Patch-now limit of ' + bud.capacity + ' a month; its written notes are not re-written.</p>' : '');
-  renderStrategy(b, bud, todayUse);
+  ].map(([a, v]) => '<div><span>' + esc(a) + '</span><b>' + esc(v) + '</b></div>').join('') + (changed ? '<p class="note">The 08:00 brief was written for ' + plural(bud.capacity, 'interruption') + ' a month; its written notes are not re-written.</p>' : '');
+  renderStrategy(b, bud, todayUse, {allH});
   $('settings-line').textContent = settingsLine();
 
   /* ===== COMPANY: the editor renders on its own (renderCompany), so typing never loses focus ===== */
-  $('co-pol-d').textContent = 'Patch-now limit ' + ctl.cap + ' a month, ' + ctl.hrs + ' h per patch, ' + usd(ctl.rate) + ' an hour, at most ' + ctl.cmax + ' for your decision, exploited vulnerabilities within ' + plural(ctl.gN, 'day');
+  $('co-pol-d').textContent = plural(ctl.cap, 'interruption') + ' a month, ' + ctl.hrs + ' h per patch, ' + usd(ctl.rate) + ' an hour, at most ' + ctl.cmax + ' for your decision, exploited vulnerabilities within ' + plural(ctl.gN, 'day');
 
   /* ===== IMPACT (measured part is static; estimate re-renders on input) ===== */
   renderImpact();
@@ -1334,9 +1523,9 @@ function render() {
           'Exploited ones now never wait (design change, replayed descriptively). The long-run evidence for early warning is the held-out history test' + (ny ? ': ' + ny.model.value.toFixed(1) + '% vs EPSS ' + ny.epss.value.toFixed(1) + '% on vulnerabilities not yet in KEV.' : '.')),
       c4 ? lim('With 4 places a month, our predictive AI\'s picks used them by mid-September and reached ' + (c4.model.caught.length || 'none') + ' of the ' + EV.positives + '; the CVSS 9+ rule reached ' + c4.rule_a.caught.length + '.',
           'In the evaluated plan exploited items had to fit in the same 4 places.',
-          'Exploited never waits and does not count against the Patch-now limit' + (KFR ? '; with the 90-day KEV re-check the September replay reaches ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ' at a limit of 4 (descriptive, to be confirmed on new months).' : '.')) : '',
+          'Exploited first: does not count against the interruption budget' + (KFR ? '; with the 90-day KEV re-check the September replay reaches ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ' at a limit of 4 (descriptive, to be confirmed on new months).' : '.')) : '',
       KF && KFR ? lim('The KEV check re-checked only today\'s vulnerabilities and the watch list: ' + (KF.natural_workload.all.positives - KF.natural_workload.all.caught) + ' Chrome vulnerabilities listed by CISA later on the day of their brief were never re-checked.',
-          'They were ranked Watch and Monitor, below the Patch-now line, and were not on the watch list.',
+          'They were ranked Watch and Monitor, below the urgent line, and were not on the watch list.',
           'Fixed (design change after the September evaluation): every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV each morning. Replayed: ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ', the 2 Chrome ones caught on the next brief after CISA listed them.') : '',
       lim('When the AI analyst suggested moving a vulnerability up, it was right ' + EV.promotions.right + ' of ' + EV.promotions.n + ' times.',
           'Each time it trusted the publisher\'s own severity score. Its ' + EV.demotions.right + ' of ' + EV.demotions.n + ' right moves down mostly reflect that' + (IM && IM.base_rate_watch_monitor_not_kev ? ' ' + (100 * IM.base_rate_watch_monitor_not_kev.share).toFixed(2) + '% of' : '') + ' Watch and Monitor vulnerabilities are never exploited.',
@@ -1364,9 +1553,9 @@ function render() {
   $('ev').innerHTML = ev && ev.rows ? '<p class="note">' + esc(ev.note || '') + '</p><div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th class="r">All mornings</th><th class="r">Without the tuned mornings</th><th>Detail</th></tr></thead><tbody>'
     + ev.rows.map(m => '<tr><td data-l="Measure">' + esc(m.metric) + '</td><td class="r" data-l="All">' + esc(m.all) + '</td><td class="r" data-l="Without tuned">' + esc(m.excl_tuned) + '</td><td class="long" data-l="Detail"><span>' + esc(m.detail || '') + '</span></td></tr>').join('') + '</tbody></table></div>'
     : '<p class="empty">Evaluation results appear here after the September 2026 replay.</p>';
-  $('hist').innerHTML = '<thead><tr><th>Brief</th><th class="r">New CVEs</th><th class="r">On your systems</th><th class="r">At patch-now level</th><th class="r">Patch now</th><th class="r">Needs your decision</th><th class="r">Disagreements</th></tr></thead><tbody>'
+  $('hist').innerHTML = '<thead><tr><th>Brief</th><th class="r">New CVEs</th><th class="r">On your systems</th><th class="r">At urgent level</th><th class="r">Urgent</th><th class="r">Needs your decision</th><th class="r">Disagreements</th></tr></thead><tbody>'
     + D.briefs.map((h, i) => '<tr><td data-l="Brief"><a href="#today" data-bi="' + i + '">' + esc(h.brief_id) + '</a>' + (i === bi ? ' (shown)' : '') + '</td><td class="r" data-l="New CVEs">' + num(h.counts.new_cves) + '</td><td class="r" data-l="On your systems">' + num(h.counts.matched)
-      + '</td><td class="r" data-l="At patch-now level">' + h.capacity.emergency_level + '</td><td class="r" data-l="Patch now">' + h.capacity.patch_now + '</td><td class="r" data-l="For decision">' + h.capacity.ciso_decision
+      + '</td><td class="r" data-l="At urgent level">' + h.capacity.emergency_level + '</td><td class="r" data-l="Urgent">' + h.capacity.patch_now + '</td><td class="r" data-l="For decision">' + h.capacity.ciso_decision
       + '</td><td class="r" data-l="Disagreements">' + h.disagreements.length + '</td></tr>').join('') + '</tbody>';
   const pv = b.provenance || {};
   $('foot').innerHTML = esc(b.settings.company) + ' is fictional. Brief ' + esc(b.brief_id) + ', CVEs published ' + esc(b.window.since.slice(0, 16).replace('T', ' ')) + ' to ' + esc(b.window.until.slice(0, 16).replace('T', ' ')) + ' UTC. Predictive AI model '
@@ -1455,28 +1644,89 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[data-bi]');
   if (a) { e.preventDefault(); bi = Number(a.dataset.bi); shown = {WATCH: 25, MONITOR: 25}; render(); showTab('today'); window.scrollTo({top: 0}); }
 });
-/* ---------- Strategic options (Phase 3c): from the September replay with exploited never waiting (eval/impact_detail.json,
-   by_capacity.kev_first; descriptive), re-cut at Your capacity's hours and cost. Guidance, not a guarantee. ---------- */
-function renderStrategy(b, bud, todayUse) {
-  const I = D.impact, el = $('strat');
-  if (!I || !I.by_capacity || !I.by_capacity['0'] || !I.by_capacity['0'].kev_first_recheck) { el.innerHTML = '<p class="empty">The September replay was not available when this page was built.</p>'; return; }
-  const max = I.max_capacity ?? 30, row = c => I.by_capacity[String(Math.min(c, max))].kev_first_recheck, n8 = I.per_cve.length, cost = n => usd(n * ctl.hrs * ctl.rate);
-  const cur = row(ctl.cap), z = row(0), counts = [...Array(max + 1).keys()].map(c => row(c).caught.length), best = Math.max(...counts);
-  const firstBest = counts.indexOf(best), sat = [...Array(max + 1).keys()].find(c => row(c).patches === row(max).patches);
-  const opts = [...new Set([0, 2, 4, 6, 8, Math.min(ctl.cap, max)])].filter(c => c <= max).sort((a, b) => a - b);
-  const wd = workdaysInMonth(b.brief_id), day = Math.max(1, wd - bud.business_days_left + 1), used = bud.used_before + todayUse, proj = Math.round(used / day * wd);
-  const items = [];
-  if (ctl.cap > 0 && z.caught.length >= cur.caught.length)
-    items.push('<b>Same protection for less:</b> with a limit of 0 (only exploited ones) you would have reached the same ' + z.caught.length + ' of ' + n8 + ' in September at ' + cost(z.patches) + ' (' + plural(z.patches, 'patch', 'patches') + ') instead of ' + cost(cur.patches) + ' at your limit of ' + ctl.cap + '. The predicted patches bought no catch this month; their value is early warning before the list, measured on history, not in September.');
-  items.push(best > cur.caught.length ? '<b>More protection for more:</b> with a limit of ' + firstBest + ' you would have reached ' + best + ' of ' + n8 + ' in September at ' + cost(row(firstBest).patches) + '.'
-    : '<b>More protection for more:</b> no higher limit would have reached more in September (' + cur.caught.length + ' of ' + n8 + ' at every limit from 0 to ' + max + (cur.caught.length === n8 ? ', every one, thanks to the 90-day KEV re-check' : '') + '). A higher limit buys earlier warning on vulnerabilities exploited weeks later, which one month like September cannot show.');
-  items.push('<b>Raising or lowering the limit:</b> each place adds or removes up to one predicted patch a month (' + cost(1) + '); the table shows the effect. In September no limit gave more than ' + row(max).predicted_patches + ' predicted patches (first reached at a limit of ' + sat + ', because of the daily rule).');
-  el.innerHTML = '<ul class="blocks1">' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>'
-    + '<div class="scroll"><table class="stack mtab"><thead><tr><th class="r">Patch-now limit</th><th class="r">Patches in September (exploited + predicted)</th><th class="r">Cost</th><th class="r">Exploited caught</th></tr></thead><tbody>'
-    + opts.map(c => '<tr' + (c === Math.min(ctl.cap, max) ? ' class="cur"' : '') + '><td class="r" data-l="Limit">' + c + (c === Math.min(ctl.cap, max) ? ' (yours)' : '') + '</td><td class="r" data-l="Patches">' + row(c).patches + ' (' + (row(c).patches - row(c).predicted_patches) + ' + ' + row(c).predicted_patches + ')</td><td class="r" data-l="Cost">' + cost(row(c).patches) + '</td><td class="r" data-l="Caught">' + row(c).caught.length + ' of ' + n8 + '</td></tr>').join('') + '</tbody></table></div>'
-    + '<p><b>Pace:</b> this month, ' + used + ' of ' + ctl.cap + ' Patch-now places used by working day ' + day + ' of ' + wd + '; at this pace about ' + proj + ' by month end' + (proj > ctl.cap ? ', more than your limit: later picks would wait for your decision or the routine cycle.' : ', within your limit.')
-    + (b.provenance && b.provenance.replay ? ' <small class="note">Replay: no approvals were recorded, so only today\'s plan counts.</small>' : '') + '</p>'
-    + '<p class="note">Based on one month of replay (September 2026, ' + n8 + ' exploited vulnerabilities on your systems), with exploited never waiting and the 90-day KEV re-check, design changes made after the evaluation: guidance, not a guarantee.</p>';
+/* ---------- Strategy (Phase 4a): the page's inputs for strategyModel() (pure, tested in node) and its display. ---------- */
+function strategyInput() {
+  const I = D.impact;
+  if (!I || !I.by_capacity || !I.by_capacity['0'] || !I.by_capacity['0'].kev_first_recheck) return null;
+  const max = I.max_capacity ?? 30, rows = [];
+  for (let c = 0; c <= max; c++) { const r = (I.by_capacity[String(c)] || {}).kev_first_recheck; if (!r) break;
+    rows.push({patches: r.patches, predicted: r.predicted_patches, caught: r.caught.length, caughtX: (r.caught_excl_tuned || []).length}); }
+  const P = I.per_cve || [], seen = new Set(), fixes = [];
+  for (const r of P) { const d = r.flagged && r.flagged.kev_first_recheck_capped; if (d && !seen.has(r.asset_id + d)) { seen.add(r.asset_id + d); fixes.push({asset_id: r.asset_id, date: d}); } }
+  const H = D.history, tp = H && H.test_period;
+  const months = tp ? (Date.parse(tp.to + 'T12:00:00Z') - Date.parse(tp.from + 'T12:00:00Z')) / 864e5 / 30.4375 : 0;
+  const lag = r => Math.round((Date.parse(r.cisa_listed) - Date.parse(r.published)) / 864e5);
+  const early = P.filter(r => { const f = r.flagged || {}; return [f.kev_first_recheck_capped, f.kev_first_recheck_uncapped].some(d => d && d < r.cisa_listed); }).length;
+  return {rows, n8: P.length, n8X: P.filter(r => !r.tuned_morning).length, fixes, early, fast: P.filter(r => lag(r) <= 1).length, curve: H ? H.curve : [], cvesPerMonth: months > 0 ? tp.cves / months : null,
+          mornings: (I.mornings || []).length, tuned: I.tuned_mornings || [], history: H};
+}
+function worldChart(curve, marks) {                   // the predictive AI's worldwide curve, log scale, with vertical marks
+  if (!curve || !curve.length) return '';
+  const maxK = curve[curve.length - 1].k, W = 640, Hh = 200, L = 40, R = 10, Tp = 8, Bm = 26;
+  const x = k => L + (Math.log10(k) - 1) / (Math.log10(maxK) - 1) * (W - L - R), y = v => Tp + (1 - v / 100) * (Hh - Tp - Bm);
+  return '<svg class="mini" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Worldwide: share of later-exploited vulnerabilities caught against the size of the predictive AI\'s list a month">'
+    + [0, 25, 50, 75, 100].map(v => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '%</text>').join('')
+    + [10, 30, 100, 300, 1000].filter(k => k <= maxK).map(k => '<text x="' + x(k) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + k + '</text>').join('')
+    + '<polyline fill="none" stroke="var(--wa)" stroke-width="3" points="' + curve.map(r => x(r.k).toFixed(1) + ',' + y(r.model).toFixed(1)).join(' ') + '"/>'
+    + (marks || []).filter(m => m.k >= curve[0].k && m.k <= maxK).map(m => '<line x1="' + x(m.k) + '" x2="' + x(m.k) + '" y1="' + Tp + '" y2="' + (Hh - Bm) + '" stroke="var(--cd)" stroke-dasharray="4 3"/><text x="' + (x(m.k) + 4) + '" y="' + (Tp + 12) + '">' + esc(m.label) + '</text>').join('')
+    + '</svg>';
+}
+function renderStrategy(b, bud, todayUse, ctx) {
+  const inp = strategyInput();
+  if (!inp) { $('rec').innerHTML = '<p class="empty">The September replay was not available when this page was built.</p>'; for (const id of ['rec-kpis', 'strat', 'strat-detail']) $(id).innerHTML = ''; return; }
+  const S = strategyModel({...inp, cap: ctl.cap, hrs: ctl.hrs, rate: ctl.rate, teamH: ctx.allH, plannedH: ctl.tRH, days: ctl.gN, pct: ctl.tPct, lens: ctl.lens});
+  const r = S.rec, cu = S.cur, rw = r.row, n8 = S.n8, W = S.world, f1 = x => num(Math.round(x * 10) / 10), p1 = x => (Math.round(x * 10) / 10).toFixed(1) + '%';
+  const dbl = W.doubling ? 'On history, a predictive list twice as long caught ' + f1(W.doubling.points) + ' points more of the vulnerabilities later exploited worldwide (' + p1(W.doubling.from) + ' → ' + p1(W.doubling.to) + ').' : '';
+  let h, l1 = '', l2 = '', warn = false, use = r.to !== cu.c ? r.to : null;
+  if (S.lens === 'risk') {
+    if (r.kind === 'raise') { h = 'Raise interruptions to ' + r.to + ': ' + plural(r.morePredicted, 'more urgent prediction') + ' fixed early in September, for ' + usd(r.extraUsd) + ' a month.';
+      l1 = 'Beyond ' + r.to + ', one more interruption bought nothing in September. Exploited caught: ' + rw.caught + ' of ' + n8 + ' either way.'; l2 = dbl; }
+    else { h = 'Keep ' + plural(cu.c, 'interruption') + ': no higher number fixed more in September.'; l1 = 'Every urgent prediction was already fixed early (' + rw.predicted + '). Exploited caught: ' + rw.caught + ' of ' + n8 + '.'; l2 = dbl; }
+  } else if (S.lens === 'target') {
+    const world = W.k != null ? 'Worldwide, the predictive AI catches ' + ctl.tPct + '% with its top ' + num(W.k) + ' a month' + (W.share ? ' (top ' + (100 * W.share).toFixed(1) + '% of new vulnerabilities)' : '') + '.'
+      : W.maxK ? 'Worldwide, ' + ctl.tPct + '% is beyond what was measured (' + p1(W.maxK.model) + ' with the top ' + num(W.maxK.k) + ' a month).' : '';
+    if (!r.catchMet) { warn = true; h = 'No setting reached ' + ctl.tPct + '% in September: best ' + r.best + ' of ' + n8 + '.'; l1 = 'Lower the target or add the KEV re-check window.'; l2 = world; }
+    else if (r.shortH > 0) { warn = true;
+      h = 'Find ' + f1(r.shortH) + ' h a month to fix exploited ones within ' + plural(ctl.gN, 'day') + ' and keep ' + plural(r.to, 'interruption') + (r.kind === 'raise' ? ' (raised from ' + cu.c + ')' : '') + '.';
+      l1 = 'September: ' + plural(S.exploited, 'exploited fix', 'exploited fixes') + ' + ' + rw.predicted + ' predicted = ' + f1(r.needH) + ' h; ' + f1(r.freeH) + ' h free after planned maintenance. Busiest ' + plural(ctl.gN, 'day') + ': ' + plural(S.peak, 'exploited fix', 'exploited fixes') + '.';
+      l2 = (ctl.tRH >= r.shortH ? 'Add the hours, or take them from planned maintenance (' + f1(ctl.tRH) + ' h → ' + f1(ctl.tRH - r.shortH) + ' h). ' : 'Add the hours: planned maintenance alone cannot cover it. ') + world; }
+    else { h = r.kind === 'raise' ? 'Raise interruptions to ' + r.to + ' to reach ' + ctl.tPct + '% in September (' + rw.caught + ' of ' + n8 + ').' : 'On target: ' + rw.caught + ' of ' + n8 + ' caught in September, and every fix fits your free hours.';
+      l1 = 'September: ' + f1(r.needH) + ' h of interruptions against ' + f1(r.freeH) + ' h free after planned maintenance.'; l2 = world; }
+  } else {
+    if (r.kind === 'lower') { h = 'Lower interruptions to ' + r.to + ': same protection in September, save ' + usd(r.saveUsd) + ' a month.';
+      l1 = rw.caught + ' of ' + n8 + ' later-exploited vulnerabilities caught either way; exploited ones are still fixed within ' + plural(ctl.gN, 'day') + '.';
+      l2 = 'Trade-off: fewer early warnings before CISA lists a flaw. One month cannot show that; history can (More details).'; }
+    else { h = 'Already the cheapest setting with September\'s protection: ' + plural(cu.c, 'interruption') + '.'; l1 = rw.caught + ' of ' + n8 + ' later-exploited vulnerabilities caught; fewer interruptions would have caught fewer.'; }
+  }
+  const srcI = 'September 2026 replay of your declared systems: ' + inp.mornings + ' mornings, ' + n8 + ' vulnerabilities later exploited (' + inp.n8X + ' without the ' + inp.tuned.length + ' mornings used while building). '
+    + 'Exploited fixed within the deadline and the 90-day KEV re-check are design changes made after the September evaluation; replayed descriptively. One month: guidance, not a guarantee.';
+  $('rec').className = 'rec' + (warn ? ' warn' : '');
+  $('rec').innerHTML = '<h4>' + esc(h) + ' ' + info(srcI, 'Source') + '</h4>' + (l1 ? '<p>' + esc(l1) + '</p>' : '') + (l2 ? '<p>' + esc(l2) + '</p>' : '')
+    + (use != null ? '<div class="btns"><button type="button" class="yes" data-use="' + use + '">Use ' + use + ' interruptions</button></div>' : '');
+  const pair = (a, z, fmt) => a === z ? '<b>' + esc(fmt(a)) + '</b>' : '<b>' + esc(fmt(a)) + '</b><span class="arrow">→</span><b>' + esc(fmt(z)) + '</b>';
+  const id = x => String(x), over = rw.hours > S.freeH;
+  $('rec-kpis').innerHTML = [
+    ['Interruptions a month', pair(cu.c, rw.c, id) + (S.clamped ? '<small>(replay up to ' + cu.c + ')</small>' : ''), r.to === cu.c ? 'Your setting.' : 'Yours → recommended.', ''],
+    ['Cost (September)', pair(cu.usd, rw.usd, usd), plural(rw.patches, 'interruption') + ' × ' + ctl.hrs + ' h × ' + usd(ctl.rate) + '.', ''],
+    ['Exploited caught (September)', pair(cu.caught, rw.caught, id) + '<small>of ' + n8 + '</small>', 'Fixed within your deadline.', info('Caught = put on the urgent list. In September ' + (inp.early ? inp.early + ' of them before CISA listed it' : 'that happened after CISA listed each one, never before') + '. Without the 3 mornings used while building: ' + rw.caughtX + ' of ' + inp.n8X + '.', 'Exploited caught')],
+    ['Urgent predictions fixed early', pair(cu.predicted, rw.predicted, id), 'Ahead of planned maintenance (September).', info('Vulnerabilities on your systems at the urgent level, fixed as interruptions instead of waiting for planned maintenance. In September they added no catch: all ' + n8 + ' exploited ones were caught at 0 interruptions too.', 'Urgent predictions')],
+    ['Hours a month (September)', '<b>' + esc(f1(rw.hours)) + '</b><small>of ' + esc(f1(S.freeH)) + ' free</small>', over ? f1(rw.hours - S.freeH) + ' h taken from planned maintenance.' : 'Fits after planned maintenance.', info('Interruptions × ' + ctl.hrs + ' h, against your team\'s hours minus planned maintenance. Over: urgent work pushes planned maintenance back.', 'Hours'), over ? 'bad' : 'good']
+  ].map(([k, v, p, i, cls]) => '<div class="tile' + (cls ? ' ' + cls : '') + '"><div class="k"><span>' + esc(k) + '</span>' + (i || '') + '</div><div class="v">' + v + '</div><p>' + esc(p) + '</p></div>').join('');
+  /* More details: sources, the worldwide curve, what could not be computed */
+  const H = inp.history, marks = S.lens === 'target' && W.k ? [{k: W.k, label: ctl.tPct + '% at ' + num(W.k)}] : W.doubling ? [{k: 110, label: '110'}, {k: 220, label: '220'}] : [];
+  $('strat-detail').innerHTML = '<ul class="blocks1">'
+    + '<li><b>Your systems:</b> ' + esc(srcI) + '</li>'
+    + '<li><b>Cost:</b> interruptions counted in the replay × your hours per interruption × your cost per hour. "A month" = September 2026.</li>'
+    + (H ? '<li><b>Worldwide:</b> held-out test of our predictive AI, ' + num(H.test_period.cves) + ' vulnerabilities published ' + esc(H.test_period.from) + ' to ' + esc(H.test_period.to) + ' (about ' + num(Math.round(inp.cvesPerMonth)) + ' a month), ' + H.test_period.exploited + ' added to CISA KEV within ' + H.test_period.label_days + ' days.</li>'
+      + '<li><b>Not converted to your company:</b> the curve ranks every vulnerability published worldwide; your interruptions cover only the vulnerabilities on your declared systems. Turning one into the other would assume your systems\' vulnerabilities look like the world\'s, which has not been tested, so the page quotes the curve as a worldwide, relative figure and never as a number of interruptions.</li>' : '')
+    + '<li><b>Early warning:</b> in September ' + (inp.early ? inp.early + ' of the ' + n8 + ' were flagged before CISA listed them' : 'no setting flagged an exploited vulnerability on your systems before CISA listed it') + ' (' + inp.fast + ' of the ' + n8 + ' were listed on the day they were published or the next). The value of predicted interruptions is early warning, measured on history only.</li>'
+    + '</ul>'
+    + (H ? '<h3 class="sh">Worldwide: share of later-exploited vulnerabilities caught, by list size a month</h3>' + worldChart(H.curve, marks) : '');
+  /* bottom (collapsed): the September comparison table */
+  const max = inp.rows.length - 1, row = c => inp.rows[Math.min(c, max)], cost = n => usd(n * ctl.hrs * ctl.rate);
+  const opts = [...new Set([0, 2, 4, 6, 8, cu.c, rw.c])].filter(c => c <= max).sort((x, y) => x - y);
+  $('strat').innerHTML = '<h3 class="sh">September comparison ' + info(srcI, 'Source') + '</h3><div class="scroll"><table class="stack mtab"><thead><tr><th class="r">Interruptions a month</th><th class="r">Interruptions in September (exploited + predicted)</th><th class="r">Cost</th><th class="r">Exploited caught</th></tr></thead><tbody>'
+    + opts.map(c => '<tr><td class="r" data-l="Interruptions a month">' + c + (c === cu.c ? ' (yours)' : c === rw.c ? ' (recommended)' : '') + '</td><td class="r" data-l="In September">' + row(c).patches + ' (' + (row(c).patches - row(c).predicted) + ' + ' + row(c).predicted + ')</td><td class="r" data-l="Cost">' + cost(row(c).patches) + '</td><td class="r" data-l="Caught">' + row(c).caught + ' of ' + n8 + '</td></tr>').join('') + '</tbody></table></div>';
 }
 /* ---------- Impact tab (Phase 3a): one-screen CISO scorecard; the full comparison sits in "Full methodology" ----------
    Measured = counted in the September 2026 replay (eval/impact_results.json, pre-registered; per-CVE table and the capped
@@ -1486,7 +1736,7 @@ function renderStrategy(b, bud, todayUse) {
 const AP_ORDER = ['model', 'agent', 'model_kev', 'rule_a', 'rule_b'];
 const AP_NAME = {model: 'Our predictive AI', agent: "The AI analyst's adjusted plan", model_kev: 'Our predictive AI + KEV check (September plan)',
                  rule_a: 'CVSS 9+ rule', rule_b: 'CVSS 7+ rule', kev_only: 'KEV check only* (descriptive, computed after pre-registration)',
-                 kev_first: 'Exploited never waits, watch-list re-check only** (Phase 3d; descriptive)', kev_first_recheck: 'Our plan now: never waits + 90-day KEV re-check** (design change; descriptive)'};
+                 kev_first: 'Exploited first, watch-list re-check only** (Phase 3d; descriptive)', kev_first_recheck: 'Our plan now: exploited first + 90-day KEV re-check** (design change; descriptive)'};
 const relabel = s => cap1(String(s).replace(/Rule A/g, 'the CVSS 9+ rule').replace(/Rule B/g, 'the CVSS 7+ rule')
   .replace(/the model plan/g, 'our predictive AI').replace(/the model/g, 'our predictive AI').replace(/later-KEV/g, 'later-exploited'));
 const BREACH = {usd: 7420000, source: 'IBM, Cost of a Data Breach Report 2025: average cost of a healthcare data breach, US$7.42 million (healthcare, all countries)'};
@@ -1526,9 +1776,9 @@ function renderImpact() {
     L1 = '<div class="layer" style="--c:var(--pn)"><h3>Exploited now → patched fast <span class="tag m">Measured, September replay</span></h3>'
       + '<div class="big">' + k0.caught.length + ' of ' + n8 + ' with ' + plural(k0n, 'patch', 'patches') + '</div>'
       + '<p>The KEV check, with its 90-day re-check, caught <b>' + k0.caught.length + ' of ' + n8 + '</b> exploited vulnerabilities on your systems with <b>' + plural(k0n, 'patch', 'patches') + '</b> (' + hN(k0n) + ', ' + usdN(k0n) + ' at your settings), a median of <b>' + plural(-kfr.median_days_before_cisa, 'day') + '</b> after CISA listed them. '
-      + 'Before the re-check it caught ' + ko.caught + ' of ' + ko.positives + ' with ' + ko.patches + '. The CVSS 7+ rule needed ' + rb.patches + ' patches to catch ' + rb.caught + '; the CVSS 9+ rule ' + ra.patches + ' to catch ' + ra.caught + '. <small class="note">The re-check and "exploited never waits" are design changes after the September evaluation (descriptive).</small></p>'
+      + 'Before the re-check it caught ' + ko.caught + ' of ' + ko.positives + ' with ' + ko.patches + '. The CVSS 7+ rule needed ' + rb.patches + ' patches to catch ' + rb.caught + '; the CVSS 9+ rule ' + ra.patches + ' to catch ' + ra.caught + '. <small class="note">The re-check and "exploited first" are design changes after the September evaluation (descriptive).</small></p>'
       + '<p class="cw"><b>Context:</b> ' + ctxDisc + (noLead ? ' For each of them the first morning brief came on or after CISA\'s listing date, so no prediction could get ahead.' : '') + ' The CVSS rules flagged only after CISA too, and never flagged ' + extraA.map(r => esc(nm(r.asset).replace(/^Apple /, ''))).join(' or ') + ' (no vendor score at publication).</p>'
-      + '<p class="cw"><b>Limit:</b> it reacts; it does not predict. ' + later.map(r => esc(nm(r.asset)) + ' was listed ' + plural(daysAfter(r.published, r.cisa_listed), 'day') + ' after publication, the one chance to be earlier: our predictive AI ranked it ' + r.percentile.toFixed(1) + (r.percentile < pnL ? ', just under the Patch-now line of ' + pnL : '') + '.').join(' ')
+      + '<p class="cw"><b>Limit:</b> it reacts; it does not predict. ' + later.map(r => esc(nm(r.asset)) + ' was listed ' + plural(daysAfter(r.published, r.cisa_listed), 'day') + ' after publication, the one chance to be earlier: our predictive AI ranked it ' + r.percentile.toFixed(1) + (r.percentile < pnL ? ', just under the urgent line of ' + pnL : '') + '.').join(' ')
       + (nobody.length ? ' ' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' (' + [...new Set(nobody.map(r => nm(r.asset)))].map(esc).join(', ') + ') ' + (nobody.length === 1 ? 'was' : 'were') + ' missed by every approach evaluated in September and ' + (nobody.length === 1 ? 'is' : 'are') + ' now caught by the re-check, ' + nobody.map(r => plural(daysAfter(r.cisa_listed, r.flagged.kev_first_recheck_uncapped), 'day')).join(' and ') + ' after CISA listed ' + (nobody.length === 1 ? 'it' : 'them') + ': <a href="#im-miss" data-jump="im-miss">what happened</a>.' : '') + '</p></div>';
   }
   if (HI && hOwn) {
@@ -1549,21 +1799,21 @@ function renderImpact() {
   const cr = capRow(I), atCapKF = cr.row && cr.row.kev_first_recheck ? cr.row.kev_first_recheck : null;
   const ovs = Object.values(decisions).filter(d => d && d.kind === 'disagreement' && d.decision), side = ovs.filter(d => d.decision === 'agent').length;
   const kfn = KFR && KFR.natural_workload.all, oursNow = got('kev_first_recheck', 'uncapped');
-  $('im-plan').innerHTML = '<div class="plan"><h3>Our plan: exploited never waits, predicted within your Patch-now limit</h3>'
-    + '<p>Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now and do not count against the limit; every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV each morning; our predictive AI may put only up to your Patch-now limit at the front of the queue.</p>'
-    + '<p class="note">Honest label: the KEV check was added after the September evaluation; "exploited never waits" and the 90-day re-check are design changes after it. Their September figures are descriptive, to be confirmed on new months. The pre-registered results are in Full methodology.</p>'
+  $('im-plan').innerHTML = '<div class="plan"><h3>Our plan: exploited fixed within ' + plural(ctl.gN, 'day') + ', predicted within your interruptions</h3>'
+    + '<p>Exploited (in CISA KEV): always Urgent, outside the budget. Predicted: only up to your ' + plural(ctl.cap, 'interruption') + ' a month.</p>'
+    + '<p class="note">Design change after the September evaluation ' + info('The KEV check was added after the September evaluation; "exploited first" and the 90-day re-check are design changes after it. Their September figures are descriptive, to be confirmed on new months. The pre-registered results are in Full methodology.', 'Honest label') + '</p>'
     + '<p><b>With our plan you patched</b> (no limit: ' + (kfn ? kfn.patches + ' patches in September, ' + kfn.exploited_patches + ' exploited and ' + kfn.predicted_patches + ' predicted' : mk.patches + ' patches in September') + '):</p><ul class="blocks1">' + sys(oursNow).map(g => '<li>' + sysText(g.cves, 'kev_first_recheck_uncapped') + '</li>').join('') + '</ul>'
     + (missA.length || missB.length ? '<p><b>' + (missA.map(r => r.cve_id).join() === missB.map(r => r.cve_id).join() ? 'Both CVSS rules would have missed' : 'The CVSS 7+ rule would have missed') + ':</b> ' + sysText(missB) + '.'
         + (missB.every(r => r.cna_cvss == null) ? ' The publisher gave no CVSS score, so no CVSS rule could flag ' + (missB.length > 1 ? 'them' : 'it') + '.' : '') + '</p>' : '<p>Both rules caught the same vulnerabilities as our plan.</p>')
     + (ids('rule_b') === ids('model') ? '<p>Both rules caught the same ' + m.caught + ' as our predictive AI alone (' + sys(got('model', 'uncapped')).map(g => nm(g.r.asset)).join(', ') + ').'
         + (kevOnly.length ? ' The extra ' + plural(kevOnly.length, 'catch', 'catches') + ' come from the KEV check, after CISA listed them.' : '') + '</p>' : '')
-    + (atCapKF ? '<p><b>At your Patch-now limit (' + cr.c + ' a month' + (cr.clamped ? '; the replay was computed up to ' + cr.c : '') + '):</b> ' + atCapKF.caught.length + ' of ' + n8 + ' with ' + plural(atCapKF.patches, 'patch', 'patches') + ' (' + usdN(atCapKF.patches) + '). <span class="tag m">Measured, descriptive</span></p>' : '')
+    + (atCapKF ? '<p><b>At your interruptions (' + cr.c + ' a month' + (cr.clamped ? '; the replay was computed up to ' + cr.c : '') + '):</b> ' + atCapKF.caught.length + ' of ' + n8 + ' with ' + plural(atCapKF.patches, 'patch', 'patches') + ' (' + usdN(atCapKF.patches) + '). <span class="tag m">Measured, descriptive</span></p>' : '')
     + '<p class="note">Your decisions on the AI analyst\'s disagreements in this browser: ' + side + ' moved as it suggested, ' + (ovs.length - side) + ' kept where the predictive AI put them. They move vulnerabilities in today\'s plan; the September figures here are the replay without them.</p></div>';
   /* the 2 nobody flagged: what the briefs actually did (saved data) */
   if (nobody.length) $('im-plan').insertAdjacentHTML('beforeend', '<div class="plan" id="im-miss"><h3>' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' the September plan missed, and the fix</h3><ul class="blocks1">'
-    + nobody.map(r => '<li><b>' + esc(r.cve_id) + '</b> (' + esc(nm(r.asset)) + ', owner ' + esc(r.owner_team) + '): published ' + dshort(r.published) + '. In the ' + dshort(r.first_brief) + ' brief our predictive AI ranked it <b>' + esc(T[r.first_tier] ? T[r.first_tier][1] : r.first_tier) + '</b> (risk percentile ' + r.percentile.toFixed(1) + ', below the Patch-now line of ' + pnL + '), '
+    + nobody.map(r => '<li><b>' + esc(r.cve_id) + '</b> (' + esc(nm(r.asset)) + ', owner ' + esc(r.owner_team) + '): published ' + dshort(r.published) + '. In the ' + dshort(r.first_brief) + ' brief our predictive AI ranked it <b>' + esc(T[r.first_tier] ? T[r.first_tier][1] : r.first_tier) + '</b> (risk percentile ' + r.percentile.toFixed(1) + ', below the urgent line of ' + pnL + '), '
       + ordinal(r.first_rank) + ' of ' + num(r.matched_that_morning) + ' on your systems; the AI analyst investigated ' + r.investigated_that_morning + ' that morning' + (r.investigated ? ', including this one' : ', not this one') + '. CISA listed it on ' + dshort(r.cisa_listed) + (r.cisa_listed === r.first_brief ? ', after the 08:00 brief' : '') + '. '
-      + (r.on_watch_list ? '' : 'It was not on the watch list, so no later brief re-checked it against CISA KEV; it was left to the routine cycle (' + dshort(r.next_cycle_date) + ').')
+      + (r.on_watch_list ? '' : 'It was not on the watch list, so no later brief re-checked it against CISA KEV; it was left to planned maintenance (' + dshort(r.next_cycle_date) + ').')
       + (r.flagged.kev_first_recheck_uncapped ? ' <b>Fixed:</b> the 90-day re-check now flags it on ' + dshort(r.flagged.kev_first_recheck_uncapped) + ', listed by CISA after it first appeared in the brief of ' + dshort(r.first_brief) + '.' : '') + '</li>').join('') + '</ul>'
     + '<p class="note">The fix (design change after the September evaluation): every morning, every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV, not only today\'s and the watch list'
     + (KFR ? '. Replayed on September: ' + KFR.same_workload.all.caught + ' of ' + n8 + ' within a limit of 4, with ' + (KFR.same_workload.all.patches - KF.same_workload.all.patches) + ' more patches than before (' + usdN(KFR.same_workload.all.patches - KF.same_workload.all.patches) + ')' : '') + '. Our data has no record of whether Chrome updated itself on your computers before then.</p></div>');
@@ -1590,7 +1840,7 @@ function renderImpact() {
   const kfCounts = Object.keys(by).map(c => kfAt(c)).filter(x => x != null), flat = kfCounts.length && kfCounts.every(x => x === kfCounts[0]);
   const mkFirst = n => { for (let c = 0; c <= maxC; c++) if (by[String(c)] && by[String(c)].model_kev.caught.length >= n) return c; return null; };
   const c4mk = by['4'] ? by['4'].model_kev.caught.length : null, needMk = mkFirst(ours.length);
-  $('im-sec').innerHTML = '<div class="big">' + (atCapKF ? atCapKF.caught.length : secR.length) + ' of ' + n8 + '</div><p>exploited vulnerabilities on your systems flagged for patching, with exploited never waiting, the 90-day re-check and your Patch-now limit of ' + ctl.cap + ' (replay, descriptive)</p>'
+  $('im-sec').innerHTML = '<div class="big">' + (atCapKF ? atCapKF.caught.length : secR.length) + ' of ' + n8 + '</div><p>exploited vulnerabilities on your systems flagged for patching, with exploited fixed first, the 90-day re-check and your ' + plural(ctl.cap, 'interruption') + ' a month (replay, descriptive)</p>'
     + '<p>Systems affected: ' + systems.length + ' (' + systems.map(esc).join(', ') + ')' + (avg != null ? '. Average time from CISA listing to our flag: ' + avg.toFixed(1) + ' days.' : '') + '</p>'
     + '<p class="cw"><b>Context:</b> ' + ctxDisc + '</p>'
     + (flat ? '<p class="cw"><b>What raising the limit would change:</b> nothing in September (' + kfCounts[0] + ' of ' + n8 + ' at every limit from 0 to ' + maxC + '). Under the evaluated September rule, where exploited items took the same places, a limit of 4 reached ' + c4mk + (needMk != null ? ' and it took ' + needMk + ' to reach ' + ours.length : '') + '; the ' + nobody.length + ' it never reached are now caught by the 90-day re-check, not by a higher limit.</p>' : '');
@@ -1635,7 +1885,7 @@ function renderImpact() {
       + '<li>A patch is one vendor update on one system, so it also fixes that system\'s other new vulnerabilities.</li>'
       + '<li>' + P.filter(r => r.cna_cvss == null).length + ' of the ' + n8 + ' had no CVSS score from the publisher at day 0, so no CVSS rule could flag them.</li>'
       + '<li>* KEV check only: patch only vulnerabilities already in CISA KEV that match your systems; added after seeing the results, so it is descriptive.</li>'
-      + '<li>** Exploited never waits: exploited items on your systems always patched now, outside the Patch-now limit, which applies only to the predictive AI\'s picks. A design change after the September evaluation: descriptive, to be confirmed on new months. The 90-day KEV re-check (built after the evaluation) also re-checks every vulnerability matched to your systems in the last 90 days, not only today\'s and the watch list.</li>'
+      + '<li>** Exploited first: exploited items on your systems always fixed first, outside the interruption budget, which applies only to the predictive AI\'s picks. A design change after the September evaluation: descriptive, to be confirmed on new months. The 90-day KEV re-check (built after the evaluation) also re-checks every vulnerability matched to your systems in the last 90 days, not only today\'s and the watch list.</li>'
       + '<li>The per-vulnerability table and the "at your capacity" columns are descriptive, computed after the pre-registered comparison with the same simulation (eval/impact_detail.json).</li></ul>';
   if (!estInit) {
     estInit = true;
@@ -1695,7 +1945,7 @@ function paCard(c) {
       .map(([a, v, n]) => '<div><span class="note">' + esc(a) + '</span><div class="big">' + esc(v) + '</div><p class="note">' + esc(n) + '</p></div>').join('') + '</div>'
     + '<p>' + esc(r.exposure) + ', ' + esc(r.criticality) + ' criticality · owner ' + esc(r.owner_team) + ' · severity claimed (' + term('cvss') + '): ' + esc(r.cvss ?? 'none given by the publisher') + ' · in ' + term('kev') + ': ' + (kv ? '<span class="kevyes">yes, listed ' + esc(kv.added) + '</span>' : 'no') + '</p>'
     + ((r.why || []).length ? '<p><b>' + (tier === 'MONITOR' ? 'Why our predictive AI does not prioritise it' : 'Why our predictive AI flags it') + '</b></p><ul class="note">' + r.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="note">Reasons are saved for the top 25 of each brief, every patch-now-level and every investigated vulnerability.</p>')
-    + '<p class="note">' + esc(T[tier][1]) + ' comes from Your capacity (Patch-now limit ' + ctl.cap + ' a month; exploited ones always now) and the patch-now line (risk percentile ' + ((b.thresholds || {}).patch_now_percentile ?? 95.77) + '). The probability is a rough guide; the percentile is what ranks.</p>'
+    + '<p class="note">' + esc(T[tier][1]) + ' comes from Your capacity (' + plural(ctl.cap, 'interruption') + ' a month; exploited: fix within ' + plural(ctl.gN, 'day') + ') and the urgent line (risk percentile ' + ((b.thresholds || {}).patch_now_percentile ?? 95.77) + '). The probability is a rough guide; the percentile is what ranks.</p>'
     + '<div class="btns"><button type="button" id="pa-copy">Copy summary</button></div><pre class="mail" id="pa-sum" hidden></pre><p class="note" id="pa-msg" role="status"></p></div>';
 }
 function paHistBody(H) {
@@ -1717,7 +1967,7 @@ function paHistBody(H) {
     + '<div class="scard"><h3>Before CISA lists it <span class="tag m">Measured</span></h3><div class="big">' + pc(ny.model.value) + ' vs ' + pc(ny.epss.value) + '</div><p>our predictive AI vs EPSS, on the ' + ny.kept + ' exploited vulnerabilities not yet in KEV when EPSS scored them (110 a month). Intervals ' + esc(ny.model.ci) + ' and ' + esc(ny.epss.ci) + '.</p></div>'
     + '</div>'
     + '<h3>Share caught against patches a month (worldwide, held-out test)</h3><div class="lg">' + lines.map(([, c, n]) => '<span><i style="background:' + c + '"></i>' + esc(n) + '</span>').join('') + '</div>' + svg
-    + '<p class="note">Horizontal axis: patches a month over all vulnerabilities worldwide (log scale; dashed line = the evaluated 110). These figures are not your Patch-now limit: they rank every vulnerability published, not one hospital\'s systems.</p>'
+    + '<p class="note">Horizontal axis: patches a month over all vulnerabilities worldwide (log scale; dashed line = the evaluated 110). These figures are not your interruptions: they rank every vulnerability published, not one hospital\'s systems.</p>'
     + '<h3>Drift: it was weaker in 2026</h3><div class="scroll"><table class="stack"><thead><tr><th>Year</th><th class="r">Exploited</th><th class="r">Our predictive AI</th><th class="r">Best simple rule</th><th class="r">EPSS</th></tr></thead><tbody>'
       + H.by_year.map(r => '<tr><td data-l="Year">' + esc(r.year) + '</td><td class="r" data-l="Exploited">' + r.positives + '</td><td class="r" data-l="Ours">' + pc(r.model.value) + ' ' + esc(r.model.ci) + '</td><td class="r" data-l="Best rule">' + pc(r.best_rule.value) + '</td><td class="r" data-l="EPSS">' + pc(r.epss.value) + '</td></tr>').join('') + '</tbody></table></div>'
     + '<p class="note">At 110 a month. In 2026 our predictive AI fell below EPSS: it should be retrained on recent outcomes.</p>'
@@ -1738,7 +1988,7 @@ function renderPA() {
   }
   if (paTab === 'feed') {
     const q = $('pa-q').value.trim().toLowerCase(), all = paRows().filter(r => !q || (r.cve_id + ' ' + r.asset + ' ' + r.owner_team).toLowerCase().includes(q));
-    $('pa-feed-note').textContent = 'Every vulnerability on your declared systems in the brief of ' + b.brief_id + ' (' + num(b.rows.length) + '), most likely to be exploited first. The tier follows Your capacity (Patch-now limit ' + ctl.cap + ' a month; exploited ones always now). The research app ranks every vulnerability published that day; this page ranks the ones that affect you.';
+    $('pa-feed-note').textContent = 'Every vulnerability on your declared systems in the brief of ' + b.brief_id + ' (' + num(b.rows.length) + '), most likely to be exploited first. The tier follows Your capacity (' + plural(ctl.cap, 'interruption') + ' a month; exploited: fix within ' + plural(ctl.gN, 'day') + '). The research app ranks every vulnerability published that day; this page ranks the ones that affect you.';
     $('pa-n').textContent = num(Math.min(all.length, paShown)) + ' shown of ' + num(all.length);
     $('pa-rank').innerHTML = '<thead><tr><th class="r">Rank</th><th>' + term('cve') + '</th><th>System (owner)</th><th>Tier</th><th class="r">' + term('cvss') + '</th><th class="r">' + term('pct') + '</th><th class="r">Probability</th><th class="r">× base rate</th></tr></thead><tbody>'
       + all.slice(0, paShown).map((r, i) => '<tr><td class="r" data-l="Rank">' + (i + 1) + '</td><td class="cve" data-l="CVE"><button type="button" class="ask" data-pa="' + esc(r.cve_id) + '">' + esc(r.cve_id) + '</button></td><td data-l="System">' + esc(nm(r.asset)) + ' (' + esc(r.owner_team) + ')</td><td data-l="Tier"><span class="sq t-' + T[cut.tiers[r.cve_id]][0] + '"></span> ' + esc(T[cut.tiers[r.cve_id]][1])
@@ -1757,7 +2007,7 @@ function renderPA() {
     const v = P.your_vendors;
     $('pa-past-sum').innerHTML = '<div class="plan"><p><b>On the vendors of your declared systems</b> (all their products), ' + esc(H.test_period.from) + ' to ' + esc(H.test_period.to) + ': ' + num(v.cves) + ' vulnerabilities, ' + v.exploited + ' added to CISA KEV within 90 days. <span class="tag m">Measured, held-out</span></p>'
       + '<p>In its evaluated top 110 a month (worldwide), our predictive AI flagged <b>' + v.flagged_at_110_exploited + ' of the ' + v.exploited + '</b> on publication day, with ' + num(v.flagged_at_110_not_exploited) + ' that were not exploited. The CVSS 9+ rule flagged <b>' + v.cvss9_exploited + '</b>, with ' + num(v.cvss9_not_exploited) + ' not exploited: a similar number of alarms, about half the catches.</p>'
-      + '<p class="note">This view uses the evaluated policy (the top 110 of all vulnerabilities each month), not Your capacity: your Patch-now limit covers your declared systems only, so they do not translate into a worldwide rank. Scores are from the frozen test model (trained to 2024-12), never the deployed one.</p></div>';
+      + '<p class="note">This view uses the evaluated policy (the top 110 of all vulnerabilities each month), not Your capacity: your interruptions cover your declared systems only, so they do not translate into a worldwide rank. Scores are from the frozen test model (trained to 2024-12), never the deployed one.</p></div>';
     const q = $('pa-pq').value.trim().toLowerCase(), ours = $('pa-ours').checked;
     const all = P.exploited.filter(r => (!ours || r.ours) && (!q || (r.cve_id + ' ' + r.vendor + ' ' + (r.product || '')).toLowerCase().includes(q)));
     $('pa-pn').textContent = num(Math.min(all.length, paPShown)) + ' shown of ' + num(all.length) + ' exploited';
@@ -1845,8 +2095,8 @@ function renderCompany() {
   $('co-gen').innerHTML = '<label>Company name<input type="text" data-f="company" value="' + esc(s.company) + '" maxlength="120"></label>'
     + '<label>Time zone (for the 08:00 brief)' + (zones.length ? '<select data-f="timezone">' + (zones.includes(s.timezone) ? '' : opt(s.timezone, s.timezone)) + zones.map(z => opt(z, s.timezone)).join('') + '</select>' : '<input type="text" data-f="timezone" value="' + esc(s.timezone) + '">') + '</label>'
     + '<label>Working days<input type="text" value="Monday to Friday" readonly aria-describedby="wd-note"><small class="note" id="wd-note">Fixed: the brief runs on weekdays and the capacity maths counts Monday to Friday.</small></label>'
-    + '<label>Regular patch cycle: week of the month<select data-f="pc.week_of_month">' + [1, 2, 3, 4].map(w => opt(w, pc.week_of_month)).join('') + '</select></label>'
-    + '<label>Regular patch cycle: day<select data-f="pc.weekday">' + WEEKDAYS.map(w => opt(w, pc.weekday)).join('') + '</select></label>'
+    + '<label>Planned maintenance: week of the month<select data-f="pc.week_of_month">' + [1, 2, 3, 4].map(w => opt(w, pc.week_of_month)).join('') + '</select></label>'
+    + '<label>Planned maintenance: day<select data-f="pc.weekday">' + WEEKDAYS.map(w => opt(w, pc.weekday)).join('') + '</select></label>'
     + '<label>Regular cycle hours a month (for reference)<input type="number" min="0" data-f="pc.regular_hours_per_month" value="' + esc(pc.regular_hours_per_month) + '"></label>';
   const V = CO.vocab || {};
   $('vocab-n').textContent = Object.keys(V).length + ' vendors, ' + Object.values(V).reduce((a, p) => a + p.length, 0) + ' products';

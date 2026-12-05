@@ -76,6 +76,13 @@ and re-cuts the ranked shortlist in the page, showing hours and cost.
   `publish_run/` (only the 4 Artifact tools). See SECURITY.md layer 12.
 - The 08:00 run uses a desktop-app Scheduled task and **ships DISABLED**, with documented steps to enable it.
 - **Never use the Claude Docs connector for the console.**
+- **Console design rules (Phase 4a, 2026-12-05; every later phase):** written for a CISO: numbers first, short confident
+  sentences, max ~2 lines per block, visual over text (tiles, tables, bars). Every number stays true; caveats, method,
+  "design change after September" labels and sources go behind an ⓘ, "More details", the report or the Proof tab, never
+  deleted, never in the main flow. No engineering explanations on screen. Full width (max 1600px), tile rows on one line on
+  desktop, no sideways scroll at 375px. Vocabulary: "Exploited: fix within N days", "Urgent", "Planned maintenance",
+  "Interruptions your team can absorb", "Patch dashboard", "Proof", "Ready-to-paste tickets". The worldwide history curve
+  is never turned into a company number of interruptions.
 
 ## Project 1 model
 - `p1_source/` is a read-only clone of `Project1/release/kev-day0-predictor` (committed files only).

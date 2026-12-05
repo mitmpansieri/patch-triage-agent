@@ -30,6 +30,11 @@ ROW_KEYS = ("cve_id", "order", "tier", "asset_id", "asset", "exposure", "critica
             "due_date", "cycle_rank", "order_note", "in_kev", "also_fixed_by_patch")
 
 
+def _keepcase(word):
+    """A replacement that keeps a capital first letter (start of a sentence)."""
+    return lambda m: word[0].upper() + word[1:] if m.group(0)[0].isupper() else word
+
+
 # Plain words for the page (2026-12-06, presentation only: the brief JSON on disk keeps Claude's exact text, which
 # cites tools by name for the evaluation's hallucination check). A CISO should read "CISA KEV", not "kev_status".
 PLAIN = [
@@ -54,11 +59,16 @@ PLAIN = [
     (r"\b[Tt]he Project 1 model\b", "our predictive AI"), (r"\bProject 1(?:'s)? model\b", "our predictive AI"),
     (r"\bProject 1's\b", "our predictive AI's"), (r"\bProject 1\b", "our predictive AI"),
     # Phase 3c (2026-12-04): no "emergency" framing; the tool plans all patching (wording only, numbers untouched)
-    (r"\b[Ee]mergency[- ]level\b", "patch-now level"), (r"\b[Ee]mergency line\b", "patch-now line"),
-    (r"\b[Ee]mergency limit\b", "Patch-now limit"), (r"\b(?:[Ee]mergency|PATCH NOW) slots\b", "Patch-now places"),
-    (r"\b(?:[Ee]mergency|PATCH NOW) slot\b", "Patch-now place"), (r"\b[Ee]mergency patches\b", "Patch-now patches"),
-    (r"\b[Ee]mergency patch\b", "Patch-now patch"), (r"\b[Ee]mergency capacity\b", "Patch-now limit"),
-    (r"\bnot to emergency\b", "not to Patch now"), (r"\b[Ee]mergency\b", "Patch-now"),
+    # Phase 4a (2026-12-05): one queue. Items that jump it are "Urgent"; the limit is the interruptions the team can
+    # absorb; the routine monthly cycle is "planned maintenance".
+    (r"\bEmergency[- ]level\b", "Urgent level"), (r"\bemergency[- ]level\b", "urgent level"), (r"\b[Ee]mergency line\b", _keepcase("urgent line")),
+    (r"\b[Ee]mergency limit\b", _keepcase("interruption limit")), (r"\b(?:[Ee]mergency|PATCH NOW) slots\b", "interruptions"),
+    (r"\b(?:[Ee]mergency|PATCH NOW) slot\b", "interruption"), (r"\b[Ee]mergency patches\b", _keepcase("urgent patches")),
+    (r"\b[Ee]mergency patch\b", _keepcase("urgent patch")), (r"\b[Ee]mergency capacity\b", _keepcase("interruption limit")),
+    (r"\bnot to emergency\b", "not to Urgent"), (r"\bEmergency\b", "Urgent"), (r"\bemergency\b", "urgent"),
+    (r"\bPATCH NOW\b", "Urgent"), (r"\bCISO DECISION\b", "Needs your decision"),
+    (r"\b(?:the )?NEXT CYCLE\b", "planned maintenance"), (r"\b(?:[Tt]he )?[Nn]ext (?:regular )?patch cycle\b", "planned maintenance"),
+    (r"\b[Rr]egular (?:monthly )?(?:patch )?cycle\b", "planned maintenance"), (r"\b[Rr]outine (?:monthly )?cycle\b", "planned maintenance"),
 ]
 TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
               "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")

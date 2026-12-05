@@ -36,7 +36,7 @@ def test_policy_capacity_modes():
       [workdaysFrom('2026-09-11', 3), workdaysInMonth('2026-09-09'), workdaysInMonth('2026-02-10')]]""", o)
     team, team_day, no_hours, short, month, day, wd = r
     assert team["capacity"] == 4 and "4.38, rounded down: 4" in team["detail"]       # the settings.toml derivation
-    assert "minus 210 h for the routine monthly cycle" in team["detail"] and "%" not in team["detail"]
+    assert "minus 210 h for planned maintenance" in team["detail"] and "%" not in team["detail"]
     assert team_day["capacity"] == 5                       # 3.5 h x 21 days = 73.5 h; 4 x 73.5 = 294 - 210 = 84 / 16 = 5.25 -> 5
     assert no_hours["capacity"] == 0 and short["capacity"] == 0           # 140 h < the routine cycle: nothing left
     assert month["capacity"] == 9
