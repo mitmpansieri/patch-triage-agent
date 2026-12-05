@@ -85,15 +85,18 @@ def candidates(approach: str, b: dict, kev_items: list[dict], covered: set) -> l
     return items
 
 
-def simulate(briefs: dict, watch: dict | None, kev: dict, approach: str, limit: bool) -> dict:
-    """Run one approach over the month. limit=True: same workload (4 a month, the brief's daily rule)."""
+def simulate(briefs: dict, watch: dict | None, kev: dict, approach: str, limit: bool, capacity: int = CAPACITY,
+             kev_items: dict | None = None) -> dict:
+    """Run one approach over the month. limit=True: same workload (4 a month, the brief's daily rule).
+    capacity / kev_items: only for the descriptive by-capacity table (detail()); the defaults are the pre-registered run."""
     used, covered_on, patches = 0, {}, []
     for m in sorted(briefs):
         b = briefs[m]
-        items = candidates(approach, b, kev_today(b, watch) if approach == "model_kev" else [], set(covered_on))
+        kv = (kev_items[m] if kev_items is not None else kev_today(b, watch)) if approach == "model_kev" else []
+        items = candidates(approach, b, kv, set(covered_on))
         if limit:
             days = b["capacity"]["budget"]["business_days_left"]
-            n = math.ceil((CAPACITY - used) / days) if days > 0 else CAPACITY - used
+            n = math.ceil((capacity - used) / days) if days > 0 else capacity - used
             items = items[:max(0, n)]
             used += len(items)
         for it in items:
@@ -176,10 +179,68 @@ def compute(state: Path = STATE) -> dict:
     return res
 
 
+DETAIL = ROOT / "eval" / "impact_detail.json"
+TABLE_APPROACHES = ("model", "model_kev", "rule_a", "rule_b")       # the per-CVE table (AI analyst = model in September)
+
+
+def detail(state: Path = STATE, max_capacity: int = 30) -> dict:
+    """DESCRIPTIVE, computed after the pre-registered results (Phase 3a, 2026-12-04) with the same simulation:
+    (1) the per-CVE table of the later-KEV CVEs (product, system, owner, dates, first flag per approach, capped and
+    uncapped); (2) the capped run for every monthly capacity 0..max_capacity, so the console can follow the CISO's
+    capacity. The pre-registered comparison stays capacity 4 (impact_results.json)."""
+    briefs = load_briefs(state)
+    wl = state / "watchlist.json"
+    watch = json.loads(wl.read_text()) if wl.exists() else None
+    kev = kev_labels()
+    kev_items = {m: kev_today(b, watch) for m, b in briefs.items()}
+    pos = positives(briefs, kev)
+    rows = []
+    for p in pos:
+        r = next(x for x in briefs[p["morning"]]["shortlist"] if x["cve_id"] == p["cve_id"])
+        flags = {}
+        for a in TABLE_APPROACHES + ("agent",):
+            for key, lim in (("capped", True), ("uncapped", False)):
+                flags[f"{a}_{key}"] = simulate(briefs, watch, kev, a, lim, kev_items=kev_items)["covered_on"].get(p["cve_id"])
+        rows.append({"cve_id": p["cve_id"], "vendor": r.get("vendor"), "product": r.get("product"), "asset": r.get("asset"),
+                     "asset_id": r.get("asset_id"), "owner_team": r.get("owner_team"), "published": (r.get("published") or p["morning"])[:10],
+                     "first_brief": p["morning"], "cisa_listed": p["kev_date"], "cna_cvss": p["cna_cvss"], "percentile": p["percentile"],
+                     "tuned_morning": p["morning"] in TUNED, "flagged": flags})
+    by_cap = {}
+    for c in range(max_capacity + 1):
+        by_cap[str(c)] = {}
+        for a in APPROACHES:
+            sim = simulate(briefs, watch, kev, a, True, capacity=c, kev_items=kev_items)
+            by_cap[str(c)][a] = {"patches": len(sim["patches"]),
+                                 "caught": sorted(p["cve_id"] for p in pos if p["cve_id"] in sim["covered_on"]),
+                                 "caught_excl_tuned": sorted(p["cve_id"] for p in pos if p["cve_id"] in sim["covered_on"] and p["morning"] not in TUNED)}
+    return {"note": "Descriptive, computed after the pre-registered comparison with the same simulation; not part of it.",
+            "definitions_sha256": hashlib.sha256(DEFS.read_bytes()).hexdigest(), "per_cve": rows, "by_capacity": by_cap,
+            "max_capacity": max_capacity}
+
+
+def table_md(d: dict) -> str:
+    """The per-CVE table as markdown (RESULTS.md section 10)."""
+    names = {"model": "Predictive AI", "model_kev": "Predictive AI + KEV check", "rule_a": "Critical-only (CVSS ≥ 9.0)",
+             "rule_b": "High-and-critical (CVSS ≥ 7.0)"}
+    cell = lambda f: f[5:].replace("-", " ", 0) if f else "–"
+    head = "| CVE | Product | Our system (owner) | Published | CISA listed | " + " | ".join(f"{names[a]}: capped / uncapped" for a in TABLE_APPROACHES) + " |"
+    out = [head, "|" + "---|" * (5 + len(TABLE_APPROACHES))]
+    for r in d["per_cve"]:
+        out.append(f"| {r['cve_id']}{' (tuned)' if r['tuned_morning'] else ''} | {r['vendor']} {r['product']} | {r['asset']} ({r['owner_team']}) | "
+                   f"{r['published']} | {r['cisa_listed']} | " + " | ".join(f"{cell(r['flagged'][a + '_capped'])} / {cell(r['flagged'][a + '_uncapped'])}" for a in TABLE_APPROACHES) + " |")
+    return "\n".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--detail", action="store_true", help="write eval/impact_detail.json (descriptive) and print the per-CVE table")
     a = ap.parse_args()
+    if a.detail:
+        d = detail()
+        DETAIL.write_text(json.dumps(d, indent=1, ensure_ascii=False))
+        print(table_md(d))
+        return
     res = compute()
     if a.check:
         saved = json.loads(OUT.read_text())

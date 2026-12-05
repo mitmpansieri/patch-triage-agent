@@ -1,0 +1,1959 @@
+{
+ "note": "Descriptive, computed after the pre-registered comparison with the same simulation; not part of it.",
+ "definitions_sha256": "c4d918823a568ef92c60f6348b88350897d25da97a6c4c66c3efeaa61ff7a45f",
+ "per_cve": [
+  {
+   "cve_id": "CVE-2026-85046",
+   "vendor": "Google",
+   "product": "Chrome",
+   "asset": "Google Chrome",
+   "asset_id": "A14",
+   "owner_team": "Endpoint",
+   "published": "2026-09-03",
+   "first_brief": "2026-09-04",
+   "cisa_listed": "2026-09-04",
+   "cna_cvss": null,
+   "percentile": 92.72,
+   "tuned_morning": false,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": null,
+    "model_kev_capped": null,
+    "model_kev_uncapped": null,
+    "rule_a_capped": null,
+    "rule_a_uncapped": null,
+    "rule_b_capped": null,
+    "rule_b_uncapped": null,
+    "agent_capped": null,
+    "agent_uncapped": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-81963",
+   "vendor": "Microsoft",
+   "product": "Windows 11 version 23H2",
+   "asset": "Microsoft Windows Server",
+   "asset_id": "A04",
+   "owner_team": "Infrastructure",
+   "published": "2026-09-08",
+   "first_brief": "2026-09-09",
+   "cisa_listed": "2026-09-08",
+   "cna_cvss": 7.8,
+   "percentile": 97.44,
+   "tuned_morning": true,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": "2026-09-09",
+    "model_kev_capped": "2026-09-09",
+    "model_kev_uncapped": "2026-09-09",
+    "rule_a_capped": "2026-09-09",
+    "rule_a_uncapped": "2026-09-09",
+    "rule_b_capped": null,
+    "rule_b_uncapped": "2026-09-09",
+    "agent_capped": null,
+    "agent_uncapped": "2026-09-09"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-85880",
+   "vendor": "Microsoft",
+   "product": "Windows 10 Version 1607",
+   "asset": "Microsoft Windows Server",
+   "asset_id": "A04",
+   "owner_team": "Infrastructure",
+   "published": "2026-09-08",
+   "first_brief": "2026-09-09",
+   "cisa_listed": "2026-09-08",
+   "cna_cvss": 7.8,
+   "percentile": 83.26,
+   "tuned_morning": true,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": "2026-09-09",
+    "model_kev_capped": "2026-09-09",
+    "model_kev_uncapped": "2026-09-09",
+    "rule_a_capped": "2026-09-09",
+    "rule_a_uncapped": "2026-09-09",
+    "rule_b_capped": null,
+    "rule_b_uncapped": "2026-09-09",
+    "agent_capped": null,
+    "agent_uncapped": "2026-09-09"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-87491",
+   "vendor": "Google",
+   "product": "Chrome",
+   "asset": "Google Chrome",
+   "asset_id": "A14",
+   "owner_team": "Endpoint",
+   "published": "2026-09-09",
+   "first_brief": "2026-09-09",
+   "cisa_listed": "2026-09-09",
+   "cna_cvss": null,
+   "percentile": 77.97,
+   "tuned_morning": true,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": null,
+    "model_kev_capped": null,
+    "model_kev_uncapped": null,
+    "rule_a_capped": null,
+    "rule_a_uncapped": null,
+    "rule_b_capped": null,
+    "rule_b_uncapped": null,
+    "agent_capped": null,
+    "agent_uncapped": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-87902",
+   "vendor": "WordPress",
+   "product": "WordPress",
+   "asset": "WordPress WordPress",
+   "asset_id": "A19",
+   "owner_team": "Web",
+   "published": "2026-09-22",
+   "first_brief": "2026-09-23",
+   "cisa_listed": "2026-09-25",
+   "cna_cvss": null,
+   "percentile": 94.77,
+   "tuned_morning": false,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": null,
+    "model_kev_capped": null,
+    "model_kev_uncapped": "2026-09-28",
+    "rule_a_capped": null,
+    "rule_a_uncapped": null,
+    "rule_b_capped": null,
+    "rule_b_uncapped": null,
+    "agent_capped": null,
+    "agent_uncapped": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-88772",
+   "vendor": "Citrix NetScaler",
+   "product": "ADC",
+   "asset": "Citrix NetScaler ADC",
+   "asset_id": "A02",
+   "owner_team": "Network",
+   "published": "2026-09-27",
+   "first_brief": "2026-09-28",
+   "cisa_listed": "2026-09-27",
+   "cna_cvss": 9.5,
+   "percentile": 99.37,
+   "tuned_morning": false,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": "2026-09-28",
+    "model_kev_capped": null,
+    "model_kev_uncapped": "2026-09-28",
+    "rule_a_capped": null,
+    "rule_a_uncapped": "2026-09-28",
+    "rule_b_capped": null,
+    "rule_b_uncapped": "2026-09-28",
+    "agent_capped": null,
+    "agent_uncapped": "2026-09-28"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-88771",
+   "vendor": "Citrix NetScaler",
+   "product": "ADC",
+   "asset": "Citrix NetScaler ADC",
+   "asset_id": "A02",
+   "owner_team": "Network",
+   "published": "2026-09-27",
+   "first_brief": "2026-09-28",
+   "cisa_listed": "2026-09-27",
+   "cna_cvss": 9.5,
+   "percentile": 98.56,
+   "tuned_morning": false,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": "2026-09-28",
+    "model_kev_capped": null,
+    "model_kev_uncapped": "2026-09-28",
+    "rule_a_capped": null,
+    "rule_a_uncapped": "2026-09-28",
+    "rule_b_capped": null,
+    "rule_b_uncapped": "2026-09-28",
+    "agent_capped": null,
+    "agent_uncapped": "2026-09-28"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-86950",
+   "vendor": "Apple",
+   "product": "iOS and iPadOS",
+   "asset": "Apple iOS and iPadOS",
+   "asset_id": "A26",
+   "owner_team": "Endpoint",
+   "published": "2026-09-28",
+   "first_brief": "2026-09-29",
+   "cisa_listed": "2026-09-29",
+   "cna_cvss": null,
+   "percentile": 58.64,
+   "tuned_morning": false,
+   "flagged": {
+    "model_capped": null,
+    "model_uncapped": null,
+    "model_kev_capped": null,
+    "model_kev_uncapped": "2026-09-30",
+    "rule_a_capped": null,
+    "rule_a_uncapped": null,
+    "rule_b_capped": null,
+    "rule_b_uncapped": null,
+    "agent_capped": null,
+    "agent_uncapped": null
+   }
+  }
+ ],
+ "by_capacity": {
+  "0": {
+   "model": {
+    "patches": 0,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 0,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 0,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 0,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 0,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "1": {
+   "model": {
+    "patches": 1,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 1,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 1,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 1,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 1,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "2": {
+   "model": {
+    "patches": 2,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 2,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 2,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 2,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 2,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "3": {
+   "model": {
+    "patches": 3,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 3,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 3,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 3,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 3,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "4": {
+   "model": {
+    "patches": 4,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 4,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 4,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 4,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 4,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "5": {
+   "model": {
+    "patches": 5,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 5,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 5,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 5,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 5,
+    "caught": [],
+    "caught_excl_tuned": []
+   }
+  },
+  "6": {
+   "model": {
+    "patches": 6,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "agent": {
+    "patches": 6,
+    "caught": [],
+    "caught_excl_tuned": []
+   },
+   "model_kev": {
+    "patches": 6,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_a": {
+    "patches": 6,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 6,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "7": {
+   "model": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-87902"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-87902"
+    ]
+   },
+   "rule_a": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "8": {
+   "model": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "9": {
+   "model": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 7,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   },
+   "rule_b": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "10": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "11": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "12": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "13": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 13,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "14": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 14,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "15": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 15,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "16": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 16,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "17": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 8,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 17,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "18": {
+   "model": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 11,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 18,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "19": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 19,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "20": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 20,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "21": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 21,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "22": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 22,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "23": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 23,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "24": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 24,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "25": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 25,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "26": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 26,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "27": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 27,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "28": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 28,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880"
+    ],
+    "caught_excl_tuned": []
+   }
+  },
+  "29": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 29,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   }
+  },
+  "30": {
+   "model": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "agent": {
+    "patches": 10,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "model_kev": {
+    "patches": 12,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-86950",
+     "CVE-2026-87902",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_a": {
+    "patches": 9,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   },
+   "rule_b": {
+    "patches": 30,
+    "caught": [
+     "CVE-2026-81963",
+     "CVE-2026-85880",
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ],
+    "caught_excl_tuned": [
+     "CVE-2026-88771",
+     "CVE-2026-88772"
+    ]
+   }
+  }
+ },
+ "max_capacity": 30
+}

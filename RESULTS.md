@@ -344,3 +344,35 @@ agent is not re-run.
   within 60 days, which is why 15/15 right demotions show little skill.
 - **Honest summary:** on this month's data the model plan did not beat a plain CVSS ≥ 9 rule. The sample is
   8 CVEs (5 without the tuned mornings), so this neither proves the rule better nor the model useless.
+
+### Per-CVE table (Phase 3a, 2026-12-04; descriptive, same simulation; `eval/impact_detail.json`)
+Every CVE on our declared systems that CISA added to KEV within 60 days of publication in the September replay,
+and the first morning each approach would have scheduled a patch that fixes it ("capped" = 4 emergency patches for
+the month, the brief's daily rule; "uncapped" = every candidate patched). "–" = never flagged in September. Dates
+are 2026. The AI analyst's adjusted plan is identical to "Predictive AI" on all 8 rows (not shown). Product = the
+CVE's own product name; system = the declared asset it matched (product-level matching: a Windows 10/11 CVE matches
+our Windows Server asset because Microsoft ships one update for the family).
+Labels used in the console: "our predictive AI" = the model plan; "KEV check" = the model + KEV rule (Exploited
+first); "critical-only rule" = Rule A (CNA CVSS ≥ 9.0); "high-and-critical rule" = Rule B (CNA CVSS ≥ 7.0). The
+pre-registered definitions above are unchanged; only the names shown to the CISO changed.
+
+| CVE | Product | Our system (owner) | Published | CISA listed | Predictive AI: capped / uncapped | Predictive AI + KEV check: capped / uncapped | Critical-only (CVSS ≥ 9.0): capped / uncapped | High-and-critical (CVSS ≥ 7.0): capped / uncapped |
+|---|---|---|---|---|---|---|---|---|
+| CVE-2026-85046 | Google Chrome | Google Chrome (Endpoint) | 2026-09-03 | 2026-09-04 | – / – | – / – | – / – | – / – |
+| CVE-2026-81963 (tuned) | Microsoft Windows 11 version 23H2 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
+| CVE-2026-85880 (tuned) | Microsoft Windows 10 Version 1607 | Microsoft Windows Server (Infrastructure) | 2026-09-08 | 2026-09-08 | – / 09-09 | 09-09 / 09-09 | 09-09 / 09-09 | – / 09-09 |
+| CVE-2026-87491 (tuned) | Google Chrome | Google Chrome (Endpoint) | 2026-09-09 | 2026-09-09 | – / – | – / – | – / – | – / – |
+| CVE-2026-87902 | WordPress WordPress | WordPress WordPress (Web) | 2026-09-22 | 2026-09-25 | – / – | – / 09-28 | – / – | – / – |
+| CVE-2026-88772 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | – / 09-28 | – / 09-28 |
+| CVE-2026-88771 | Citrix NetScaler ADC | Citrix NetScaler ADC (Network) | 2026-09-27 | 2026-09-27 | – / 09-28 | – / 09-28 | – / 09-28 | – / 09-28 |
+| CVE-2026-86950 | Apple iOS and iPadOS | Apple iOS and iPadOS (Endpoint) | 2026-09-28 | 2026-09-29 | – / – | – / 09-30 | – / – | – / – |
+
+What the table supports, and nothing more:
+- Uncapped, the predictive AI, the critical-only rule and the high-and-critical rule flag **the same 4 CVEs**
+  (Windows Server ×2 on 9 Sep, Citrix ×2 on 28 Sep), all 1 day after CISA listed them. The predictive AI needs 13
+  emergency patches, the critical-only rule 10, the high-and-critical rule 39.
+- The KEV check adds WordPress (CVE-2026-87902, flagged 28 Sep, 3 days after the listing) and iOS
+  (CVE-2026-86950, 30 Sep, 1 day after). Both had no CNA CVSS, so neither rule could flag them. These catches react
+  to CISA's listing; they are not predictions, and the KEV check was added after the September evaluation.
+- Nobody flagged the two Chrome CVEs.
+- Capped at 4 a month, only the KEV check and the critical-only rule reach anything (the Windows pair on 9 Sep).

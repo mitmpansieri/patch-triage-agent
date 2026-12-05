@@ -338,3 +338,27 @@ Rules: saved data only; the agent was not re-run; no change to scoring, matching
 - **Found and fixed:** closing tags inside JS strings (`</body>`) broke tools that insert before `</body>`; they
   are now escaped, and a test checks it.
 - **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`.
+
+# Phase 3a (2026-12-04): the console speaks to a CISO
+Presentation and workflow only; saved data only; the agent was not run; the pre-registered comparison
+(`eval/impact_baselines.json`, `eval/impact_results.json`) is unchanged and still reproduces.
+- **Language:** "Project 1" → "our predictive AI" everywhere shown (template + `console.plain()` for brief text);
+  tiers Patch now / Needs your decision / Next patch cycle / Watch / Monitor; "escalate/watch/hold" → plain verbs;
+  glossary popovers for CVE, CISA KEV, EPSS, CVSS; Rule A/B shown as the critical-only / high-and-critical rule.
+- **Your capacity** (was Policy): routine cycle hours + emergency slots (team mode by default: 280 h, 75/25, 4 slots);
+  one setting for every tab, kept in this browser across briefs; "Copy settings line" for settings.toml;
+  "Notes written at 08:00 for N patches/month" next to the AI analyst's notes.
+- **Per-CVE table:** `eval/impact.py --detail` → `eval/impact_detail.json` (descriptive; also the capped run for
+  capacities 0–30) and RESULTS.md §10 "Per-CVE table". `simulate()` gained optional `capacity` / `kev_items`
+  arguments; the defaults are the pre-registered run.
+- **Impact tab:** headline (13 vs 39 patches, hours and $ from Your capacity), our plan (predictive AI + KEV check)
+  by name, Measured cards (security, cost of patching, reputation proxies), Estimated cards (triage, avoided
+  incident cost with the IBM 2025 healthcare figure and an empty chance field), one honest sentence, everything else
+  in "Full methodology (for your analysts)".
+- **Evidence & trust:** right / wrong / protected blocks; tuned mornings, metrics, attack tests and the 13 layers
+  collapsed.
+- **Decisions:** "Side with the AI analyst" moves the CVE before the plan is cut (`withOverrides`, `placeForced`),
+  outcome written on the card with Undo; "Ask" → inline Evidence card with "Ask the AI analyst (advanced)".
+- **Tests:** `tests/test_phase3a.py` (14); `tests/test_impact.py` label check updated. Full suite: 192 passed.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`. Browser checks at 1280 and 375 px: no page
+  overflow, no page errors (local and simulated Artifact).

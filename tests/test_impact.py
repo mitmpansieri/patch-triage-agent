@@ -109,7 +109,9 @@ def test_template_defaults_and_labels():
     assert "Replay:</b> no approvals were recorded, so capacity used shows 0." in t
     assert "Evidence &amp; trust" in t and 'id="tab-impact"' in t and 'id="tab-explorer"' in t
     assert "?embed=true" in t and "IN_ARTIFACT\n    ? '<p>' + link" in t            # no frame inside the Artifact
-    assert "Estimated (your assumptions)" in t and "Measured (September 2026 replay)" in t
+    # Phase 3a: every Impact card carries a Measured or Estimated tag; the full comparison is collapsed, not deleted
+    assert t.count('<span class="tag e">Estimated</span>') == 2 and '<span class="tag m">Measured</span>' in t
+    assert "Full methodology (for your analysts)" in t and 'id="im-meas"' in t
     script = t.split('<script id="recut-js">', 1)[1]
     assert "</body>" not in script.rsplit("</script>", 1)[0]              # no closing tags inside JS strings
 

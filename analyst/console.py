@@ -50,6 +50,9 @@ PLAIN = [
     (r"\bagents\b", "AI analysts"), (r"(^|[.!?:]\s+)(?:Claude Code|Claude)\b", r"\1The AI analyst"), (r"\bClaude Code\b", "the AI analyst"),
     (r"\bClaude\b", "the AI analyst"),
     (r"\b(?:the|The) the AI analyst\b", "the AI analyst"),
+    # Phase 3a (2026-12-04): the CISO reads "our predictive AI", never "Project 1"
+    (r"\b[Tt]he Project 1 model\b", "our predictive AI"), (r"\bProject 1(?:'s)? model\b", "our predictive AI"),
+    (r"\bProject 1's\b", "our predictive AI's"), (r"\bProject 1\b", "our predictive AI"),
 ]
 TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
               "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")
@@ -128,7 +131,10 @@ def _impact() -> dict | None:
     keep = ("definitions_sha256", "definitions_registered_at", "computed_at", "mornings", "tuned_mornings",
             "capacity_per_month", "hours_per_patch", "cost_per_hour_usd", "approaches", "same_workload",
             "natural_workload", "positives", "verdict", "base_rate_watch_monitor_not_kev")
-    return {**{k: r[k] for k in keep if k in r}, "cost_per_brief_usd": cost.get("mean_usd"), "briefs_costed": cost.get("briefs")}
+    det = ROOT / "eval" / "impact_detail.json"           # descriptive per-CVE table + capped run per capacity (Phase 3a)
+    d = json.loads(det.read_text()) if det.exists() else {}
+    return {**{k: r[k] for k in keep if k in r}, "cost_per_brief_usd": cost.get("mean_usd"), "briefs_costed": cost.get("briefs"),
+            "per_cve": d.get("per_cve"), "by_capacity": d.get("by_capacity"), "max_capacity": d.get("max_capacity")}
 
 
 def _evidence() -> dict | None:
@@ -203,8 +209,15 @@ def slim_brief(b: dict, watch: dict | None = None) -> dict:
         x["emergency"] = bool(r.get("emergency_level"))
         if (r.get("unverified_text") or {}).get("relies"):
             x["relies"] = plain(r["unverified_text"]["note"])
+        if r.get("emergency_level") or r.get("investigation") or r["order"] <= 25:
+            x["why"] = [plain(s) for s in r["p1"].get("reasons", [])[:3]]          # for the evidence card
+        if r.get("cna_cvss") is not None:
+            x["cvss"] = r["cna_cvss"]
         if r.get("investigation"):
             i = r["investigation"]
+            ep = next((c.get("result") for c in i.get("checks", []) if c.get("tool") == "epss"), None)
+            if ep:
+                x["epss"] = plain(ep)
             x["inv"] = {"verdict": i["verdict"], "recommended_tier": i.get("recommended_tier"),
                         "reasons": [plain(t) for t in i.get("reasons", [])]}
         rows.append(x)
