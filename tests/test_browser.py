@@ -77,7 +77,7 @@ def test_storage_unavailable_falls_back_to_0800_settings(tmp_path):
 
 
 def test_exploited_never_waits_on_28_september(tmp_path):
-    """Phase 3d: on 28 Sep two exploited items (WordPress, Citrix) go to Patch now outside the limit; the predictive AI
+    """Phase 3d: on 28 Sep the exploited items (WordPress, Citrix; Phase 3e adds Chrome from the re-check) go to Patch now outside the limit; the predictive AI
     keeps its own place; the evidence card spans the table."""
     probe = ("const DD=JSON.parse(document.getElementById('console-data').textContent),BI=DD.briefs.findIndex(b=>b.brief_id==='2026-09-28');"
              "const s=q('#brief');s.value=String(BI);s.dispatchEvent(new Event('change'));await w();showTab('decisions');await w();"
@@ -86,7 +86,9 @@ def test_exploited_never_waits_on_28_september(tmp_path):
     log = _page(tmp_path, "", probe)
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     kev_h, pn_h, kev_items, ratio = log
-    assert kev_h == "Exploited on your systems (always now): 2 patches"
+    # Phase 3e: + Chrome (both CVEs on one asset = one patch), found by the 90-day re-check and still undecided in the replay
+    assert kev_h == "Exploited on your systems (always now): 3 patches"
     assert pn_h == "Patch now, predicted (within your Patch-now limit): 1 patch"
-    assert kev_items.count("Always now: does not count against your Patch-now limit") == 2 and "WordPress WordPress" not in kev_items
+    assert kev_items.count("Always now: does not count against your Patch-now limit") == 3 and "WordPress WordPress" not in kev_items
+    assert "listed by CISA after it first appeared in the brief of 2026-09-04" in kev_items
     assert float(ratio) > 0.9

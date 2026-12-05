@@ -406,3 +406,16 @@ still reproduces (`eval/impact.py --check`).
 - **Tests:** `tests/test_phase3cd.py` (11), browser test for 28 Sep; old wording tests updated. Full suite: 211 passed.
 - **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; 1280 and 375 px, local and simulated
   Artifact: no page errors, no sideways scroll.
+
+## Phase 3e (2026-12-05): 90-day CISA KEV re-check (bug fix; design change after the September evaluation)
+- New `analyst/kevcheck.py`: every morning, every CVE matched to a declared asset in the saved briefs of the last 90
+  days is looked up again in CISA KEV (strict as-of cut, earlier briefs only, one catalog download a day reused).
+- Live agent: `watchlist_read` returns `kev_recheck` and names newly listed ones in `changes`; `save_brief` stores
+  `kev_recheck` and writes a markdown section; morning-brief skill step 6 updated; `agent_run/` regenerated
+  (no new tool, no permission or network change).
+- Replay (`eval/impact.py`, `kev_first_recheck`): 8 of 8 at every limit; 10 patches / $19,200 at a limit of 4,
+  17 / $32,640 with no limit; 0 before CISA. Pre-registered files unchanged (`--check`: reproduced).
+- Console: Impact, Strategic options, Capacity, Evidence & trust (KEV gap now "Fixed") and the KEV card note, all
+  labelled as a design change after the September evaluation. RESULTS.md has the per-CVE table.
+- Tests: `tests/test_kevcheck.py` (6), updated `test_browser.py` (28 Sep: 3 exploited patches incl. Chrome) and
+  `test_phase3cd.py` labels. 217 passed.

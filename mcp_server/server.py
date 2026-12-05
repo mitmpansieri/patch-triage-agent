@@ -24,7 +24,7 @@ import pandas as pd  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
 from analyst import (briefs, capacity, clock, config, console, decisions as decisions_mod,  # noqa: E402
-                     epss as epss_mod, kev, matching, pipeline, profile as profile_mod, scoring, signals, watchlist)
+                     epss as epss_mod, kev, kevcheck, matching, pipeline, profile as profile_mod, scoring, signals, watchlist)
 from analyst.nvd import CVE_RE  # noqa: E402
 
 server = MCPServer(name="analyst", instructions=(
@@ -316,11 +316,21 @@ def _wording_summary(sig: dict) -> str:
 @server.tool()
 @_guard
 def watchlist_read(as_of: str | None = None, recheck: bool = True) -> dict:
-    """Step 6. Earlier Watch-list CVEs, re-checked against KEV and EPSS as of as_of, with what changed."""
+    """Step 6. Earlier Watch-list CVEs, re-checked against KEV and EPSS as of as_of, with what changed. Also the wider
+    KEV re-check (kev_recheck): every CVE matched to a declared asset in the last 90 days of briefs that CISA listed
+    after it first appeared in a brief. Those go to Patch now (exploited never waits); new ones are in changes."""
     prof, ts, _ = _ctx(as_of)
     w = watchlist.read(ts, prof.tz, recheck)
     _remember(e["cve_id"] for e in w["entries"])
-    w["summary"] = f"{w['count']} CVE(s) on the watch list; {len(w['changes'])} change(s) since last check."
+    if recheck:
+        rc = kevcheck.recheck(kevcheck.load_briefs(), ts, prof.tz, exclude={e["cve_id"] for e in w["entries"]})
+        w["kev_recheck"] = rc
+        _remember(x["cve_id"] for x in rc)
+        w["changes"] += [{"cve_id": x["cve_id"], "change": f"added to CISA KEV on {x['added']}: {x['note']} (90-day KEV re-check); "
+                          f"Patch now, exploited never waits", "source_tool": "kev_status", "asset_id": x["asset_id"]}
+                         for x in rc if x["new_since_last_brief"]]
+    w["summary"] = (f"{w['count']} CVE(s) on the watch list; {len(w['changes'])} change(s) since last check; "
+                    f"{len(w.get('kev_recheck', []))} exploited CVE(s) from earlier briefs (90-day KEV re-check).")
     return w
 
 
@@ -400,6 +410,8 @@ def save_brief(headlines: list[str], investigations: list[dict], what_changed: l
         "provenance": {"p1_model_sha256": t.meta["sha256"]["hgb"], "p1_thresholds": th,
                        "kev_catalog_version": (meta.get("kev_catalog") or {}).get("catalog_version"),
                        "kev_cut": meta.get("kev_cut"), "replay": bool(config.replay_as_of())},
+        # Phase 3e: computed by the tool, not by Claude (exploited CVEs from the last 90 days of briefs)
+        "kev_recheck": kevcheck.recheck(kevcheck.load_briefs(), ts, prof.tz),
     }
     judgement = {"headlines": headlines, "investigations": investigations, "what_changed": what_changed,
                  "uncertainties": uncertainties, "ticket_ids": ticket_ids or []}

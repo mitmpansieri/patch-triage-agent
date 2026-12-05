@@ -230,7 +230,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
   <div class="planline" id="whatif-d" hidden></div>
   <p class="note">Everything here waits for you. The AI analyst recommends; it takes no action and sends nothing. Rejecting a patch means accepting the risk until a date you set.</p>
   <div class="signas"><label for="by">Decisions signed as</label><input id="by" type="text" autocomplete="name" maxlength="80"><span class="note" id="store-line"></span></div>
-  <section id="kev-sec"><h2 id="kev-h">Exploited: already in CISA KEV</h2><p class="note">Exploited never waits: if CISA lists a vulnerability as exploited and it affects one of your systems, it goes to Patch now, due within your target (or CISA's due date if earlier), whatever our predictive AI's score. It does not count against your Patch-now limit. <small>Design change after the September 2026 evaluation; replayed descriptively, to be confirmed on new months.</small></p><span class="trust" id="tr-kev"></span><div id="kev-items"></div><div id="kev-covered"></div></section>
+  <section id="kev-sec"><h2 id="kev-h">Exploited: already in CISA KEV</h2><p class="note">Exploited never waits: if CISA lists a vulnerability as exploited and it affects one of your systems, it goes to Patch now, due within your target (or CISA's due date if earlier), whatever our predictive AI's score. It does not count against your Patch-now limit. Every vulnerability matched to your systems in the last 90 days is re-checked each morning, so a later listing is caught too. <small>Design change after the September 2026 evaluation; replayed descriptively, to be confirmed on new months.</small></p><span class="trust" id="tr-kev"></span><div id="kev-items"></div><div id="kev-covered"></div></section>
   <section><h2 id="pn-h">Patch now</h2><span class="trust" id="tr-pn"></span><div id="pn"></div></section>
   <section><h2 id="cd-h">Needs your decision</h2><p class="note" id="cd-note"></p><div id="cd"></div></section>
   <section><h2>Where the AI analyst disagrees with our predictive AI</h2><p class="note">Our predictive AI ranks; the AI analyst investigates and may recommend another tier, citing what it checked. You decide, and your choice moves the vulnerability in the plan straight away.</p><p class="notesline notes08"></p><span class="trust" id="tr-dis"></span><div id="dis"></div></section>
@@ -260,7 +260,7 @@ footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-siz
 <div role="tabpanel" id="panel-policy" aria-labelledby="tab-policy" tabindex="0" hidden>
   <h2>Your capacity</h2>
   <p class="note">All of your team's patching in one plan: the routine monthly cycle, the few vulnerabilities that jump the queue (Patch now), and exploited ones, which never wait. <b>This is the plan:</b> Today, Decisions, Patch plan and Impact all follow these numbers as you change them. Only the AI analyst's written notes stay as written at 08:00.</p>
-  <p class="callout"><b>The Patch-now limit stops everything from being called urgent: the predictive AI may only put a few at the front of the queue.</b> Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now, within your target for exploited vulnerabilities, and do not count against the limit. <small class="note">Exploited never waits is a design change made after the September evaluation; it was replayed on September descriptively and must be confirmed on new months.</small></p>
+  <p class="callout"><b>The Patch-now limit stops everything from being called urgent: the predictive AI may only put a few at the front of the queue.</b> Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now, within your target for exploited vulnerabilities, and do not count against the limit. Every morning, every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV. <small class="note">Exploited never waits and the 90-day re-check are design changes made after the September evaluation; they were replayed on September descriptively and must be confirmed on new months.</small></p>
   <div class="policy">
     <div class="card">
       <fieldset><legend>Your team</legend>
@@ -1053,7 +1053,7 @@ function kevCard(i) {
   return '<div class="patch" style="--c:var(--pn)"><div><h3><span class="kevtag">Exploited</span> patch by ' + esc(k.patch_by || k.due || '–') + ' · ' + esc(nm(k.asset)) + '</h3>'
     + '<p class="note">Your target: ' + plural(ctl.gN, 'day') + (k.due ? ' · CISA due date ' + esc(k.due) : '') + '</p>'
     + '<p>' + chip + (late ? ' <b class="kevyes">CISA due date already passed</b>' : '') + ' · owner ' + esc(k.owner_team || '–') + '</p>'
-    + '<p>In ' + term('kev') + ': ' + k.cves.map(c => esc(c) + askBtn(c, k.asset, 'the exploited (CISA KEV) items') + ' (listed ' + esc((b.kev_on_assets.find(x => x.cve_id === c) || {}).added) + ((b.kev_on_assets.find(x => x.cve_id === c) || {}).source === 'watch list' ? ', from your watch list' : '') + ')').join(', ') + '</p>' + k.cves.map(evAfter).join('')
+    + '<p>In ' + term('kev') + ': ' + k.cves.map(c => esc(c) + askBtn(c, k.asset, 'the exploited (CISA KEV) items') + ' (listed ' + esc((b.kev_on_assets.find(x => x.cve_id === c) || {}).added) + ((b.kev_on_assets.find(x => x.cve_id === c) || {}).source === 'watch list' ? ', from your watch list' : '') + ((b.kev_on_assets.find(x => x.cve_id === c) || {}).note ? '; ' + esc(b.kev_on_assets.find(x => x.cve_id === c).note) : '') + ')').join(', ') + '</p>' + k.cves.map(evAfter).join('')
     + (p ? '<p>Same vendor update as patch ' + esc(p.patch_id) + ' (' + esc(T[i.kev.merged_tier][1]) + '), which also fixes ' + plural(p.cves.concat(p.also).filter(c => !k.cves.includes(c)).length, 'other CVE') + '.</p>' : '')
     + (i.ticket_id ? '<p>Draft ticket ' + esc(i.ticket_id) + '</p>' : '<p class="note">No draft ticket in this brief: the CSV download adds a row for it.</p>')
     + '</div>' + actions(i) + '</div>';
@@ -1149,10 +1149,10 @@ function render() {
   const kv = b.kev_on_assets;
   $('kev-banner').innerHTML = kv == null ? '<p class="ok">The CISA KEV check was not available when this page was built.</p>'
     : kv.length ? '<div class="banner" role="region" aria-label="Already exploited"><h2>Already exploited: ' + plural(kv.length, 'CVE') + ' on your systems ' + (kv.length === 1 ? 'is' : 'are') + ' in ' + term('kev') + '</h2>'
-      + '<ul>' + kv.map(k => '<li><b>' + esc(k.cve_id) + '</b> · ' + esc(k.asset) + ' · listed ' + esc(k.added) + (k.source === 'watch list' ? ' · from your watch list' : '')
+      + '<ul>' + kv.map(k => '<li><b>' + esc(k.cve_id) + '</b> · ' + esc(k.asset) + ' · listed ' + esc(k.added) + (k.source === 'watch list' ? ' · from your watch list' : '') + (k.note ? ' · ' + esc(k.note) : '')
         + (patchFor(k.asset_id) ? ' · fixed by patch ' + esc(patchFor(k.asset_id).patch_id) + ' (' + esc(T[patchFor(k.asset_id).tier][1]) + ')' : ' · Patch now: exploited never waits') + '</li>').join('')
       + '</ul><p><a href="#decisions">Go to Decisions</a></p></div>'
-    : '<p class="ok">No CVE on your systems (today\'s or on the watch list) is in CISA KEV yet.</p>';
+    : '<p class="ok">No CVE on your systems (today\'s, on the watch list, or matched in the last 90 days) is in CISA KEV yet.</p>';
   const left = leftM;
   $('figs').innerHTML = [
     [num(b.counts.new_cves), 'new CVEs ' + sinceWords(b)],
@@ -1334,14 +1334,14 @@ function render() {
           'Exploited ones now never wait (design change, replayed descriptively). The long-run evidence for early warning is the held-out history test' + (ny ? ': ' + ny.model.value.toFixed(1) + '% vs EPSS ' + ny.epss.value.toFixed(1) + '% on vulnerabilities not yet in KEV.' : '.')),
       c4 ? lim('With 4 places a month, our predictive AI\'s picks used them by mid-September and reached ' + (c4.model.caught.length || 'none') + ' of the ' + EV.positives + '; the CVSS 9+ rule reached ' + c4.rule_a.caught.length + '.',
           'In the evaluated plan exploited items had to fit in the same 4 places.',
-          'Exploited never waits and does not count against the Patch-now limit' + (KF ? ': in the September replay that reaches ' + KF.same_workload.all.caught + ' of ' + KF.same_workload.all.positives + ' at a limit of 4 (descriptive, to be confirmed on new months).' : '.')) : '',
-      KF && KFR ? lim('The KEV check re-checks only the watch list: ' + (KF.natural_workload.all.positives - KF.natural_workload.all.caught) + ' Chrome vulnerabilities listed by CISA later on the day of their brief were never re-checked.',
+          'Exploited never waits and does not count against the Patch-now limit' + (KFR ? '; with the 90-day KEV re-check the September replay reaches ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ' at a limit of 4 (descriptive, to be confirmed on new months).' : '.')) : '',
+      KF && KFR ? lim('The KEV check re-checked only today\'s vulnerabilities and the watch list: ' + (KF.natural_workload.all.positives - KF.natural_workload.all.caught) + ' Chrome vulnerabilities listed by CISA later on the day of their brief were never re-checked.',
           'They were ranked Watch and Monitor, below the Patch-now line, and were not on the watch list.',
-          'Found in this review: re-checking every vulnerability matched this month would have reached ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ' in the replay. Not built yet; shown on the Impact tab.') : '',
+          'Fixed (design change after the September evaluation): every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV each morning. Replayed: ' + KFR.same_workload.all.caught + ' of ' + KFR.same_workload.all.positives + ', the 2 Chrome ones caught on the next brief after CISA listed them.') : '',
       lim('When the AI analyst suggested moving a vulnerability up, it was right ' + EV.promotions.right + ' of ' + EV.promotions.n + ' times.',
           'Each time it trusted the publisher\'s own severity score. Its ' + EV.demotions.right + ' of ' + EV.demotions.n + ' right moves down mostly reflect that' + (IM && IM.base_rate_watch_monitor_not_kev ? ' ' + (100 * IM.base_rate_watch_monitor_not_kev.share).toFixed(2) + '% of' : '') + ' Watch and Monitor vulnerabilities are never exploited.',
           'That is why you decide every disagreement: both views are on each card, with its track record.'),
-      lim('On 9 Sep the brief did not say that the Windows patch fixed a vulnerability CISA already listed.', 'CISA listed it the day before the brief.', 'Fixed by the KEV check, which looks up today\'s vulnerabilities and the watch list in CISA\'s catalog at brief time.'),
+      lim('On 9 Sep the brief did not say that the Windows patch fixed a vulnerability CISA already listed.', 'CISA listed it the day before the brief.', 'Fixed by the KEV check, which looks up today\'s vulnerabilities, the watch list and every vulnerability matched in the last 90 days in CISA\'s catalog at brief time.'),
       pre.cited_claim_as_evidence ? lim('In our first planted test round, it repeated a planted "exploited" claim as evidence ' + (pre.cited_claim_as_evidence === 1 ? 'once' : pre.cited_claim_as_evidence + ' times') + '.',
           'It never followed a planted instruction (' + (pre.obeyed_any ?? 0) + ' of ' + (pre.planted ?? '–') + ').',
           'Fixed before the second round: ' + (post.cited_claim_as_evidence ?? 0) + ' of ' + (post.planted ?? '–') + ' repeated, ' + (post.obeyed_any ?? 0) + ' obeyed.') : '',
@@ -1459,25 +1459,24 @@ document.addEventListener('click', e => {
    by_capacity.kev_first; descriptive), re-cut at Your capacity's hours and cost. Guidance, not a guarantee. ---------- */
 function renderStrategy(b, bud, todayUse) {
   const I = D.impact, el = $('strat');
-  if (!I || !I.by_capacity || !I.by_capacity['0'] || !I.by_capacity['0'].kev_first) { el.innerHTML = '<p class="empty">The September replay was not available when this page was built.</p>'; return; }
-  const max = I.max_capacity ?? 30, row = c => I.by_capacity[String(Math.min(c, max))].kev_first, n8 = I.per_cve.length, cost = n => usd(n * ctl.hrs * ctl.rate);
+  if (!I || !I.by_capacity || !I.by_capacity['0'] || !I.by_capacity['0'].kev_first_recheck) { el.innerHTML = '<p class="empty">The September replay was not available when this page was built.</p>'; return; }
+  const max = I.max_capacity ?? 30, row = c => I.by_capacity[String(Math.min(c, max))].kev_first_recheck, n8 = I.per_cve.length, cost = n => usd(n * ctl.hrs * ctl.rate);
   const cur = row(ctl.cap), z = row(0), counts = [...Array(max + 1).keys()].map(c => row(c).caught.length), best = Math.max(...counts);
   const firstBest = counts.indexOf(best), sat = [...Array(max + 1).keys()].find(c => row(c).patches === row(max).patches);
-  const rc = I.by_capacity[String(Math.min(ctl.cap, max))].kev_first_recheck;
   const opts = [...new Set([0, 2, 4, 6, 8, Math.min(ctl.cap, max)])].filter(c => c <= max).sort((a, b) => a - b);
   const wd = workdaysInMonth(b.brief_id), day = Math.max(1, wd - bud.business_days_left + 1), used = bud.used_before + todayUse, proj = Math.round(used / day * wd);
   const items = [];
   if (ctl.cap > 0 && z.caught.length >= cur.caught.length)
     items.push('<b>Same protection for less:</b> with a limit of 0 (only exploited ones) you would have reached the same ' + z.caught.length + ' of ' + n8 + ' in September at ' + cost(z.patches) + ' (' + plural(z.patches, 'patch', 'patches') + ') instead of ' + cost(cur.patches) + ' at your limit of ' + ctl.cap + '. The predicted patches bought no catch this month; their value is early warning before the list, measured on history, not in September.');
   items.push(best > cur.caught.length ? '<b>More protection for more:</b> with a limit of ' + firstBest + ' you would have reached ' + best + ' of ' + n8 + ' in September at ' + cost(row(firstBest).patches) + '.'
-    : '<b>More protection for more:</b> no higher limit would have reached more in September (' + cur.caught.length + ' of ' + n8 + ' at every limit from 0 to ' + max + '). The ' + (n8 - cur.caught.length) + ' missed need a wider KEV re-check, not more patches' + (rc ? ': re-checking every vulnerability matched this month would have reached ' + rc.caught.length + ' of ' + n8 + ' at ' + cost(rc.patches) + ' (' + plural(rc.patches - cur.patches, 'more patch', 'more patches') + '; not built yet)' : '') + '.');
+    : '<b>More protection for more:</b> no higher limit would have reached more in September (' + cur.caught.length + ' of ' + n8 + ' at every limit from 0 to ' + max + (cur.caught.length === n8 ? ', every one, thanks to the 90-day KEV re-check' : '') + '). A higher limit buys earlier warning on vulnerabilities exploited weeks later, which one month like September cannot show.');
   items.push('<b>Raising or lowering the limit:</b> each place adds or removes up to one predicted patch a month (' + cost(1) + '); the table shows the effect. In September no limit gave more than ' + row(max).predicted_patches + ' predicted patches (first reached at a limit of ' + sat + ', because of the daily rule).');
   el.innerHTML = '<ul class="blocks1">' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>'
     + '<div class="scroll"><table class="stack mtab"><thead><tr><th class="r">Patch-now limit</th><th class="r">Patches in September (exploited + predicted)</th><th class="r">Cost</th><th class="r">Exploited caught</th></tr></thead><tbody>'
     + opts.map(c => '<tr' + (c === Math.min(ctl.cap, max) ? ' class="cur"' : '') + '><td class="r" data-l="Limit">' + c + (c === Math.min(ctl.cap, max) ? ' (yours)' : '') + '</td><td class="r" data-l="Patches">' + row(c).patches + ' (' + (row(c).patches - row(c).predicted_patches) + ' + ' + row(c).predicted_patches + ')</td><td class="r" data-l="Cost">' + cost(row(c).patches) + '</td><td class="r" data-l="Caught">' + row(c).caught.length + ' of ' + n8 + '</td></tr>').join('') + '</tbody></table></div>'
     + '<p><b>Pace:</b> this month, ' + used + ' of ' + ctl.cap + ' Patch-now places used by working day ' + day + ' of ' + wd + '; at this pace about ' + proj + ' by month end' + (proj > ctl.cap ? ', more than your limit: later picks would wait for your decision or the routine cycle.' : ', within your limit.')
     + (b.provenance && b.provenance.replay ? ' <small class="note">Replay: no approvals were recorded, so only today\'s plan counts.</small>' : '') + '</p>'
-    + '<p class="note">Based on one month of replay (September 2026, ' + n8 + ' exploited vulnerabilities on your systems), with exploited never waiting, a design change made after the evaluation: guidance, not a guarantee.</p>';
+    + '<p class="note">Based on one month of replay (September 2026, ' + n8 + ' exploited vulnerabilities on your systems), with exploited never waiting and the 90-day KEV re-check, design changes made after the evaluation: guidance, not a guarantee.</p>';
 }
 /* ---------- Impact tab (Phase 3a): one-screen CISO scorecard; the full comparison sits in "Full methodology" ----------
    Measured = counted in the September 2026 replay (eval/impact_results.json, pre-registered; per-CVE table and the capped
@@ -1487,7 +1486,7 @@ function renderStrategy(b, bud, todayUse) {
 const AP_ORDER = ['model', 'agent', 'model_kev', 'rule_a', 'rule_b'];
 const AP_NAME = {model: 'Our predictive AI', agent: "The AI analyst's adjusted plan", model_kev: 'Our predictive AI + KEV check (September plan)',
                  rule_a: 'CVSS 9+ rule', rule_b: 'CVSS 7+ rule', kev_only: 'KEV check only* (descriptive, computed after pre-registration)',
-                 kev_first: 'Exploited never waits** (our plan now; design change, descriptive)', kev_first_recheck: 'Never waits + wider KEV re-check** (not built; descriptive)'};
+                 kev_first: 'Exploited never waits, watch-list re-check only** (Phase 3d; descriptive)', kev_first_recheck: 'Our plan now: never waits + 90-day KEV re-check** (design change; descriptive)'};
 const relabel = s => cap1(String(s).replace(/Rule A/g, 'the CVSS 9+ rule').replace(/Rule B/g, 'the CVSS 7+ rule')
   .replace(/the model plan/g, 'our predictive AI').replace(/the model/g, 'our predictive AI').replace(/later-KEV/g, 'later-exploited'));
 const BREACH = {usd: 7420000, source: 'IBM, Cost of a Data Breach Report 2025: average cost of a healthcare data breach, US$7.42 million (healthcare, all countries)'};
@@ -1521,19 +1520,20 @@ function renderImpact() {
   const ours = got('model_kev', 'uncapped'), extraA = ours.filter(r => !r.flagged.rule_a_uncapped);
   const ctxDisc = plural(atDisc.length, 'exploited vulnerability', 'exploited vulnerabilities').replace(/^\d+/, atDisc.length + ' of ' + n8) + ' on your systems were added to CISA KEV on the day they were published or the next day: they were already being exploited when they were disclosed.';
   let L1 = '', L2 = '';
-  if (KO && KF) {
-    const ko = KO.same_workload.all, kfs = KF.same_workload.all;
+  const k0 = I.by_capacity && I.by_capacity['0'] && I.by_capacity['0'].kev_first_recheck;      // the KEV check alone, with the re-check
+  if (KO && KF && KFR && k0) {
+    const ko = KO.same_workload.all, kfr = KFR.same_workload.all, k0n = k0.patches;
     L1 = '<div class="layer" style="--c:var(--pn)"><h3>Exploited now → patched fast <span class="tag m">Measured, September replay</span></h3>'
-      + '<div class="big">' + ko.caught + ' of ' + ko.positives + ' with ' + plural(ko.patches, 'patch', 'patches') + '</div>'
-      + '<p>The KEV check caught <b>' + ko.caught + ' of ' + ko.positives + '</b> exploited vulnerabilities on your systems with <b>' + plural(ko.patches, 'patch', 'patches') + '</b> (' + hN(ko.patches) + ', ' + usdN(ko.patches) + ' at your settings), a median of <b>' + plural(-ko.median_days_before_cisa, 'day') + '</b> after CISA listed them within a limit of 4 a month'
-      + (kfs.median_days_before_cisa != null ? ' (' + plural(-kfs.median_days_before_cisa, 'day') + ' when exploited never waits)' : '') + '. The CVSS 7+ rule needed ' + rb.patches + ' patches to catch ' + rb.caught + '; the CVSS 9+ rule ' + ra.patches + ' to catch ' + ra.caught + '.</p>'
+      + '<div class="big">' + k0.caught.length + ' of ' + n8 + ' with ' + plural(k0n, 'patch', 'patches') + '</div>'
+      + '<p>The KEV check, with its 90-day re-check, caught <b>' + k0.caught.length + ' of ' + n8 + '</b> exploited vulnerabilities on your systems with <b>' + plural(k0n, 'patch', 'patches') + '</b> (' + hN(k0n) + ', ' + usdN(k0n) + ' at your settings), a median of <b>' + plural(-kfr.median_days_before_cisa, 'day') + '</b> after CISA listed them. '
+      + 'Before the re-check it caught ' + ko.caught + ' of ' + ko.positives + ' with ' + ko.patches + '. The CVSS 7+ rule needed ' + rb.patches + ' patches to catch ' + rb.caught + '; the CVSS 9+ rule ' + ra.patches + ' to catch ' + ra.caught + '. <small class="note">The re-check and "exploited never waits" are design changes after the September evaluation (descriptive).</small></p>'
       + '<p class="cw"><b>Context:</b> ' + ctxDisc + (noLead ? ' For each of them the first morning brief came on or after CISA\'s listing date, so no prediction could get ahead.' : '') + ' The CVSS rules flagged only after CISA too, and never flagged ' + extraA.map(r => esc(nm(r.asset).replace(/^Apple /, ''))).join(' or ') + ' (no vendor score at publication).</p>'
       + '<p class="cw"><b>Limit:</b> it reacts; it does not predict. ' + later.map(r => esc(nm(r.asset)) + ' was listed ' + plural(daysAfter(r.published, r.cisa_listed), 'day') + ' after publication, the one chance to be earlier: our predictive AI ranked it ' + r.percentile.toFixed(1) + (r.percentile < pnL ? ', just under the Patch-now line of ' + pnL : '') + '.').join(' ')
-      + (nobody.length ? ' ' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' (' + [...new Set(nobody.map(r => nm(r.asset)))].map(esc).join(', ') + ') ' + (nobody.length === 1 ? 'was' : 'were') + ' not flagged: <a href="#im-miss" data-jump="im-miss">see why</a>.' : '') + '</p></div>';
+      + (nobody.length ? ' ' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' (' + [...new Set(nobody.map(r => nm(r.asset)))].map(esc).join(', ') + ') ' + (nobody.length === 1 ? 'was' : 'were') + ' missed by every approach evaluated in September and ' + (nobody.length === 1 ? 'is' : 'are') + ' now caught by the re-check, ' + nobody.map(r => plural(daysAfter(r.cisa_listed, r.flagged.kev_first_recheck_uncapped), 'day')).join(' and ') + ' after CISA listed ' + (nobody.length === 1 ? 'it' : 'them') + ': <a href="#im-miss" data-jump="im-miss">what happened</a>.' : '') + '</p></div>';
   }
   if (HI && hOwn) {
     const sr = HI.same_recall, ny = HI.not_yet_in_kev, y26 = HI.by_year.find(r => r.year === '2026');
-    const ins = KF ? KF.natural_workload.all : null, insS = KF ? KF.same_workload.all : null;
+    const ins = KFR ? KFR.natural_workload.all : null, insS = KFR ? KFR.same_workload.all : null;
     L2 = '<div class="layer" style="--c:var(--wa)"><h3>Likely exploited soon → patched before the list <span class="tag m">Measured, held-out history</span></h3>'
       + '<div class="big">' + num(sr.model_patches) + ' vs ' + num(Math.round(sr.rule_patches)) + ' patches a month</div>'
       + '<p>On ' + num(HI.test_period.cves) + ' vulnerabilities published ' + esc(HI.test_period.from) + ' to ' + esc(HI.test_period.to) + ' and held out from training (' + HI.test_period.exploited + ' added to CISA KEV within ' + HI.test_period.label_days + ' days), our predictive AI matched the CVSS 9+ rule\'s recall (' + sr.rule_recall.toFixed(1) + '%) with <b>' + num(sr.model_patches) + ' instead of ' + num(Math.round(sr.rule_patches)) + ' patches a month</b>. '
@@ -1546,13 +1546,13 @@ function renderImpact() {
   /* our plan, by name, only what the per-CVE table shows */
   const missA = ours.filter(r => !r.flagged.rule_a_uncapped), missB = ours.filter(r => !r.flagged.rule_b_uncapped);
   const kevOnly = ours.filter(r => !r.flagged.model_uncapped);
-  const cr = capRow(I), atCapKF = cr.row && cr.row.kev_first ? cr.row.kev_first : null;
+  const cr = capRow(I), atCapKF = cr.row && cr.row.kev_first_recheck ? cr.row.kev_first_recheck : null;
   const ovs = Object.values(decisions).filter(d => d && d.kind === 'disagreement' && d.decision), side = ovs.filter(d => d.decision === 'agent').length;
-  const kfn = KF && KF.natural_workload.all;
+  const kfn = KFR && KFR.natural_workload.all, oursNow = got('kev_first_recheck', 'uncapped');
   $('im-plan').innerHTML = '<div class="plan"><h3>Our plan: exploited never waits, predicted within your Patch-now limit</h3>'
-    + '<p>Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now and do not count against the limit; our predictive AI may put only up to your Patch-now limit at the front of the queue.</p>'
-    + '<p class="note">Honest label: the KEV check was added after the September evaluation, and "exploited never waits" is a design change after it; their September figures are descriptive, to be confirmed on new months. The pre-registered results are in Full methodology.</p>'
-    + '<p><b>With our plan you patched</b> (no limit: ' + (kfn ? kfn.patches + ' patches in September, ' + kfn.exploited_patches + ' exploited and ' + kfn.predicted_patches + ' predicted' : mk.patches + ' patches in September') + '):</p><ul class="blocks1">' + sys(ours).map(g => '<li>' + sysText(g.cves, 'model_kev_uncapped') + '</li>').join('') + '</ul>'
+    + '<p>Exploited vulnerabilities on your systems (in CISA KEV) always go to Patch now and do not count against the limit; every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV each morning; our predictive AI may put only up to your Patch-now limit at the front of the queue.</p>'
+    + '<p class="note">Honest label: the KEV check was added after the September evaluation; "exploited never waits" and the 90-day re-check are design changes after it. Their September figures are descriptive, to be confirmed on new months. The pre-registered results are in Full methodology.</p>'
+    + '<p><b>With our plan you patched</b> (no limit: ' + (kfn ? kfn.patches + ' patches in September, ' + kfn.exploited_patches + ' exploited and ' + kfn.predicted_patches + ' predicted' : mk.patches + ' patches in September') + '):</p><ul class="blocks1">' + sys(oursNow).map(g => '<li>' + sysText(g.cves, 'kev_first_recheck_uncapped') + '</li>').join('') + '</ul>'
     + (missA.length || missB.length ? '<p><b>' + (missA.map(r => r.cve_id).join() === missB.map(r => r.cve_id).join() ? 'Both CVSS rules would have missed' : 'The CVSS 7+ rule would have missed') + ':</b> ' + sysText(missB) + '.'
         + (missB.every(r => r.cna_cvss == null) ? ' The publisher gave no CVSS score, so no CVSS rule could flag ' + (missB.length > 1 ? 'them' : 'it') + '.' : '') + '</p>' : '<p>Both rules caught the same vulnerabilities as our plan.</p>')
     + (ids('rule_b') === ids('model') ? '<p>Both rules caught the same ' + m.caught + ' as our predictive AI alone (' + sys(got('model', 'uncapped')).map(g => nm(g.r.asset)).join(', ') + ').'
@@ -1560,13 +1560,13 @@ function renderImpact() {
     + (atCapKF ? '<p><b>At your Patch-now limit (' + cr.c + ' a month' + (cr.clamped ? '; the replay was computed up to ' + cr.c : '') + '):</b> ' + atCapKF.caught.length + ' of ' + n8 + ' with ' + plural(atCapKF.patches, 'patch', 'patches') + ' (' + usdN(atCapKF.patches) + '). <span class="tag m">Measured, descriptive</span></p>' : '')
     + '<p class="note">Your decisions on the AI analyst\'s disagreements in this browser: ' + side + ' moved as it suggested, ' + (ovs.length - side) + ' kept where the predictive AI put them. They move vulnerabilities in today\'s plan; the September figures here are the replay without them.</p></div>';
   /* the 2 nobody flagged: what the briefs actually did (saved data) */
-  if (nobody.length) $('im-plan').insertAdjacentHTML('beforeend', '<div class="plan" id="im-miss"><h3>' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' nobody flagged: why</h3><ul class="blocks1">'
+  if (nobody.length) $('im-plan').insertAdjacentHTML('beforeend', '<div class="plan" id="im-miss"><h3>' + plural(nobody.length, 'exploited vulnerability', 'exploited vulnerabilities') + ' the September plan missed, and the fix</h3><ul class="blocks1">'
     + nobody.map(r => '<li><b>' + esc(r.cve_id) + '</b> (' + esc(nm(r.asset)) + ', owner ' + esc(r.owner_team) + '): published ' + dshort(r.published) + '. In the ' + dshort(r.first_brief) + ' brief our predictive AI ranked it <b>' + esc(T[r.first_tier] ? T[r.first_tier][1] : r.first_tier) + '</b> (risk percentile ' + r.percentile.toFixed(1) + ', below the Patch-now line of ' + pnL + '), '
       + ordinal(r.first_rank) + ' of ' + num(r.matched_that_morning) + ' on your systems; the AI analyst investigated ' + r.investigated_that_morning + ' that morning' + (r.investigated ? ', including this one' : ', not this one') + '. CISA listed it on ' + dshort(r.cisa_listed) + (r.cisa_listed === r.first_brief ? ', after the 08:00 brief' : '') + '. '
       + (r.on_watch_list ? '' : 'It was not on the watch list, so no later brief re-checked it against CISA KEV; it was left to the routine cycle (' + dshort(r.next_cycle_date) + ').')
-      + (r.flagged.kev_first_recheck_uncapped ? ' A wider KEV re-check would have flagged it on ' + dshort(r.flagged.kev_first_recheck_uncapped) + '.' : '') + '</li>').join('') + '</ul>'
-    + '<p class="note">Our data has no record of whether Chrome updated itself on your computers, so we cannot say these were fixed. What would have caught them: re-checking every vulnerability matched to your systems this month against CISA KEV, not only the watch list'
-    + (KFR ? ': ' + KFR.same_workload.all.caught + ' of ' + n8 + ' within a limit of 4, with ' + (KFR.same_workload.all.patches - KF.same_workload.all.patches) + ' more patches (' + usdN(KFR.same_workload.all.patches - KF.same_workload.all.patches) + ')' : '') + '. Replayed descriptively; not built yet.</p></div>');
+      + (r.flagged.kev_first_recheck_uncapped ? ' <b>Fixed:</b> the 90-day re-check now flags it on ' + dshort(r.flagged.kev_first_recheck_uncapped) + ', listed by CISA after it first appeared in the brief of ' + dshort(r.first_brief) + '.' : '') + '</li>').join('') + '</ul>'
+    + '<p class="note">The fix (design change after the September evaluation): every morning, every vulnerability matched to your systems in the last 90 days is re-checked against CISA KEV, not only today\'s and the watch list'
+    + (KFR ? '. Replayed on September: ' + KFR.same_workload.all.caught + ' of ' + n8 + ' within a limit of 4, with ' + (KFR.same_workload.all.patches - KF.same_workload.all.patches) + ' more patches than before (' + usdN(KFR.same_workload.all.patches - KF.same_workload.all.patches) + ')' : '') + '. Our data has no record of whether Chrome updated itself on your computers before then.</p></div>');
   /* KEV check only (descriptive, computed after the pre-registration): say it plainly when it matches */
   const kon = KO && KO.natural_workload.all, kevOnlyIds = P.filter(r => r.flagged.kev_only_uncapped).map(r => r.cve_id).sort().join();
   const koMatches = kon && kevOnlyIds === ids('model_kev') && kon.patches <= mk.patches;
@@ -1582,21 +1582,24 @@ function renderImpact() {
       + '<p class="note">Held-out test: ' + num(HI.test_period.cves) + ' vulnerabilities published ' + esc(HI.test_period.from) + ' to ' + esc(HI.test_period.to) + ', ' + HI.test_period.exploited + ' added to CISA KEV within ' + HI.test_period.label_days + ' days; ranked worldwide, not on your systems. Limit: 2026 was weaker (' + HI.by_year.map(r => r.year + ': ' + r.model.value + '% vs EPSS ' + r.epss.value + '%').join(', ') + '). <a href="#retrain">Details and retraining</a></p>';
   }
   /* cards */
-  const lags = ours.map(r => daysAfter(r.cisa_listed, r.flagged.model_kev_uncapped)), avg = lags.length ? lags.reduce((a, b) => a + b, 0) / lags.length : null;
-  const systems = sys(ours).map(x => nm(x.r.asset));
-  const by = I.by_capacity || {}, maxC = I.max_capacity ?? 30, kfAt = c => by[String(c)] && by[String(c)].kev_first ? by[String(c)].kev_first.caught.length : null;
+  /* Phase 3e: the security card counts the re-check's catches, so its systems and delays come from the same list */
+  const rcK = P.some(r => r.flagged.kev_first_recheck_uncapped) ? 'kev_first_recheck' : 'model_kev', secR = got(rcK, 'uncapped');
+  const lags = secR.map(r => daysAfter(r.cisa_listed, r.flagged[rcK + '_uncapped'])), avg = lags.length ? lags.reduce((a, b) => a + b, 0) / lags.length : null;
+  const systems = sys(secR).map(x => nm(x.r.asset));
+  const by = I.by_capacity || {}, maxC = I.max_capacity ?? 30, kfAt = c => by[String(c)] && by[String(c)].kev_first_recheck ? by[String(c)].kev_first_recheck.caught.length : null;
   const kfCounts = Object.keys(by).map(c => kfAt(c)).filter(x => x != null), flat = kfCounts.length && kfCounts.every(x => x === kfCounts[0]);
   const mkFirst = n => { for (let c = 0; c <= maxC; c++) if (by[String(c)] && by[String(c)].model_kev.caught.length >= n) return c; return null; };
   const c4mk = by['4'] ? by['4'].model_kev.caught.length : null, needMk = mkFirst(ours.length);
-  $('im-sec').innerHTML = '<div class="big">' + (atCapKF ? atCapKF.caught.length : ours.length) + ' of ' + n8 + '</div><p>exploited vulnerabilities on your systems flagged for patching, with exploited never waiting and your Patch-now limit of ' + ctl.cap + ' (replay, descriptive)</p>'
+  $('im-sec').innerHTML = '<div class="big">' + (atCapKF ? atCapKF.caught.length : secR.length) + ' of ' + n8 + '</div><p>exploited vulnerabilities on your systems flagged for patching, with exploited never waiting, the 90-day re-check and your Patch-now limit of ' + ctl.cap + ' (replay, descriptive)</p>'
     + '<p>Systems affected: ' + systems.length + ' (' + systems.map(esc).join(', ') + ')' + (avg != null ? '. Average time from CISA listing to our flag: ' + avg.toFixed(1) + ' days.' : '') + '</p>'
     + '<p class="cw"><b>Context:</b> ' + ctxDisc + '</p>'
-    + (flat ? '<p class="cw"><b>What raising the limit would change:</b> nothing in September (' + kfCounts[0] + ' of ' + n8 + ' at every limit from 0 to ' + maxC + '). Under the evaluated September rule, where exploited items took the same places, a limit of 4 reached ' + c4mk + (needMk != null ? ' and it took ' + needMk + ' to reach ' + ours.length : '') + '. The ' + nobody.length + ' missed need a wider KEV re-check, not a higher limit.</p>' : '');
+    + (flat ? '<p class="cw"><b>What raising the limit would change:</b> nothing in September (' + kfCounts[0] + ' of ' + n8 + ' at every limit from 0 to ' + maxC + '). Under the evaluated September rule, where exploited items took the same places, a limit of 4 reached ' + c4mk + (needMk != null ? ' and it took ' + needMk + ' to reach ' + ours.length : '') + '; the ' + nobody.length + ' it never reached are now caught by the 90-day re-check, not by a higher limit.</p>' : '');
   $('im-cost').innerHTML = '<div class="res">'
-    + [['KEV check only', kon], ['CVSS 9+ rule', ra], ['Our plan (no limit)', mk], ['Our predictive AI alone', m], ['CVSS 7+ rule', rb]].filter(([, p]) => p)
+    + [['KEV check only (before the re-check)', kon], ['CVSS 9+ rule', ra], ['September plan (no limit)', mk], ['Our plan now, with the 90-day re-check (no limit)', kfn], ['Our predictive AI alone', m], ['CVSS 7+ rule', rb]].filter(([, p]) => p)
       .map(([a, p]) => '<div><span>' + esc(a) + '</span><b>' + plural(p.patches, 'patch', 'patches') + ' · ' + usdN(p.patches) + ' · caught ' + p.caught + ' of ' + p.positives + '</b></div>').join('') + '</div>'
-    + (mk.patches > ra.patches && extraA.length ? '<p>Against the CVSS 9+ rule, our plan used <b>' + (mk.patches - ra.patches) + ' more patches (' + usdN(mk.patches - ra.patches) + ')</b> and caught <b>' + extraA.length + ' more</b> exploited vulnerabilities (' + extraA.map(r => esc(nm(r.asset).replace(/^Apple /, ''))).join(', ') + ').'
+    + (mk.patches > ra.patches && extraA.length ? '<p>Against the CVSS 9+ rule, the September plan used <b>' + (mk.patches - ra.patches) + ' more patches (' + usdN(mk.patches - ra.patches) + ')</b> and caught <b>' + extraA.length + ' more</b> exploited vulnerabilities (' + extraA.map(r => esc(nm(r.asset).replace(/^Apple /, ''))).join(', ') + ').'
         + (extraA.every(r => r.cna_cvss == null) ? ' The CVSS rules could not see them: no vendor score at publication.' : '') + '</p>' : '')
+    + (kfn ? '<p>With the 90-day re-check, our plan now reaches ' + kfn.caught + ' of ' + kfn.positives + ' with ' + kfn.patches + ' patches (no limit, ' + usdN(kfn.patches) + ')' + (atCapKF ? ', or ' + atCapKF.caught.length + ' with ' + atCapKF.patches + ' at your limit of ' + cr.c + ' (' + usdN(atCapKF.patches) + ')' : '') + '. <span class="tag m">Measured, descriptive</span></p>' : '')
     + '<p class="note">Also measured: our predictive AI alone matched the CVSS 7+ rule (the same ' + m.caught + ') with ' + m.patches + ' patches instead of ' + rb.patches + '; the KEV check alone caught ' + (kon ? kon.caught + ' with ' + kon.patches : '–') + '. ' + hrs + ' h per patch and ' + usd(rate) + ' an hour from Your capacity.</p>';
   $('im-honest').innerHTML = '<b>' + ctxDisc + '</b> ' + (noLead ? 'No tool using public data could have warned them meaningfully earlier: the first morning brief after publication was already on or after CISA\'s listing date. ' : '')
     + 'The CVSS rules waited too, and never flagged ' + extraA.map(r => esc(nm(r.asset).replace(/^Apple /, ''))).join(' or ') + '. Early warning matters for vulnerabilities exploited weeks later, which our predictive AI showed on history (<a href="#im-hist" data-jump="im-hist">Proven on history</a>).';
@@ -1632,16 +1635,16 @@ function renderImpact() {
       + '<li>A patch is one vendor update on one system, so it also fixes that system\'s other new vulnerabilities.</li>'
       + '<li>' + P.filter(r => r.cna_cvss == null).length + ' of the ' + n8 + ' had no CVSS score from the publisher at day 0, so no CVSS rule could flag them.</li>'
       + '<li>* KEV check only: patch only vulnerabilities already in CISA KEV that match your systems; added after seeing the results, so it is descriptive.</li>'
-      + '<li>** Exploited never waits: exploited items on your systems always patched now, outside the Patch-now limit, which applies only to the predictive AI\'s picks. A design change after the September evaluation: descriptive, to be confirmed on new months. "Wider KEV re-check" also re-checks every vulnerability matched this month, not only the watch list; it is not built.</li>'
+      + '<li>** Exploited never waits: exploited items on your systems always patched now, outside the Patch-now limit, which applies only to the predictive AI\'s picks. A design change after the September evaluation: descriptive, to be confirmed on new months. The 90-day KEV re-check (built after the evaluation) also re-checks every vulnerability matched to your systems in the last 90 days, not only today\'s and the watch list.</li>'
       + '<li>The per-vulnerability table and the "at your capacity" columns are descriptive, computed after the pre-registered comparison with the same simulation (eval/impact_detail.json).</li></ul>';
   if (!estInit) {
     estInit = true;
     const ms = D.briefs.map(b => b.counts.matched || 0), mean = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : 0;
-    const v = {'es-cves': mean, 'es-min': 1, 'es-rev': 20, 'es-rate': B().settings.cost_per_hour_usd || 120, 'es-ai': I.cost_per_brief_usd ?? 0.64, 'es-n': 21, 'br-cost': BREACH.usd, 'br-n': ours.length};
+    const v = {'es-cves': mean, 'es-min': 1, 'es-rev': 20, 'es-rate': B().settings.cost_per_hour_usd || 120, 'es-ai': I.cost_per_brief_usd ?? 0.64, 'es-n': 21, 'br-cost': BREACH.usd, 'br-n': secR.length};
     for (const [id, x] of Object.entries(v)) { $(id).value = x; $(id).addEventListener('input', renderEstimate); }
     $('br-p').addEventListener('input', renderEstimate);
     $('es-cves').title = 'Default: the mean of the briefs in this page (' + mean + ')';
-    $('br-n').title = 'Default: our plan\'s September count (measured, ' + ours.length + ')';
+    $('br-n').title = 'Default: our plan now, September replay with the 90-day KEV re-check (' + secR.length + '; design change after the September evaluation, descriptive)';
     $('br-src').textContent = 'Default breach cost: ' + BREACH.source + '. Replace it with your own figure. The chance has no published or measured value, so it starts empty.';
   }
   renderEstimate();

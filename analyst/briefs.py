@@ -129,6 +129,7 @@ def assemble(judgement: dict, computed: dict) -> dict:
         "safety_net_rule": computed["safety_net_rule"], "candidates": computed["candidates"],
         "needs_review": computed["needs_review"], "uncertainties": judgement.get("uncertainties", []),
         "tickets": [t for t in tickets if t], "provenance": computed["provenance"],
+        "kev_recheck": computed.get("kev_recheck", []),
     }
 
 
@@ -248,6 +249,13 @@ def render_markdown(b: dict) -> str:
          f"Window: {b['window']['since']} → {b['window']['until']} (UTC) · {b['counts']['new_cves']} new CVEs · "
          f"{b['counts']['matched']} affect declared assets · {cap['emergency_level']} at emergency level", "", "## Headlines"]
     L += [f"{i}. {h}" for i, h in enumerate(b["headlines"], 1)]
+    rc = b.get("kev_recheck") or []
+    if rc:
+        L += ["", f"## Exploited since it first appeared in a brief: {len(rc)} (90-day CISA KEV re-check)",
+              "Patch now: exploited never waits (does not count against the monthly limit). Design change after the "
+              "September evaluation."]
+        L += [f"- **{x['cve_id']}** · {x['asset']} · owner {x['owner_team']} · in CISA KEV since {x['added']} "
+              f"(CISA due {x['due']}) · {x['note']}" for x in rc]
     verdict = lambda r: r.get("investigation", {}).get("verdict", "–")
     by_id = {r["cve_id"]: r for r in b["shortlist"]}
     pats = cap.get("patches", [])

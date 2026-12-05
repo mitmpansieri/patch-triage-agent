@@ -31,7 +31,8 @@ def test_never_waits_is_descriptive_and_preregistered_files_unchanged():
     assert set(DA) >= {"kev_only", "kev_first", "kev_first_recheck"}
     assert "kev_first" not in SAVED["same_workload"] and "kev_first" not in json.dumps(json.loads((ROOT / "eval" / "impact_baselines.json").read_text()))
     assert "design change after the September evaluation" in DA["kev_first"]["label"]
-    assert "Exploited never waits** (our plan now; design change, descriptive)" in T
+    assert "Exploited never waits, watch-list re-check only** (Phase 3d; descriptive)" in T                     # renamed in Phase 3e
+    assert "Our plan now: never waits + 90-day KEV re-check** (design change; descriptive)" in T
 
 
 def test_never_waits_replay_numbers():

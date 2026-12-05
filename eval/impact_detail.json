@@ -4097,7 +4097,7 @@
    }
   },
   "kev_first_recheck": {
-   "label": "Exploited never waits, and the KEV check also re-checks every CVE matched to our systems earlier in the month (not only the watch list)",
+   "label": "Exploited never waits + 90-day KEV re-check (Phase 3e, built; design change after the September evaluation): every CVE matched to our systems in the last 90 days is re-checked against KEV each morning, not only today's CVEs and the watch list",
    "same_workload": {
     "all": {
      "positives": 8,

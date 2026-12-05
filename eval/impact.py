@@ -197,33 +197,23 @@ TABLE_APPROACHES = ("model", "model_kev", "kev_only", "rule_a", "rule_b")   # th
 DESCRIPTIVE = {"kev_only": "KEV check only (no predictive AI, no CVSS): patch only CVEs already in CISA KEV on our systems",
                "kev_first": "Exploited never waits (design change after the September evaluation): KEV matches on our systems always "
                             "patched now, outside the Patch-now limit; the limit applies only to the predictive AI's picks",
-               "kev_first_recheck": "Exploited never waits, and the KEV check also re-checks every CVE matched to our systems earlier "
-                                    "in the month (not only the watch list)"}
+               "kev_first_recheck": "Exploited never waits + 90-day KEV re-check (Phase 3e, built; design change after the September "
+                                    "evaluation): every CVE matched to our systems in the last 90 days is re-checked against KEV each "
+                                    "morning, not only today's CVEs and the watch list"}
 TABLE_DESCRIPTIVE = ("kev_first", "kev_first_recheck")
 
 
 def recheck(briefs: dict, kev_items: dict) -> dict:
-    """KEV items per morning when the KEV check re-checks EVERY CVE matched to a declared asset in this month's earlier
-    briefs (plus today's items), cut at each brief's own as_of (same strict cut as kev_status: listed before the brief's
-    local date). Descriptive (Phase 3d)."""
-    from analyst import kev as kevmod
+    """KEV items per morning with the wider KEV re-check (Phase 3e, built into the tools): today's items plus every CVE
+    matched to a declared asset in the last 90 days of briefs that CISA listed after it first appeared
+    (analyst.kevcheck.recheck, the same function the live tools use; same strict as-of cut). Descriptive."""
+    from analyst import kevcheck
     import pandas as pd
-    out, seen = {}, {}
+    out = {}
     for m in sorted(briefs):
         b = briefs[m]
-        rows, _ = kevmod.entries_before(pd.Timestamp(b["as_of"]), b["settings"].get("timezone", "America/New_York"))
-        listed = {v.get("cveID", "").upper(): v for v in rows}
-        items = list(kev_items[m])
-        have = {k["cve_id"] for k in items}
-        for c, r in seen.items():
-            v = listed.get(c.upper())
-            if v and c not in have:
-                items.append({"cve_id": c, "asset_id": r["asset_id"], "asset": r.get("asset"), "added": v.get("dateAdded"),
-                              "due": v.get("dueDate"), "owner_team": r.get("owner_team"), "source": "earlier brief"})
-                have.add(c)
-        out[m] = items
-        for r in b["shortlist"]:
-            seen.setdefault(r["cve_id"], r)
+        have = {k["cve_id"] for k in kev_items[m]}
+        out[m] = list(kev_items[m]) + kevcheck.recheck(briefs, pd.Timestamp(b["as_of"]), b["settings"].get("timezone", "America/New_York"), exclude=have)
     return out
 
 

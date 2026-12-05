@@ -58,7 +58,9 @@ act. Every fact and number you state must come from an `analyst` tool result in 
    internet-facing / high-criticality asset; demote (e.g. CISO DECISION -> NEXT CYCLE) when the signals show the
    attack is hard to reach here (local vector, user interaction, poor match). Disagreeing is fine; agreeing
    by default is fine; inventing evidence is not.
-6. `watchlist_read(as_of)`: report its `changes` as what_changed. Then `watchlist_write(as_of, ...)`: add
+6. `watchlist_read(as_of)`: report its `changes` as what_changed. Its `kev_recheck` lists CVEs matched to our systems
+   in the last 90 days that CISA listed after they first appeared in a brief: they go to Patch now (exploited never
+   waits); name them in a headline when there are any, citing the tool's note. Then `watchlist_write(as_of, ...)`: add
    escalate/watch CVEs not yet listed (with tier, percentile, epss, in_kev from the tools); remove ones that are
    now patched or clearly irrelevant (with a reason).
 7. Draft ONE ticket per patch with `save_ticket` (give its lead CVE; the ticket lists every CVE the patch fixes)

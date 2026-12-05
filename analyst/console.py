@@ -189,10 +189,12 @@ def _asset_names() -> dict:
         return {r["asset_id"]: f"{r['vendor']} {r['product']}".strip() for r in csv.DictReader(fh)}
 
 
-def kev_on_assets(b: dict, watch: dict | None = None) -> list[dict] | None:
-    """Every CVE on a declared asset that is ALREADY in CISA KEV at the brief's own as_of: today's matched CVEs and the
-    watch-list CVEs live at that moment (same cut as kev_status, so a replayed brief never shows a later listing).
-    None when the catalog is not available (the page then says so). Presentation only: tiers are not changed."""
+def kev_on_assets(b: dict, watch: dict | None = None, history: dict | None = None) -> list[dict] | None:
+    """Every CVE on a declared asset that is ALREADY in CISA KEV at the brief's own as_of: today's matched CVEs, the
+    watch-list CVEs live at that moment, and (Phase 3e, history = saved briefs) every CVE matched in the last 90 days
+    that CISA listed after it first appeared in a brief (kevcheck.recheck). Same cut as kev_status, so a replayed
+    brief never shows a later listing. None when the catalog is not available (the page then says so).
+    Presentation only: the brief's tiers are not changed; the page puts these in Patch now (exploited never waits)."""
     from . import kev
     if not b.get("as_of"):
         return None
@@ -214,10 +216,14 @@ def kev_on_assets(b: dict, watch: dict | None = None) -> list[dict] | None:
             out.append({"cve_id": c, "asset": names.get(e.get("asset_id")) or e.get("asset_id"), "asset_id": e.get("asset_id"),
                         "added": added[c.upper()], "due": due[c.upper()], "owner_team": _owner_teams().get(e.get("asset_id")),
                         "source": "watch list"})
+    if history is not None:
+        from . import kevcheck
+        seen = {x["cve_id"] for x in out}
+        out += kevcheck.recheck(history, as_of, b["settings"].get("timezone", "America/New_York"), exclude=seen)
     return out
 
 
-def slim_brief(b: dict, watch: dict | None = None) -> dict:
+def slim_brief(b: dict, watch: dict | None = None, history: dict | None = None) -> dict:
     """What the page needs from one brief (the full JSON stays on disk). Text written by Claude is passed through
     plain() so the page shows no tool names; numbers are not touched."""
     rows = []
@@ -258,7 +264,7 @@ def slim_brief(b: dict, watch: dict | None = None) -> dict:
             "safety_net_rule": plain(b.get("safety_net_rule", "")),
             "unmatched": [{k: plain(x[k]) for k in UNMATCHED_KEYS if k in x} for x in b.get("candidates", []) + b.get("needs_review", [])],
             "uncertainties": [plain(u) for u in b.get("uncertainties", [])],
-            "kev_on_assets": kev_on_assets(b, watch),
+            "kev_on_assets": kev_on_assets(b, watch, history),
             "tickets": [{k: (plain(t.get(k)) if k == "summary" else t.get(k)) for k in
                          ("ticket_id", "cve_id", "asset_id", "asset", "owner_team", "due_date", "patch_id", "covers", "summary", "status")}
                         for t in b.get("tickets", [])]}
@@ -280,10 +286,12 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
     briefs = []
     wl = state_dir / "watchlist.json"
     watch = json.loads(wl.read_text()) if wl.exists() else None
+    from . import kevcheck
+    history = kevcheck.load_briefs(state_dir)            # Phase 3e: the 90-day KEV re-check reads earlier briefs
     for e in sorted(idx, key=lambda e: e["until"])[-max_briefs:]:
         p = bdir / f"{e['brief_id']}.json"
         if p.exists():
-            briefs.append(slim_brief(json.loads(p.read_text()), watch))
+            briefs.append(slim_brief(history.get(e["brief_id"]) or json.loads(p.read_text()), watch, history))
     if not briefs:
         raise ValueError(f"no briefs in {bdir}")
     if evaluation is None:

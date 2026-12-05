@@ -404,12 +404,12 @@ count against the monthly limit; the limit (same daily rule) applies only to the
 |---|---|---|---|---|---|---|
 | Limit 4 a month | 6 | 4 | 8 (4 + 4) | $15,360 | 0 | 1 |
 | No limit | 6 | 4 | 15 (4 + 11) | $28,800 | 0 | 1 |
-| Wider KEV re-check*, limit 4 | 8 | 5 | 10 (6 + 4) | $19,200 | 0 | 1 |
-| Wider KEV re-check*, no limit | 8 | 5 | 17 (6 + 11) | $32,640 | 0 | 1 |
+| 90-day KEV re-check* (built, Phase 3e), limit 4 | 8 | 5 | 10 (6 + 4) | $19,200 | 0 | 1 |
+| 90-day KEV re-check* (built, Phase 3e), no limit | 8 | 5 | 17 (6 + 11) | $32,640 | 0 | 1 |
 
 Per CVE (first flag, limit 4 / no limit): Windows 81963 and 85880 09-09 / 09-09; WordPress 87902 09-28 / 09-28;
-Citrix 88772 and 88771 09-28 / 09-28; iOS 86950 09-30 / 09-30; Chrome 85046 and 87491 not flagged (wider re-check:
-09-07 and 09-10).
+Citrix 88772 and 88771 09-28 / 09-28; iOS 86950 09-30 / 09-30; Chrome 85046 and 87491 not flagged (90-day re-check:
+09-07 and 09-10, see below).
 
 - **The limit changes nothing in September:** 6 of 8 at every limit from 0 to 30 (`by_capacity.*.kev_first`). Under
   the evaluated rule (exploited items took the same places) a limit of 4 reached 2 of 8 and a limit of 9 was needed for 6.
@@ -423,8 +423,40 @@ Citrix 88772 and 88771 09-28 / 09-28; iOS 86950 09-30 / 09-30; Chrome 85046 and 
   the watch list; CISA listed it on 4 Sep after the 08:00 brief. 87491 ranked MONITOR, 569th of 1,076 on 9 Sep, not
   investigated (7 were), not on the watch list; listed the same day after the brief. The KEV check re-checks only
   today's CVEs and the watch list, so neither was seen again; both were left to the routine cycle (19 Sep). Our data
-  has no record of Chrome auto-updates. *Wider KEV re-check = also re-check every CVE matched in this month's earlier
-  briefs (`impact.recheck`, same strict as-of cut); found in this review, **not built**.
+  has no record of Chrome auto-updates. *The 90-day KEV re-check was found in this review and is now **built**
+  (Phase 3e, next section).
+
+### 90-day KEV re-check (Phase 3e, 2026-12-05; design change AFTER the September evaluation, descriptive)
+Bug fix for the gap above. Every morning, every CVE matched to a declared asset in the saved briefs of the last 90
+calendar days is looked up again in CISA KEV (`analyst/kevcheck.py`), not only today's CVEs and the watch list. A CVE
+that CISA listed on or after the day it first appeared in a brief goes to Patch now under "exploited never waits",
+with the note "listed by CISA after it first appeared in the brief of <date>". Same leakage cut as every tool: only
+briefs of earlier mornings are read, and KEV entries count only if added before the morning's local date. One KEV
+catalog download a day is reused; no new network access. The same function drives the live agent (`watchlist_read`
+returns `kev_recheck`, `save_brief` stores it and writes it into the markdown) and the replay
+(`impact.py`, approach `kev_first_recheck`). The pre-registered files are unchanged (`impact.py --check`: reproduced).
+
+| CVE | System | CISA listed | First flag, limit 4 | No limit | Days after CISA | How |
+|---|---|---|---|---|---|---|
+| CVE-2026-85046 | Google Chrome | 09-04 | 09-07 | 09-07 | 3 (weekend) | re-check (first brief 09-04) |
+| CVE-2026-81963 | Microsoft Windows Server | 09-08 | 09-09 | 09-09 | 1 | that morning's KEV check |
+| CVE-2026-85880 | Microsoft Windows Server | 09-08 | 09-09 | 09-09 | 1 | that morning's KEV check |
+| CVE-2026-87491 | Google Chrome | 09-09 | 09-10 | 09-10 | 1 | re-check (first brief 09-09) |
+| CVE-2026-87902 | WordPress | 09-25 | 09-28 | 09-28 | 3 (weekend) | that morning's KEV check |
+| CVE-2026-88772 | Citrix NetScaler ADC | 09-27 | 09-28 | 09-28 | 1 | that morning's KEV check |
+| CVE-2026-88771 | Citrix NetScaler ADC | 09-27 | 09-28 | 09-28 | 1 | that morning's KEV check |
+| CVE-2026-86950 | Apple iOS and iPadOS | 09-29 | 09-30 | 09-30 | 1 | that morning's KEV check |
+
+- **Totals:** 8 of 8 (5 of 5 without the tuned mornings) at every limit from 0 to 30. Patches (exploited + predicted):
+  limit 0 → 6, 2 → 8, 4 → 10 ($19,200), 6 → 12, 8 → 14, 30 → 15; no limit 17 ($32,640). The re-check adds 2 exploited
+  patches (Chrome on 7 and 10 Sep) to the Phase 3d plan.
+- **Still no early warning:** 0 of 8 before CISA; median 1 day after (mean 1.5). The re-check reacts faster, it does
+  not predict.
+- **Only one month:** two catches in one month. To be confirmed on new months.
+- **Choices made in the design:** a CVE CISA listed before it first appeared in a brief is not repeated (that
+  morning's own KEV check already flagged it); the 90 days are calendar days back from the morning; an item stays in
+  Patch now every morning until someone decides on it, while "what changed" names it only on the first morning it is
+  visible. The brief's model tiers are unchanged: the re-check is its own list.
 
 ## 11. Proven on history: the predictive AI's held-out test (Project 1, read-only)
 The predictive AI is the Project 1 day-0 model. Its own held-out test, run once with a protocol fixed in advance, is the
