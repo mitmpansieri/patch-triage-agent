@@ -18,7 +18,7 @@ def test_action_lines_are_plain_with_numbers_in_details():
     a = {"kind": "urgent", "asset": "Veeam Backup", "vendor": "Veeam", "team": "Infrastructure", "due": "2026-12-11",
          "cves": [{"cve_id": "CVE-1", "cvss": 9.8}, {"cve_id": "CVE-2", "cvss": 9.1}, {"cve_id": "CVE-3", "cvss": 9.0}],
          "vendorKev": {"kev_entries": 12, "ransomware_known": 3}}
-    assert js("actionLine(DATA, '2026-12-04')", a) == ("Patch Veeam Backup today: Infrastructure team, due 11 Dec. Fixes 3 critical flaws; "
+    assert js("actionLine(DATA, '2026-12-04')", a) == ("Patch Veeam Backup by 11 Dec: Infrastructure team. Fixes 3 critical flaws; "
                                                        "attackers have used Veeam flaws in ransomware.")
     k = {"kind": "kev", "asset": "Citrix NetScaler ADC", "vendor": "Citrix", "team": "Network", "due": "2026-09-30", "kevCount": 2,
          "cves": [{"cve_id": "CVE-9", "cvss": 9.5}], "vendorKev": {"kev_entries": 20, "ransomware_known": 0}}
@@ -80,8 +80,8 @@ def test_vendor_history_comes_from_the_catalog_before_the_brief():
 
 
 def test_layout_and_wording():
-    for s in ("['Exploited', nExp,", "['Urgent today', todayUse,", "['Needs your decision', nDec,", "['Planned maintenance next',", "['Watching', waN,",
-              "<h2>This morning's ranking</h2>", "$('t-rank').innerHTML = paTable(paRows().slice(0, 10));", "<h2>What to do today</h2>",
+    for s in ("['Exploited', nExpCves,", "['Urgent today', todayUse,", "['Needs your decision', nDec,", "['Monthly patch cycle next',", "['Watching', waN,",
+              "<h2>This morning's ranking</h2>", "$('t-rank').innerHTML = paTable(paRows().slice(0, 10), 'rank');", "<h2>What to do today <span id=\"acts-i\"></span></h2>",
               '<h2 class="big">Triage board</h2>', '<section id="wip-sec"><h2>Work in progress</h2>', "The page cannot see real patch status",
               "Every decision is recorded with time and reason.", "Paste into Jira or ServiceNow", "Your asset list is what the AI analyst watches: keep it current.",
               '<h3>Track record behind each recommendation</h3>', '<span class="badge">In depth</span>', "the lead vulnerability of every Urgent and beyond-today patch"):

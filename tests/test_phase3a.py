@@ -32,8 +32,8 @@ def test_no_project_1_and_plain_tier_names():
     assert console.plain("vs Project 1's July 2026 reference month") == "vs our predictive AI's July 2026 reference month"
     assert console.plain("rests on the Project 1 model alone") == "rests on our predictive AI alone"
     assert '"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Beyond today\'s interruptions"]' in T
-    assert '"NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
-    assert "escalate: 'Suggests: patch now'" in T and "'PATCH NOW': 'Patch now'" in T   # Phase 4b: an action, not 'a higher tier' and ">Escalate" not in T and "Keep the model" not in T
+    assert '"NEXT CYCLE": ["NC", "Monthly patch cycle"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
+    assert "escalate: 'Patch now'" in T and "hold: 'Agrees'" in T and "'PATCH NOW': 'Patch now'" in T   # Phase 4b: an action, not 'a higher tier' and ">Escalate" not in T and "Keep the model" not in T
     for old in ("Move it up", "Keep watching", "Leave it where it is", "Side with the AI analyst</button>"):      # Phase 3c
         assert old not in T
     for k in ("cve: ['CVE'", "kev: ['CISA KEV'", "epss: ['EPSS'", "cvss: ['CVSS'"):           # glossary popovers
@@ -102,7 +102,7 @@ def test_headline_claims_match_the_table():
     assert all(r["flagged"]["model_kev_uncapped"] >= r["cisa_listed"] for r in P if r["flagged"]["model_kev_uncapped"])  # reacts
     # Phase 3d: the 13-vs-39 line is a secondary line of the cost card, next to the KEV-only line
     assert "our predictive AI alone matched the CVSS 7+ rule (the same ' + m.caught + ') with ' + m.patches + ' patches instead of ' + rb.patches" in T
-    assert "the KEV check alone caught ' + (kon ? kon.caught + ' with ' + kon.patches" in T
+    assert "the KEV check alone caught ' + (kon ? kon.caught + ' of ' + kon.positives + ' with '" in T
     assert "The KEV check was added after the September evaluation" in T and "'Honest label')" in T   # Phase 4a: behind an info icon
 
 

@@ -87,7 +87,7 @@ def test_exploited_never_waits_on_28_september(tmp_path):
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     kev_h, pn_h, kev_items, ratio = log
     # Phase 3e: + Chrome (both CVEs on one asset = one patch), found by the 90-day re-check and still undecided in the replay
-    assert kev_h == "Exploited on your systems: 3 patches, fix within 7 days"
+    assert kev_h == "Exploited on your systems: 5 exploited flaws, fixed by 3 updates, fix within 7 days"   # Phase 4d: flaws and updates together
     assert pn_h == "Urgent, predicted (within your interruptions): 1 patch"
     assert kev_items.count("Exploited: fix within 7 days. Outside your interruptions budget") == 3 and "WordPress WordPress" not in kev_items
     assert "listed by CISA after it first appeared in the brief of 2026-09-04" in kev_items
@@ -106,8 +106,8 @@ def test_capacity_lenses_and_use_button(tmp_path):
     cost, risk, target, used, reset = log
     # Phase 4a fix: the early-warning floor (default 2) stops the Cost lens at 2
     assert cost.startswith("cost|Lower interruptions to 2: same protection in September, save $3,840 a month, early warning stays on.") and cost.endswith("|true")
-    assert risk.startswith("risk|Raise interruptions to 8: 4 more high-risk patches done ahead of maintenance in September, for $7,680 a month.")
-    assert target.startswith("target|Find 90 h a month to fix exploited ones within 7 days and keep 4 interruptions.") and target.endswith("|false")
+    assert risk.startswith("risk|Raise interruptions to 8: 4 more high-risk patches done before the patch cycle in September, for $7,680 a month.")
+    assert target.startswith("target|Find 90 h a month to fix exploited ones within 7 days and keep 4 interruptions.") and target.endswith("|false")   # Phase 4e: no catch target
     assert used.startswith("d-n=8|Plan at your capacity: 8 interruptions a month") and reset == "reset=4"
 
 

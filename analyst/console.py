@@ -60,15 +60,18 @@ PLAIN = [
     (r"\bProject 1's\b", "our predictive AI's"), (r"\bProject 1\b", "our predictive AI"),
     # Phase 3c (2026-12-04): no "emergency" framing; the tool plans all patching (wording only, numbers untouched)
     # Phase 4a (2026-12-05): one queue. Items that jump it are "Urgent"; the limit is the interruptions the team can
-    # absorb; the routine monthly cycle is "planned maintenance".
+    # absorb.
     (r"\bEmergency[- ]level\b", "Urgent level"), (r"\bemergency[- ]level\b", "urgent level"), (r"\b[Ee]mergency line\b", _keepcase("urgent line")),
     (r"\b[Ee]mergency limit\b", _keepcase("interruption limit")), (r"\b(?:[Ee]mergency|PATCH NOW) slots\b", "interruptions"),
     (r"\b(?:[Ee]mergency|PATCH NOW) slot\b", "interruption"), (r"\b[Ee]mergency patches\b", _keepcase("urgent patches")),
     (r"\b[Ee]mergency patch\b", _keepcase("urgent patch")), (r"\b[Ee]mergency capacity\b", _keepcase("interruption limit")),
     (r"\bnot to emergency\b", "not to Urgent"), (r"\bEmergency\b", "Urgent"), (r"\bemergency\b", "urgent"),
     (r"\bPATCH NOW\b", "Urgent"), (r"\bCISO DECISION\b", "beyond today's interruptions"),
-    (r"\b(?:the )?NEXT CYCLE\b", "planned maintenance"), (r"\b(?:[Tt]he )?[Nn]ext (?:regular )?patch cycle\b", "planned maintenance"),
-    (r"\b[Rr]egular (?:monthly )?(?:patch )?cycle\b", "planned maintenance"), (r"\b[Rr]outine (?:monthly )?cycle\b", "planned maintenance"),
+    # Phase 4e (2026-12-05): the routine monthly cycle is "the monthly patch cycle" (was "planned maintenance")
+    (r"\b(?:the )?NEXT CYCLE\b", "the monthly patch cycle"), (r"\b(?:[Tt]he )?[Nn]ext (?:regular )?patch cycle\b", "the monthly patch cycle"),
+    (r"\b(?:[Tt]he )?[Rr]egular (?:monthly )?(?:patch )?cycle\b", "the monthly patch cycle"), (r"\b(?:[Tt]he )?[Rr]outine (?:monthly )?cycle\b", "the monthly patch cycle"),
+    (r"\b(?:the )?planned maintenance\b", "the monthly patch cycle"), (r"\b(?:The )?Planned maintenance\b", "The monthly patch cycle"),
+    (r"(^|[.!?:]\s+)the monthly patch cycle\b", r"\1The monthly patch cycle"),
 ]
 TOOL_NAMES = ("fetch_new_cves", "score_cves", "kev_status", "epss(", "cve_signals", "match_assets", "plan_capacity",
               "watchlist_read", "watchlist_write", "save_brief", "save_ticket", "record_decisions", "source_tool")

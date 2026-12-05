@@ -1,0 +1,169 @@
+"""Phase 4d/4e (2026-12-05): polish from the live CISO walk-through. Pure page functions run in node exactly as shipped;
+the browser tests run the real page (September replay, saved data; the agent was not run) in headless Chrome."""
+import json
+import re
+from pathlib import Path
+
+from analyst import console
+from tests.test_browser import _page
+from tests.test_decisions_tab import js, node
+
+ROOT = Path(__file__).resolve().parents[1]
+T = console.TEMPLATE.read_text()
+HTML = (ROOT / "docs" / "index.html").read_text()
+D = json.loads(re.search(r'<script id="console-data" type="application/json">(.*?)</script>', HTML, re.S).group(1))
+SEL = "const DD=JSON.parse(document.getElementById('console-data').textContent);" \
+      "const pick=async id=>{const s=q('#brief');s.value=String(DD.briefs.findIndex(b=>b.brief_id===id));s.dispatchEvent(new Event('change'));await w();};"
+OK = lambda log: not [x for x in log if str(x).startswith(("PAGE ERROR", "ERR"))]
+
+
+# ---------- pure functions ----------
+@node
+def test_overdue_and_patch_by_in_action_lines():
+    k = {"kind": "kev", "asset": "Google Chrome", "vendor": "Google", "team": "Endpoint", "due": "2026-09-18", "kevCount": 1,
+         "cves": [{"cve_id": "CVE-9", "cvss": 8.8}], "vendorKev": {"kev_entries": 0, "ransomware_known": 0}}
+    assert js("overdueDays('2026-09-18', '2026-09-30')") == 12 and js("overdueDays('2026-09-30', '2026-09-30')") == 0
+    assert js("actionLine(DATA, '2026-09-30')", k).startswith("Patch Google Chrome, overdue 12 days: Endpoint team.")
+    assert js("actionLine(DATA, '2026-09-18')", k).startswith("Patch Google Chrome today: Endpoint team.")
+    line = js("actionLine(DATA, '2026-09-10')", k)
+    assert line.startswith("Patch Google Chrome by 18 Sep: Endpoint team.") and "today" not in line   # never "today" and "due" together
+
+
+@node
+def test_cycle_date_matches_every_saved_brief():
+    for b in D["briefs"]:
+        s, c = b["settings"], b["capacity"]
+        if not c.get("next_cycle_date") or not s.get("patch_cycle"):
+            continue
+        pc = s["patch_cycle"]
+        assert js(f"cycleDate('{b['brief_id']}', {pc['week_of_month']}, {json.dumps(pc['weekday'])})") == c["next_cycle_date"], b["brief_id"]
+
+
+@node
+def test_plain_ticket_why_and_saw():
+    s = ("DRAFT – urgent patch for Red Hat Enterprise Linux (A28): apply the Red Hat update fixing CVE-2026-102556. "
+         "Model Urgent at 96.47 percentile; same vendor update also fixes the related CVEs. For human approval.")      # a saved summary's shape
+    p = js("plainTicket(DATA)", s)
+    assert "DRAFT" not in p and "human approval" not in p and "percentile" not in p
+    assert p.startswith("Urgent patch for Red Hat") and "in the top 4% most likely to be exploited" in p
+    assert js("[topPct(96.2), topPct(99.7)]") == [4, 1]
+    w = js("plainWhy(DATA)", {"reasons": ["weakness CWE-78 raises risk", "CVSS score 9.8 raises risk", "privileges required: none raises risk"]})
+    assert w == "OS command-injection flaw · Vendor rates it critical (9.8) · no login needed"
+    saw = js("sawLine(DATA)", ["Demote: CVE details: the product named is a plugin, not the declared WordPress core."])
+    assert saw and not saw["text"].startswith(("Demote", "CVE details"))
+    assert js("sawLine([])") is None
+
+
+@node
+def test_ways_to_find_hours():
+    o = "{shortH: 58, tN: 4, hm: 70, tRH: 210, hrs: 16, rate: 120, patches: 6, salary: 150000, autoPct: 20, toolUsd: 500}"
+    ways = js(f"waysToFind({o})")
+    assert [w["key"] for w in ways] == ["hire", "hours", "cycle", "auto"]
+    hire, hours, cycle, auto = ways
+    assert hire["n"] == 1 and hire["usd"] == 12500 and hours["n"] == 15 and hours["usd"] == 15 * 4 * 120
+    assert cycle["hours"] == 58 and cycle["covers"] and cycle["to"] == 152 and auto["hours"] == 19.2 and not auto["covers"]
+    assert js(f"waysToFind(Object.assign({o}, {{shortH: 0}})).length") == 0
+
+
+@node
+def test_vs_average_column():
+    assert js("xTimes(4.83)") == "4.8" and js("xTimes(2.08)") == "2" and js("xTimes(12.4)") == "12.4"
+
+
+def test_template_wording():
+    for s in ("Needs a human check", "What the AI analyst saw:", "AI analyst suggests:", "Monthly patch cycle",
+              "The monthly window when routine vendor updates are applied together.", "No decisions were recorded in the replay, so earlier items stay open.",
+              "Asset changes apply from the next morning brief.", "Top left is best", "What the AI analyst adds", "Copy all "):
+        assert s in T, s
+    for gone in ("Open in mail app", "No draft ticket", "Agrees with the tier", "Already exploited</h", "Planned maintenance"):
+        assert gone not in T, gone
+
+
+# ---------- browser ----------
+def test_consistent_counts_overdue_and_calm_banner_on_30_september(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');showTab('today');await w();L.push(txt('#news'));L.push(txt('#kev-banner'));L.push(!!q('#kev-banner .calm')&&!q('#kev-banner .hot,#kev-banner .crit')?'calm':'');"
+             "const t=[...document.querySelectorAll('#figs a')].find(a=>a.textContent.includes('Exploited'));L.push(txt('#figs a:first-child')&&t.textContent.replace(/\\s+/g,' ').trim());"
+             "L.push(txt('#acts'));L.push(!!q('#acts-i button.info'));showTab('decisions');await w();L.push(txt('#kev-h'));L.push(txt('#kev-items'));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    news, banner, cls, tile, acts, info, kev_h, kev_items = log
+    assert "6 exploited flaws, fixed by 4 updates" in news and "6 exploited flaws, fixed by 4 updates" in kev_h
+    assert "6" in tile and "fixed by 4 updates" in tile
+    assert "calm" in cls and "6 exploited" in banner
+    assert "overdue 12 days" in acts and "overdue 2 days" in acts and "by 7 Oct" in acts and info
+    assert "Overdue 12 days" in kev_items and "Ticket included in the CSV." in kev_items
+    for dup in ("WordPress WordPress", "Linux Linux", "Chrome Chrome", "Citrix Citrix"):
+        assert dup not in news + acts + kev_items, dup
+
+
+def test_company_name_applies_page_wide(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');showTab('company');await w();const i=q('#co-gen input[data-f=company]');i.value='Lakemont Clinic';i.dispatchEvent(new Event('input',{bubbles:true}));await w(600);"
+             "L.push(txt('#company'));showTab('decisions');await w();q('button[data-approve]').click();await w(400);"
+             "L.push((q('#mails pre.mail')||{textContent:''}).textContent);showTab('plan');await w();q('#br-show').click();await w(300);L.push(txt('#br-prev'));L.push(txt('#co-apply'));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    header, email, report, note = log
+    assert header == "Lakemont Clinic"
+    assert "Lakemont Clinic" in email
+    assert "Lakemont Clinic" in report
+    assert "Asset changes apply from the next morning brief." in note
+
+
+def test_more_details_never_disagree_with_the_headline(tmp_path):
+    probe = ("showTab('impact');await w(300);q('#im-more').open=true;await w();"
+             "for(const s of ['#im-k1 .v','#im-k2 .v','#im-k3 .v','#im-sec','#im-cost','#im-rep','#im-row','#im-more'])L.push(txt(s));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    k1, k2, k3, sec, cost, rep, row, more = log
+    caught = re.match(r"(\d+)\s*of\s*(\d+)", k1)
+    assert caught and sec.startswith(f"{caught.group(1)} of {caught.group(2)}")
+    days = re.match(r"(\d+)\s*days?", k2).group(1)
+    assert f"Median time from CISA listing to our fix order: {days} day" in sec and f"{days} day" in row
+    usd = re.match(r"(\$[\d,]+)", k3).group(1)
+    assert f"({usd} saved)" in cost
+    if caught.group(1) == caught.group(2):
+        assert re.search(r"left unflagged\s*0(?!\d)", rep), rep
+    for stale in ("2 left unflagged", "12 days", "your 3 interruptions"):
+        assert stale not in more, stale
+
+
+def test_evidence_opens_inline_without_tab_change_or_scroll_jump(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');showTab('today');await w();const b=q('#t-rank button[data-ev]');b.scrollIntoView({block:'center'});await w();"
+             "const t0=b.getBoundingClientRect().top,c=b.dataset.ev,s=b.dataset.evs;b.click();await w();"
+             "const b2=document.querySelector('button[data-ev=\"'+c+'\"][data-evs=\"'+s+'\"]');"
+             "L.push(Math.abs(b2.getBoundingClientRect().top-t0));L.push([...document.querySelectorAll('[role=tabpanel][id^=panel-]')].filter(p=>!p.hidden).map(p=>p.id).join());"
+             "L.push(b2.closest('tr').nextElementSibling.className);")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    jump, panels, nxt = log
+    assert jump < 2 and panels == "panel-today" and "evrow" in nxt
+
+
+def test_feed_never_shows_later_briefs(tmp_path):
+    probe = (SEL + "await pick('2026-09-15');showTab('explorer');q('#pa-t-feed').click();await w();q('input[name=pf-scope][value=month]').click();await w();"
+             "const f=feedRows();L.push(Math.max(...f.rows.map(r=>r._bid).map(x=>Date.parse(x))));L.push(f.rows.length);L.push(f.ids[f.ids.length-1]);")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    latest, n, last_id = log
+    assert n > 0 and latest <= 1789430400000 and last_id == "2026-09-15"          # 2026-09-15T00:00Z
+
+
+def test_drag_and_drop_moves_a_card_and_writes_audit(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');showTab('decisions');await w();q('button[data-approve]').click();await w(400);showTab('plan');await w();"
+             "const card=q('.kcard[data-card]'),dt=new DataTransfer();L.push(card.closest('.kcol').dataset.col);card.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));"
+             "const col=q('.kcol[data-col=prog]');col.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));col.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await w(400);"
+             "const k=card.dataset.card,c2=q('.kcard[data-card=\"'+k+'\"]');L.push(c2.closest('.kcol').dataset.col);L.push(!!q('select[data-move]')||!!q('.kcard select'));"
+             "showTab('decisions');await w();L.push(txt('#audit'));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    before, after, has_select, audit = log
+    assert before != "prog" and after == "prog" and has_select and "to In progress" in audit
+
+
+def test_emails_have_copy_buttons_only(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');showTab('decisions');await w();for(const b of [...document.querySelectorAll('button[data-approve]')].slice(0,3)){b.click();await w(300);}"
+             "L.push([...document.querySelectorAll('#send button:not(.info),#send a.btn')].map(b=>b.textContent.trim()).join('|'));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    labels = log[0].split("|")
+    assert labels and all(x == "Copy email" or x.startswith("Copy all") for x in labels), labels

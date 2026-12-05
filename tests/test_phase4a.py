@@ -45,7 +45,7 @@ def test_cost_lens_same_protection_for_less():
     assert low["kind"] == "raise" and low["to"] == 2 and low["extraUsd"] == 1920
     assert "Lower interruptions to ' + r.to + ': same protection in September, save ' + usd(r.saveUsd) + ' a month' + (r.to > 0 ? ', early warning stays on.'" in T
     assert 'Minimum interruptions to keep early warning on' in T and "<legend>Policy choice</legend>" in T
-    assert "High-risk patches done ahead of maintenance" in T and "Urgent predictions fixed early" not in T and "urgent prediction" not in T
+    assert "High-risk patches done before the patch cycle" in T and "Urgent predictions fixed early" not in T and "urgent prediction" not in T
 
 
 @node
@@ -63,15 +63,15 @@ def test_risk_lens_raises_to_where_more_buys_nothing():
 def test_target_lens_hours_and_worldwide_list():
     s = js("strategyModel(DATA)", _input(lens="target"))
     assert s["exploited"] == 6 and s["exploitedH"] == 96 and s["peak"] == 3          # busiest 7 days: 3 exploited fixes
-    assert s["rec"]["catchMet"] and s["rec"]["needH"] == 160 and s["rec"]["freeH"] == 70 and s["rec"]["shortH"] == 90
+    assert "catchMet" not in s["rec"] and s["rec"]["needH"] == 160          # Phase 4e: the worldwide catch is information only and s["rec"]["freeH"] == 70 and s["rec"]["shortH"] == 90
     assert s["world"]["k"] == 325 and abs(s["world"]["share"] - 325 / 5237.75) < 1e-9
     ok = js("strategyModel(DATA).rec", _input(lens="target", teamH=560))
     assert ok["shortH"] == 0 and ok["kind"] == "keep"
     assert js("strategyModel(DATA).world.k", _input(lens="target", pct=80)) is None  # beyond the measured curve (73.1%)
     rows = _input()["rows"]
     for r in rows:
-        r["caught"] = 3                                                            # invented: no setting reaches 50%
-    assert js("strategyModel(DATA).rec.kind", _input(lens="target", rows=rows)) == "unreachable"
+        r["caught"] = 3                                                            # invented: the catch no longer drives the lens
+    assert js("strategyModel(DATA).rec.kind", _input(lens="target", rows=rows)) == "keep"
 
 
 @node
@@ -88,6 +88,6 @@ def test_history_is_never_turned_into_company_interruptions():
 
 def test_capacity_tab_layout():
     assert 'name="lens" value="cost"' in T and 'id="o-pct"' in T and 'id="o-days"' in T
-    for tile in ("<div class=\"k\">Team</div>", "<div class=\"k\">Planned maintenance</div>", "Interruptions your team can absorb</span>", "<div class=\"k\">Exploited deadline</div>"):
+    for tile in ("<div class=\"k\">Team</div>", "<div class=\"k\"><span>Monthly patch cycle</span>", "Interruptions your team can absorb</span>", "<div class=\"k\">Exploited deadline</div>"):
         assert tile in T
     assert "main{padding:18px max(3vw,16px) 40px;max-width:1600px}" in T and "[hidden]{display:none!important}" in T

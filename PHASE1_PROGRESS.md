@@ -494,3 +494,29 @@ Presentation and workflow only; plan mechanics and the brief JSON unchanged; the
   vulnerability; see Early warning, on history." The old KEV-only figure (4 patches, 6 caught) stays in More details.
 - **No limit view too (2026-12-05):** the KEV row is "KEV check + re-check (no predictions)" in both views (limit-0 run:
   6 patches, 8 of 8, 5 of 5 untuned). The old KEV-only figure (4 patches, 6 caught) appears only under More details.
+
+## Phase 4d/4e: CISO walk-through polish (2026-12-05)
+- **Today:** one count everywhere ("6 exploited flaws, fixed by 4 updates") in the headline, banner, tile and Decisions
+  header. Calm exploited banner. "Overdue N days" in action lines and cards, with one replay ⓘ ("No decisions were recorded
+  in the replay, so earlier items stay open."). "Patch by 7 Oct" (never "today" plus "due"). Ranking: one "vs average"
+  column, probability in the row's ⓘ. "Needs a human check (N)", closed by default; engineering lines in More details.
+  Safety-net "why" in plain words, raw factors in an ⓘ.
+- **Decisions:** plain ticket text (plainTicket), "AI analyst suggests: Patch now", "What the AI analyst saw:" line,
+  Copy email per team plus "Copy all" (no mail link and no per-email download). "Ticket included in the CSV."
+- **Global:** evidence opens inline under its row, keeps the tab and the scroll position. "Planned maintenance" is now
+  "Monthly patch cycle" (with an ⓘ; also in console.plain()). "Agrees".
+- **Company:** name, contacts, owner teams and the patch cycle apply page-wide at once (header, emails, tickets, board report,
+  footer); assets apply from the next brief.
+- **Capacity:** green only if the plan fits the free hours, orange otherwise, for every lens. "Ways to find N hours"
+  (hire, more hours, take from the patch cycle, automation) with editable estimate assumptions. The worldwide catch is
+  information only. Cost tile shows the formula; Hours tile shows yours → recommended.
+- **Patch dashboard:** drag and drop between columns (same saving and audit as "Move to"); today's share agrees with "left";
+  duplicated names removed (undup).
+- **Predictive AI:** "Feed" subtab (Day/Week/Month from saved briefs, never later briefs, CSV, inline evidence). It replaces
+  "This morning's ranking", which stays on Today. Plain names for every % in Proven on history. "What the AI analyst adds".
+- **Impact:** money tile "$42,240 saved in patching", early-warning tile "Spotted 2× more ... (30.4% vs 14.6%, on 20 months
+  of history)", one labelled dot chart (patches vs caught, top left is best) in both views, one condensed row. More details
+  recomputed for the current design and capacity: median and longest days instead of a sum; stale figures removed.
+- **Tests:** tests/test_phase4de.py (13 tests, including the company name in header, email and board report, and More details
+  vs headline); wording assertions updated in 9 files. 254 passed. Browser: no sideways scroll at 375px, tile rows on one
+  line at 1440px, on 2026-09-30 and 2026-09-09.

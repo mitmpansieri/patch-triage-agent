@@ -108,10 +108,10 @@ def test_no_emergency_framing_shown():
     for gone in ("The Patch-now limit stops everything", "All of your team's patching in one plan", "The routine cycle applies every vendor update",
                  "always now", "Always now", "Patch-now limit", "Evidence &amp; trust</button>", ">Patch plan<", "<h2>Draft tickets</h2>"):
         assert gone not in v, gone
-    for f in ("Your team", "Interruptions your team can absorb", "Exploited deadline", "Planned maintenance", ">Patch dashboard<", ">Proof<", "Ready-to-paste tickets"):
+    for f in ("Your team", "Interruptions your team can absorb", "Exploited deadline", "Monthly patch cycle", ">Patch dashboard<", ">Proof<", "Ready-to-paste tickets"):
         assert f in T, f
     assert console.plain("keeps the emergency slot free; today's emergency limit of 1") == "keeps the interruption free; today's interruption limit of 1"
-    assert console.plain("Tier PATCH NOW; the rest go to the NEXT CYCLE") == "Tier Urgent; the rest go to planned maintenance"
+    assert console.plain("Tier PATCH NOW; the rest go to the NEXT CYCLE") == "Tier Urgent; the rest go to the monthly patch cycle"
 
 
 def test_two_lines_everywhere():
