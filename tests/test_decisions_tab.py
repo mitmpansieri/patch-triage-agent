@@ -1,16 +1,13 @@
-"""Decisions tab (2026-12-06): the KEV rule, the compiled email (only decided items), mailto / .eml generation, the
+"""Decisions tab (2026-12-06): the KEV rule, the compiled email (only decided items, copied by the CISO), the
 tickets CSV, and the server side of the new decision kinds (risk acceptance, audit entries). The page's pure
 functions are run in node, exactly as shipped in console/template.html."""
 import csv
-import email
-import email.policy
 import io
 import json
 import re
 import shutil
 import subprocess
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
 
 import pandas as pd
 import pytest
@@ -64,7 +61,7 @@ def test_email_contains_only_decided_items_grouped_by_team():
     assert "APPROVED: Emergency patch P1" in body and "Due: 2026-09-16 · Ticket: T-2026-09-09-01" in body
     assert "RISK ACCEPTED" in body and "Reason: Change freeze for the EHR upgrade" in body and "Accepted until: 2026-09-20" in body
     assert "SIDED WITH THE AI ANALYST: CVE-2026-1 on Firefox" in body and "CVE-2026-81963, CVE-2026-85880" in body
-    assert "CVE-2026-81963" not in e["compact"]                                                # compact = no CVE lists
+    assert "compact" not in e                                                                   # Phase 4f: only the mail link used it
 
 
 @node
@@ -73,35 +70,6 @@ def test_email_with_nothing_decided_and_team_without_contact():
     assert e["decided"] == 0 and e["to"] == [] and "== " not in e["body"]
     e = compiled([{**ITEMS[2], "decision": "approved"}])
     assert e["missing"] == ["Messaging"] and "(no contact on file)" in e["body"]
-
-
-@node
-def test_mailto_round_trips_and_falls_back_when_too_long():
-    e = compiled()
-    m = js("mailtoHref(DATA)", e)
-    assert m["mode"] == "full" and len(m["href"]) <= 1800
-    u = urlsplit(m["href"])
-    assert u.scheme == "mailto" and unquote(u.path).split(",") == e["to"]
-    q = parse_qs(u.query)
-    assert q["cc"] == ["ciso@example.org"] and q["subject"] == [e["subject"]] and q["body"] == [e["body"]]
-    big = [{**ITEMS[1], "cves": [f"CVE-2026-{10000 + i}" for i in range(300)]}]
-    eb = compiled(big)
-    m = js("mailtoHref(DATA)", eb)
-    assert m["mode"] in ("compact", "note") and len(m["href"]) <= 1800
-    assert parse_qs(urlsplit(m["href"]).query)["body"][0] in (eb["compact"], "The decision list is too long for a mail link. "
-                                                              "Paste it from the CISO Console (Copy email text) or attach the .eml file.")
-
-
-@node
-def test_eml_is_a_valid_unsent_message():
-    e = compiled()
-    e["subject"] = "Patch decisions - Lakemont Vällëy - brief 2026-09-09"                     # non-ASCII header
-    raw = js("emlText(DATA, new Date('2026-09-09T13:00:00Z'))", e)
-    assert "\r\n\r\n" in raw and "\n" not in raw.replace("\r\n", "")                         # CRLF only
-    msg = email.message_from_string(raw, policy=email.policy.default)
-    assert msg["To"] == ", ".join(e["to"]) and msg["Cc"] == "ciso@example.org" and msg["X-Unsent"] == "1"
-    assert str(msg["Subject"]) == e["subject"]
-    assert msg.get_content().replace("\r\n", "\n").rstrip("\n") == e["body"]
 
 
 @node
@@ -237,7 +205,8 @@ def test_email_paths_per_environment_and_declared_downloads():
     t = console.TEMPLATE.read_text()
     # Phase 4e: one email per owner team, Copy only (no mail link, no per-email download) plus "Copy all"
     assert 'data-mail="\' + k + \'">Copy email</button>' in t and 'id="mail-all"' in t
-    assert "mailtoHref(e).href" not in t and "data-eml=" not in t and "Open in mail app" not in t
+    for gone in ("mailtoHref", "emlText", "b64utf8", "data-eml=", "Open in mail app", "message/rfc822"):   # Phase 4f: deleted
+        assert gone not in t, gone
     assert "claude.use('downloads')" in t and "dl.save(" in t                     # CSV and report downloads still declared
     skill = (ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md").read_text()
     assert 'user: {}, downloads: true}' in skill

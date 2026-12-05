@@ -520,3 +520,10 @@ Presentation and workflow only; plan mechanics and the brief JSON unchanged; the
 - **Tests:** tests/test_phase4de.py (13 tests, including the company name in header, email and board report, and More details
   vs headline); wording assertions updated in 9 files. 254 passed. Browser: no sideways scroll at 375px, tile rows on one
   line at 1440px, on 2026-09-30 and 2026-09-09.
+
+## Phase 4f: small cleanup (2026-12-05)
+- Deleted the unused email code (mailtoHref, emlText, b64utf8, the compact email body) and its 2 tests; SECURITY.md updated.
+- CLAUDE.md vocabulary: "Monthly patch cycle" plus the 4d/4e renames.
+- Phones: ranking "vs average" + ⓘ (and the tier swatch + name) stay together in stacked cells; browser test added.
+- Ways to find hours: salary labelled "salary estimate before overhead" with its hourly equivalent (salary ÷ 2,080 h,
+  $72/h at $150,000) next to the $120/h loaded rate. 253 tests pass.

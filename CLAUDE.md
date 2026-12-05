@@ -80,9 +80,17 @@ and re-cuts the ranked shortlist in the page, showing hours and cost.
   sentences, max ~2 lines per block, visual over text (tiles, tables, bars). Every number stays true; caveats, method,
   "design change after September" labels and sources go behind an ⓘ, "More details", the report or the Proof tab, never
   deleted, never in the main flow. No engineering explanations on screen. Full width (max 1600px), tile rows on one line on
-  desktop, no sideways scroll at 375px. Vocabulary: "Exploited: fix within N days", "Urgent", "Planned maintenance",
+  desktop, no sideways scroll at 375px. Vocabulary: "Exploited: fix within N days", "Urgent", "Monthly patch cycle",
   "Interruptions your team can absorb", "Patch dashboard", "Proof", "Ready-to-paste tickets". The worldwide history curve
   is never turned into a company number of interruptions.
+- **Renames (Phase 4d/4e, 2026-12-05):** "Monthly patch cycle" replaces "Planned maintenance" / NEXT CYCLE / "next, regular
+  or routine cycle" (ⓘ: "The monthly window when routine vendor updates are applied together."; `console.plain()` rewrites
+  saved agent text the same way) · "AI analyst suggests: Patch now / Watch / Agrees" (not "Suggests a higher tier" or
+  "Agrees with the tier") · "ticket" / "Ready-to-paste tickets" (never "draft ticket" on screen) · "Overdue N days" (not
+  "now") · "Patch by 7 Oct" (never "today" with "due") · "N exploited flaws, fixed by M updates" (one count everywhere) ·
+  "vs average" ("4.8× more likely") · "Needs a human check (N)" · "What the AI analyst saw:" · "Feed" (Predictive AI subtab)
+  · "High-risk patches done before the patch cycle" · "Copy email" / "Copy all" (no mail link, no .eml) · AI is always
+  "AI analyst"; "analyst" alone means a person.
 
 ## Project 1 model
 - `p1_source/` is a read-only clone of `Project1/release/kev-day0-predictor` (committed files only).

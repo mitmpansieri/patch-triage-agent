@@ -154,8 +154,9 @@ text as evidence unless something independent confirms it.
      audit trail are stored like the other decisions:
      - live: in the Artifact's `decisions` collection, with no new collection and no new declaration;
      - demo: in this browser only.
-   - **"Send decisions":** this builds a mailto: link, an .eml file or text to copy. It contains only items a
-     person decided. The CISO's own mail app sends it, after the CISO presses Send.
+   - **"Send decisions":** one email text per owner team, which the CISO copies ("Copy email" or "Copy all").
+     It contains only items a person decided. The CISO pastes it into their own mail app and presses Send.
+     (Phase 4f: the mail link and the .eml download were removed.)
    - **What sends nothing:** neither the page nor the agent sends anything. The 08:00 agent gained no tool and no
      permission.
    - **Owner names:** the agent's existing `company_profile` tool now also returns the names (not the addresses)
@@ -165,10 +166,9 @@ text as evidence unless something independent confirms it.
      - audit documents are skipped;
      - a rejection without a reason and a future expiry is refused.
    - **Tickets CSV:** cells are guarded against spreadsheet formulas, because they can hold CVE-derived text.
-   - **Inside the claude.ai Artifact (fix 2026-12-06):** the sandbox blocks mailto: links, so the page hides the
-     link there and offers copy buttons (To, Cc, Subject, Body, whole email). Files leave the Artifact only through
-     the declared `downloads` capability: the viewer confirms every file, and its allowlist has .txt, .csv and
-     .zip but not .eml or .toml (the email is saved as .txt there). `publish-console` declares exactly
+   - **Inside the claude.ai Artifact (fix 2026-12-06):** emails leave only by copy. Files leave the Artifact only
+     through the declared `downloads` capability: the viewer confirms every file, and its allowlist has .txt, .csv
+     and .zip but not .toml. `publish-console` declares exactly
      `{db: decisions rules, user, downloads}`; nothing else.
    - **Company tab (2026-12-06):** edits are a draft in this browser (localStorage). "Export configuration" saves
      a .zip with `assets.csv`, `settings.toml`, `team.csv` and `aliases.csv` in the loader's format, after the

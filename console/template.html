@@ -192,7 +192,7 @@ dl.gl dt{font-weight:700}dl.gl dd{margin:0}
 @media(max-width:600px){.copyrow{grid-template-columns:minmax(0,1fr) auto}.copyrow label{grid-column:1/-1}}
 footer{border-top:1px solid var(--line);padding:14px max(4vw,16px) 30px;font-size:13px;color:var(--mute)}
 @media(max-width:900px){.policy{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}[role=tab]{padding:8px 10px;font-size:14px}.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}.stack td>*{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>*{text-align:left}.stack tr.evrow td{display:block}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}[role=tab]{padding:8px 10px;font-size:14px}.arow{grid-template-columns:minmax(0,1fr) 40px}.cells{grid-column:1/-1;grid-row:2}.patch{grid-template-columns:minmax(0,1fr)}.patch .act{justify-content:start}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}.stack td>*{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>*{text-align:left}.stack tr.evrow td{display:block}.stack td .keep{white-space:nowrap}}
 a.fig1{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 a.fig1:hover{background:var(--panel)}
 .fig1 .k{font-size:13px;font-weight:700;color:var(--mute)}
@@ -374,7 +374,7 @@ details.hc>summary{font-size:20px;font-weight:700;color:var(--ink);margin:0 0 8p
     <div class="rec" id="rec" role="status"></div>
     <div class="ways" id="ways-box" hidden><h4 id="ways-h"></h4><div class="res" id="ways"></div>
       <details class="more"><summary>Assumptions (estimates: edit them)</summary><div class="estin">
-        <label>Loaded cost of one engineer a year ($)<input type="number" id="w-sal" min="0" step="1000"></label>
+        <label>Salary estimate per engineer a year, before overhead ($)<input type="number" id="w-sal" min="0" step="1000"></label>
         <label>Automation or productivity gain (%)<input type="number" id="w-auto" min="0" max="90" step="1"></label>
         <label>Tooling cost for that gain, a month ($)<input type="number" id="w-tool" min="0" step="50"></label>
       </div><p class="note">Estimates from your assumptions, not measurements. Extra hours are costed at your cost per engineer-hour.</p></details></div>
@@ -1026,13 +1026,15 @@ function sawLine(reasons) {
   for (const [kind, rx] of cats) { const s = R.find(x => rx.test(x)); if (s) return {kind, text: clean(s)}; }
   return R.length ? {kind: 'other', text: clean(R[0])} : null;
 }
-/* "Ways to find N hours" (4e #8): o = {shortH, tN, hm (patching hours per engineer a month), tRH, hrs, rate, patches, salary, autoPct, toolUsd} */
+/* "Ways to find N hours" (4e #8): o = {shortH, tN, hm (patching hours per engineer a month), tRH, hrs, rate, patches, salary, autoPct, toolUsd}
+   Phase 4f: the salary is a salary estimate before overhead, not the loaded $/h rate; perHour = salary / 2,080 working hours a year */
+const WORK_H_YEAR = 2080;
 function waysToFind(o) {
   if (!(o.shortH > 0)) return [];
   const eng = o.hm > 0 ? Math.ceil(o.shortH / o.hm - 1e-9) : null, per = o.tN > 0 ? Math.ceil(o.shortH / o.tN - 1e-9) : null;
   const take = Math.min(o.shortH, o.tRH || 0), autoH = Math.round(o.patches * o.hrs * (o.autoPct || 0) / 100 * 10) / 10;
   return [
-    eng ? {key: 'hire', n: eng, hours: eng * o.hm, usd: Math.round(eng * (o.salary || 0) / 12), covers: true} : null,
+    eng ? {key: 'hire', n: eng, hours: eng * o.hm, usd: Math.round(eng * (o.salary || 0) / 12), perHour: Math.round((o.salary || 0) / WORK_H_YEAR), covers: true} : null,
     per ? {key: 'hours', n: per, hours: per * o.tN, usd: Math.round(per * o.tN * o.rate), covers: true} : null,
     {key: 'cycle', hours: take, usd: 0, covers: take >= o.shortH, from: o.tRH || 0, to: (o.tRH || 0) - take},
     {key: 'auto', pct: o.autoPct || 0, hours: autoH, usd: Math.round(o.toolUsd || 0), covers: autoH >= o.shortH}
@@ -1108,7 +1110,7 @@ function transition(st, a) {
 }
 
 /* ---- "Send decisions": one email with ONLY the decided items. To: the owner teams' analysts (team file), CC: the
-   CISO. Grouped by team. Nothing is sent by the page: the CISO's own mail app opens and the CISO presses Send. ---- */
+   CISO. Grouped by team. Nothing is sent by the page: the CISO copies it into a new email and presses Send. ---- */
 function compileEmail(ctx) {
   const decided = ctx.items.filter(i => i.decision), pending = ctx.items.filter(i => !i.decision);
   const teams = [...new Set(decided.map(i => i.team || "Unassigned"))].sort();
@@ -1117,44 +1119,28 @@ function compileEmail(ctx) {
   const cc = [...new Set((ctx.team || []).filter(m => m.role === "ciso").map(m => m.email))].filter(e => !to.includes(e));
   const missing = teams.filter(t => !people(t).length);
   const cveLine = i => i.cves && i.cves.length ? "\n   CVEs (" + i.cves.length + "): " + i.cves.slice(0, 40).join(", ") + (i.cves.length > 40 ? ", and " + (i.cves.length - 40) + " more (full list in the console)" : "") : "";
-  const one = (i, full) => {
+  const one = i => {
     const head = i.decision === "approved" ? "APPROVED: " + i.label : i.decision === "rejected" ? "NOT PATCHED NOW, RISK ACCEPTED: " + i.label
       : i.decision === "agent" ? "SIDED WITH THE AI ANALYST: " + i.label : "KEPT THE PREDICTIVE AI'S TIER: " + i.label;
     const facts = [i.due ? "Due: " + i.due : "", i.ticket_id ? "Ticket: " + i.ticket_id : "", i.detail || ""].filter(Boolean).join(" · ");
     return " - " + head + (facts ? "\n   " + facts : "")
       + (i.decision === "rejected" ? "\n   Reason: " + i.reason + "\n   Accepted until: " + i.expiry + " (review by then)" : "")
-      + (full ? cveLine(i) : "");
+      + cveLine(i);
   };
-  const build = full => ["Hello,", "",
+  const body = ["Hello,", "",
     "These are the CISO's decisions on the morning vulnerability brief of " + ctx.brief_id + " (" + ctx.company + ").",
     "Please carry out the approved patches through the normal change process, by the due dates.", "",
     ...teams.flatMap(t => ["== " + t + (people(t).length ? " (" + people(t).map(m => m.name).join(", ") + ")" : " (no contact on file)") + " ==",
-                           ...decided.filter(i => (i.team || "Unassigned") === t).map(i => one(i, full)), ""]),
+                           ...decided.filter(i => (i.team || "Unassigned") === t).map(one), ""]),
     "Decided by " + ctx.by + " in the CISO Console. The AI analyst drafted these items; a person decided them."].join("\n");
   return {to, cc, missing, subject: "Patch decisions - " + ctx.company + " - brief " + ctx.brief_id + " (" + decided.length + " decided)",
-          body: build(true), compact: build(false), decided: decided.length, pending: pending.map(i => i.label)};
+          body, decided: decided.length, pending: pending.map(i => i.label)};
 }
 /* Phase 4b: one email per owner team; each team sees only its own items; the CISO is in Cc (compileEmail). */
 function teamEmails(ctx) {
   const decided = ctx.items.filter(i => i.decision), teams = [...new Set(decided.map(i => i.team || "Unassigned"))].sort();
   return teams.map(t => { const e = compileEmail({...ctx, items: decided.filter(i => (i.team || "Unassigned") === t)});
     return {...e, team: t, subject: "Patch decisions for " + t + " - " + ctx.company + " - brief " + ctx.brief_id + " (" + e.decided + " decided)"}; });
-}
-function mailtoHref(e, max) {
-  const lim = max || 1800, base = "mailto:" + e.to.map(encodeURIComponent).join(",");
-  const href = body => base + "?" + [e.cc.length ? "cc=" + e.cc.map(encodeURIComponent).join(",") : "", "subject=" + encodeURIComponent(e.subject),
-                                     "body=" + encodeURIComponent(body)].filter(Boolean).join("&");
-  if (href(e.body).length <= lim) return {href: href(e.body), mode: "full"};
-  if (href(e.compact).length <= lim) return {href: href(e.compact), mode: "compact"};
-  return {href: href("The decision list is too long for a mail link. Paste it from the CISO Console (Copy email text) or attach the .eml file."), mode: "note"};
-}
-function b64utf8(s) { let bin = ""; for (const x of new TextEncoder().encode(s)) bin += String.fromCharCode(x); return btoa(bin); }
-function emlText(e, date) {
-  const hdr = v => /^[\x20-\x7e]*$/.test(v) ? v : "=?utf-8?B?" + b64utf8(v) + "?=";
-  return ["To: " + e.to.join(", "), e.cc.length ? "Cc: " + e.cc.join(", ") : null, "Subject: " + hdr(e.subject),
-          "Date: " + (date || new Date()).toUTCString(), "MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8",
-          "Content-Transfer-Encoding: base64", "X-Unsent: 1", "",
-          ...(b64utf8(e.body.replace(/\r?\n/g, "\r\n")).match(/.{1,76}/g) || [""])].filter(x => x !== null).join("\r\n") + "\r\n";
 }
 /* ---- "Download tickets": CSV with the column names a ServiceNow import set or Jira CSV import maps easily. ---- */
 const TICKET_COLUMNS = ["Number", "Short description", "Description", "Priority", "Assignment group", "Assigned to",
@@ -1258,10 +1244,9 @@ let flow = {};
 try { flow = JSON.parse(localStorage.getItem(FLOW_LS) || '{}') || {}; } catch (e) { flow = {}; }
 try { decisions = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { decisions = {}; }
 let storeNote = D.mode === 'demo' ? 'Public demo: decisions, the register and the audit log are kept in this browser only.' : 'Decisions are kept in this browser until the Artifact store connects.';
-/* Where the page runs decides how the email and files leave it (fix 2026-12-06):
-   - claude.ai Artifact: the sandbox blocks mailto: and plain downloads. Copy is the main path; files go through the
-     declared `downloads` capability, whose allowlist has .txt and .csv but not .eml (email offered as .txt).
-   - GitHub Pages / local file: mail link, .eml download and copy all work. */
+/* Where the page runs decides how files leave it: emails are always copied (Phase 4f: no mail link, no .eml).
+   - claude.ai Artifact: the sandbox blocks plain downloads; files go through the declared `downloads` capability.
+   - GitHub Pages / local file: plain downloads. */
 const IN_ARTIFACT = !!(window.claude && window.claude.use) || /claude\.(ai|site)|claudeusercontent/i.test(location.hostname);
 let dl = null;
 async function connect() {
@@ -2117,7 +2102,7 @@ function renderStrategy(b, bud, todayUse, ctx) {
   $('ways-h').textContent = 'Ways to find ' + f1(shortH) + ' h a month';
   const est = ' <span class="estimate-tag">estimate</span>';
   $('ways').innerHTML = ways.map(w => {
-    const [label, note] = w.key === 'hire' ? ['Add ' + plural(w.n, 'engineer'), '+' + f1(w.hours) + ' patching hours a month; cost from your salary assumption']
+    const [label, note] = w.key === 'hire' ? ['Add ' + plural(w.n, 'engineer'), '+' + f1(w.hours) + ' patching hours a month; salary estimate before overhead, about ' + usd(w.perHour) + ' an hour (' + num(WORK_H_YEAR) + ' h a year), vs ' + usd(ctl.rate) + ' an hour loaded rate']
       : w.key === 'hours' ? ['Raise patching hours by ' + w.n + ' h per engineer', '+' + f1(w.hours) + ' h a month across ' + plural(ctl.tN, 'engineer') + ', at ' + usd(ctl.rate) + ' an hour']
       : w.key === 'cycle' ? ['Take them from the monthly patch cycle', f1(w.from) + ' h → ' + f1(w.to) + ' h: routine vendor updates get ' + (w.from ? Math.round(100 * w.hours / w.from) : 0) + '% less time, and some slip to the next month' + (w.covers ? '' : '; not enough on its own')]
       : ['Automation or productivity gain of ' + w.pct + '%', 'frees ' + f1(w.hours) + ' h of the ' + f1(rw.hours) + ' h of interruptions' + (w.covers ? '' : '; covers part of it')];
@@ -2507,8 +2492,8 @@ function paTable(rs, scope, bidOf) {
   return '<thead><tr><th class="r">Rank</th><th>' + term('cve') + '</th>' + (multi ? '<th>Brief</th>' : '') + '<th>System (owner)</th><th>Tier</th><th class="r">' + term('cvss') + '</th><th class="r">' + term('pct') + '</th><th class="r">vs average '
       + info('How much more likely than an average CVE to be added to CISA KEV, from our predictive AI.', 'vs average') + '</th></tr></thead><tbody>'
     + rs.map((r, i) => '<tr><td class="r" data-l="Rank">' + (i + 1) + '</td><td class="cve" data-l="CVE">' + askBtn(r.cve_id, scope, r.cve_id) + '</td>' + (multi ? '<td data-l="Brief">' + esc(dayMon(bOf(r))) + '</td>' : '')
-      + '<td data-l="System">' + esc(nm(r.asset)) + ' (' + esc(r.owner_team) + ')</td><td data-l="Tier"><span class="sq t-' + T[tierOf(r)][0] + '"></span> ' + esc(T[tierOf(r)][1])
-      + '</td><td class="r" data-l="CVSS">' + esc(r.cvss ?? '–') + '</td><td class="r" data-l="Risk percentile">' + pct(r.percentile) + '</td><td class="r" data-l="vs average">' + esc(vsAvg(r)) + ' ' + info(probWords(r), 'Probability') + '</td></tr>'
+      + '<td data-l="System">' + esc(nm(r.asset)) + ' (' + esc(r.owner_team) + ')</td><td data-l="Tier"><span class="keep"><span class="sq t-' + T[tierOf(r)][0] + '"></span> ' + esc(T[tierOf(r)][1])
+      + '</span></td><td class="r" data-l="CVSS">' + esc(r.cvss ?? '–') + '</td><td class="r" data-l="Risk percentile">' + pct(r.percentile) + '</td><td class="r" data-l="vs average"><span class="keep">' + esc(vsAvg(r)) + ' ' + info(probWords(r), 'Probability') + '</span></td></tr>'
       + evRow(r.cve_id, n, scope, bOf(r))).join('') + '</tbody>';
 }
 function paCard(c, bid) {

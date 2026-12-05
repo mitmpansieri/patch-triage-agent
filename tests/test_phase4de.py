@@ -60,7 +60,7 @@ def test_ways_to_find_hours():
     ways = js(f"waysToFind({o})")
     assert [w["key"] for w in ways] == ["hire", "hours", "cycle", "auto"]
     hire, hours, cycle, auto = ways
-    assert hire["n"] == 1 and hire["usd"] == 12500 and hours["n"] == 15 and hours["usd"] == 15 * 4 * 120
+    assert hire["n"] == 1 and hire["usd"] == 12500 and hire["perHour"] == 72 and hours["n"] == 15   # 150,000 / 2,080 h = $72/h before overhead and hours["usd"] == 15 * 4 * 120
     assert cycle["hours"] == 58 and cycle["covers"] and cycle["to"] == 152 and auto["hours"] == 19.2 and not auto["covers"]
     assert js(f"waysToFind(Object.assign({o}, {{shortH: 0}})).length") == 0
 
@@ -75,6 +75,7 @@ def test_template_wording():
               "The monthly window when routine vendor updates are applied together.", "No decisions were recorded in the replay, so earlier items stay open.",
               "Asset changes apply from the next morning brief.", "Top left is best", "What the AI analyst adds", "Copy all "):
         assert s in T, s
+    assert "Salary estimate per engineer a year, before overhead" in T and "loaded rate" in T          # Phase 4f
     for gone in ("Open in mail app", "No draft ticket", "Agrees with the tier", "Already exploited</h", "Planned maintenance"):
         assert gone not in T, gone
 
@@ -167,3 +168,23 @@ def test_emails_have_copy_buttons_only(tmp_path):
     assert OK(log), log
     labels = log[0].split("|")
     assert labels and all(x == "Copy email" or x.startswith("Copy all") for x in labels), labels
+
+
+def test_phone_ranking_keeps_vs_average_and_its_info_together(tmp_path):
+    """Phase 4f: at 375px the stacked ranking cells keep "4.8× more likely" and its ⓘ together (one short group)."""
+    import subprocess
+    from tests.test_browser import CHROME, STATE
+    console.build(STATE, tmp_path / "c.html", mode="demo", max_briefs=22)
+    (tmp_path / "w.html").write_text(
+        '<!DOCTYPE html><html><body><iframe id="f" src="c.html" style="width:375px;height:900px;border:0"></iframe><script>'
+        "const f=document.getElementById('f');f.onload=()=>setTimeout(()=>{const d=f.contentDocument,L=[];"
+        "for(const sel of ['td[data-l=\\'vs average\\']','td[data-l=Tier]']){const s=d.querySelector('#t-rank '+sel+' .keep'),r=s.getBoundingClientRect(),"
+        "k=[...s.children].pop().getBoundingClientRect();L.push([Math.round(r.width),Math.round(k.right-r.left),Math.round(Math.abs(k.top-r.top)),"
+        "Math.round(s.closest('td').getBoundingClientRect().width)]);}"
+        "document.body.insertAdjacentHTML('beforeend','<pre id=LOG>'+JSON.stringify(L)+'</pre>')},1200);</script></body></html>")
+    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp_path / 'prof'}", "--allow-file-access-from-files",
+                          "--virtual-time-budget=8000", "--dump-dom", (tmp_path / "w.html").as_uri()], capture_output=True, text=True, timeout=180).stdout
+    m = re.search(r'<pre id="LOG">([\s\S]*?)</pre>', out)
+    assert m, out[-400:]
+    for width, last_right, dy, cell in json.loads(m.group(1)):
+        assert cell > 300 and width < 170 and last_right <= width + 1 and dy < 12      # the ⓘ / swatch sits next to its text, not across the row
