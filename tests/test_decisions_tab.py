@@ -235,9 +235,9 @@ def test_template_guards_every_decision_click_and_logs_changes():
 
 def test_email_paths_per_environment_and_declared_downloads():
     t = console.TEMPLATE.read_text()
-    assert "IN_ARTIFACT ? '' : '<a class=\"btn\" id=\"mailto\"" in t                # no mail link inside the Artifact
-    for f in ("to", "cc", "subject", "body"):
-        assert f'data-copy="mail-\' + id' in t or f'data-copy="mail-{f}"' in t
+    # Phase 4b: one email per owner team, each with Copy; no mail link inside the Artifact; download only where allowed
+    assert "(IN_ARTIFACT ? '' : '<a class=\"btn\" href=\"' + esc(mailtoHref(e).href)" in t
+    assert 'data-mail="\' + k + \'">Copy email</button>' in t and "((!IN_ARTIFACT || dl) ? '<button type=\"button\" data-eml=" in t
     assert "claude.use('downloads')" in t and "dl.save(" in t and "'.txt'" in t
     skill = (ROOT / "publish_run" / ".claude" / "skills" / "publish-console" / "SKILL.md").read_text()
     assert 'user: {}, downloads: true}' in skill

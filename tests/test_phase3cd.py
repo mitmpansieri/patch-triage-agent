@@ -116,7 +116,7 @@ def test_no_emergency_framing_shown():
 
 def test_two_lines_everywhere():
     assert T.count("fix within ' + plural(ctl.gN, 'day')") >= 6 and "Urgent, predicted (within your interruptions)" in T
-    assert "AI analyst suggests: <b>' + esc(T[d.agent_tier][1]) + '</b> · Predictive AI says: <b>' + esc(T[d.model_tier][1])" in T
+    assert "AI analyst suggests: <b>' + esc(ACT[d.agent_tier] || T[d.agent_tier][1]) + '</b> · Predictive AI says: <b>' + esc(T[d.model_tier][1])" in T
     assert ">Move to ' + esc(T[i.d.agent_tier][1])" in T and ">Keep in ' + esc(" in T
 
 

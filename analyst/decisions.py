@@ -21,7 +21,8 @@ from . import briefs, capacity, config
 
 # 2026-12-06: "kev" = the console's KEV rule item (an exploited CVE on a declared asset, per asset); a rejection of a
 # patch or kev item is a RISK ACCEPTANCE and must carry a reason and an expiry date. "audit" documents are the
-# console's audit trail, kept in the same Artifact collection; they are not decisions and are skipped here.
+# console's audit trail, kept in the same Artifact collection; they are not decisions and are skipped here. So are
+# "workflow" documents (Phase 4b): where the CISO moved a card on the Patch dashboard's work-in-progress board.
 KINDS = {"patch": {"approved", "rejected"}, "kev": {"approved", "rejected"}, "disagreement": {"agent", "model"}}
 KEY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}__(patch|kev|disagreement)__[A-Za-z0-9-]{1,40}$")
 
@@ -52,8 +53,8 @@ def record(items: list[dict], prof, as_of: pd.Timestamp) -> dict:
     for d in items[:500]:
         key = str(d.get("key", ""))
         kind, dec = d.get("kind"), d.get("decision")
-        if kind == "audit":
-            audit += 1
+        if kind in ("audit", "workflow"):        # audit trail and Patch-dashboard card moves (Phase 4b): not decisions
+            audit += kind == "audit"
             continue
         try:
             if not KEY_RE.match(key) or kind not in KINDS or dec not in KINDS[kind]:

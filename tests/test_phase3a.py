@@ -33,7 +33,7 @@ def test_no_project_1_and_plain_tier_names():
     assert console.plain("rests on the Project 1 model alone") == "rests on our predictive AI alone"
     assert '"PATCH NOW": ["PN", "Urgent"], "CISO DECISION": ["CD", "Needs your decision"]' in T
     assert '"NEXT CYCLE": ["NC", "Planned maintenance"], "WATCH": ["WA", "Watch"], "MONITOR": ["MO", "Monitor"]' in T
-    assert "escalate: 'Suggests a higher tier'" in T and ">Escalate" not in T and "Keep the model" not in T
+    assert "escalate: 'Suggests: patch now'" in T and "'PATCH NOW': 'Patch now'" in T   # Phase 4b: an action, not 'a higher tier' and ">Escalate" not in T and "Keep the model" not in T
     for old in ("Move it up", "Keep watching", "Leave it where it is", "Side with the AI analyst</button>"):      # Phase 3c
         assert old not in T
     for k in ("cve: ['CVE'", "kev: ['CISA KEV'", "epss: ['EPSS'", "cvss: ['CVSS'"):           # glossary popovers

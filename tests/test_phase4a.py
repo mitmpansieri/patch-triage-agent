@@ -25,18 +25,27 @@ def _input(**kw):
         if d and (r["asset_id"], d) not in seen:
             seen.add((r["asset_id"], d)); fixes.append({"asset_id": r["asset_id"], "date": d})
     o = {"rows": rows, "n8": len(DET["per_cve"]), "n8X": sum(not r["tuned_morning"] for r in DET["per_cve"]), "fixes": fixes,
-         "curve": HIST["curve"], "cvesPerMonth": 5237.75, "cap": 4, "hrs": 16, "rate": 120, "teamH": 280, "plannedH": 210, "days": 7, "pct": 50, "lens": "cost"}
+         "curve": HIST["curve"], "cvesPerMonth": 5237.75, "cap": 4, "hrs": 16, "rate": 120, "teamH": 280, "plannedH": 210, "days": 7, "pct": 50, "lens": "cost",
+         "floor": 2}
     o.update(kw)
     return o
 
 
 @node
 def test_cost_lens_same_protection_for_less():
+    """Phase 4a fix: never below "Minimum interruptions to keep early warning on" (default 2, a policy choice)."""
     s = js("strategyModel(DATA)", _input(lens="cost"))
-    assert s["rec"]["kind"] == "lower" and s["rec"]["to"] == 0                     # 8 of 8 (5 of 5 untuned) at 0 as at 4
-    assert s["rec"]["saveUsd"] == (10 - 6) * 16 * 120 == 7680                      # 10 vs 6 interruptions in September
+    assert s["rec"]["kind"] == "lower" and s["rec"]["to"] == 2                     # 8 of 8 (5 of 5 untuned) at 2 as at 4
+    assert s["rec"]["saveUsd"] == (10 - 8) * 16 * 120 == 3840                      # 10 vs 8 interruptions in September
     assert s["rec"]["row"]["caught"] == s["cur"]["caught"] == 8 and s["rec"]["row"]["caughtX"] == s["cur"]["caughtX"] == 5
-    assert js("strategyModel(DATA).rec.kind", _input(lens="cost", cap=0)) == "keep"
+    s0 = js("strategyModel(DATA).rec", _input(lens="cost", floor=0))              # floor off: down to 0, 10 vs 6
+    assert s0["to"] == 0 and s0["saveUsd"] == 7680
+    assert js("strategyModel(DATA).rec", _input(lens="cost", cap=2)) | {"row": None} == {"kind": "keep", "to": 2, "why": "floor", "row": None}
+    low = js("strategyModel(DATA).rec", _input(lens="cost", cap=1))               # below the floor: raise to it
+    assert low["kind"] == "raise" and low["to"] == 2 and low["extraUsd"] == 1920
+    assert "Lower interruptions to ' + r.to + ': same protection in September, save ' + usd(r.saveUsd) + ' a month' + (r.to > 0 ? ', early warning stays on.'" in T
+    assert 'Minimum interruptions to keep early warning on' in T and "<legend>Policy choice</legend>" in T
+    assert "High-risk patches done ahead of maintenance" in T and "Urgent predictions fixed early" not in T and "urgent prediction" not in T
 
 
 @node

@@ -437,3 +437,25 @@ the agent was not run; Project 1 read-only.
   `console.plain()` maps the AI analyst's words to the same vocabulary (brief JSON on disk unchanged).
 - **Tests:** `tests/test_phase4a.py` (6), browser test for lenses + "Use N"; wording tests updated. 224 passed.
 - **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; every tab at 375 px: no sideways scroll; no page errors.
+
+## Phase 4a fixes + Phase 4b (2026-12-05): Today, Decisions, Patch dashboard, Company
+Presentation and workflow only; plan mechanics and the brief JSON unchanged; the agent was not run; Project 1 read-only.
+- **4a fixes:** "Minimum interruptions to keep early warning on" (default 2, More settings > Policy choice, page setting
+  saved in this browser): the Cost lens never goes below it (now "Lower to 2 … save $3,840 a month, early warning stays
+  on"; below it, it recommends raising to it). Tile renamed "High-risk patches done ahead of maintenance".
+- **Today:** 5-tile status row (Exploited · Urgent today · Needs your decision · Planned maintenance next · Watching),
+  "What to do today" = one plain line per action built by the page from tool data (`actionLine()`), CVE IDs / CVSS /
+  percentiles / counts in a click-open detail; the AI analyst's 08:00 headlines under More details; top-10 ranking
+  (shared `paTable()` with Predictive AI). Vendor ransomware clause from `console._vendor_kev` = `kev.vendor_history`
+  (CISA catalog strictly before the brief time), never from AI text. KEV banner reduced to one line + "Which ones".
+- **Decisions:** trust lines moved to Proof ("Track record behind each recommendation"); disagreement card = CVE,
+  system, owner team, "AI analyst suggests: Patch now" (action words), reasons in a detail, two destination buttons,
+  outcome, Undo. One email per owner team (`teamEmails()`, CISO in Cc, Copy / mail link / download per team).
+  Ready-to-paste tickets line; audit one line + More details; "What the AI analyst checked" lists every matched CVE with
+  an "In depth" badge, filter, "only in depth", and a tooltip quoting skill step 5.
+- **Patch dashboard:** Work in progress Kanban (To send · Sent to team · In progress · Done · Blocked; Urgent lane for
+  exploited items and re-check hits), cards = approved patches, moved by the CISO, saved as kind "workflow" in the same
+  store (localStorage fallback), each move in the audit log; `decisions.record` skips "workflow". One "Triage board"
+  group (board, Planned maintenance, Watch, Monitor). Board report: print button and "cannot print" text removed.
+- **Company:** one line + More details. **Tests:** `tests/test_phase4b.py` (7), 2 browser tests; 231 passed.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`; 375 px every tab: no sideways scroll.

@@ -104,7 +104,22 @@ def test_capacity_lenses_and_use_button(tmp_path):
     log = _page(tmp_path, "", probe)
     assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
     cost, risk, target, used, reset = log
-    assert cost.startswith("cost|Lower interruptions to 0: same protection in September, save $7,680 a month.") and cost.endswith("|true")
-    assert risk.startswith("risk|Raise interruptions to 8: 4 more urgent predictions fixed early in September, for $7,680 a month.")
+    # Phase 4a fix: the early-warning floor (default 2) stops the Cost lens at 2
+    assert cost.startswith("cost|Lower interruptions to 2: same protection in September, save $3,840 a month, early warning stays on.") and cost.endswith("|true")
+    assert risk.startswith("risk|Raise interruptions to 8: 4 more high-risk patches done ahead of maintenance in September, for $7,680 a month.")
     assert target.startswith("target|Find 90 h a month to fix exploited ones within 7 days and keep 4 interruptions.") and target.endswith("|false")
     assert used.startswith("d-n=8|Plan at your capacity: 8 interruptions a month") and reset == "reset=4"
+
+
+def test_approve_email_per_team_and_move_card(tmp_path):
+    """Phase 4b: approving two items on 28 Sep gives one email per team; the approved items appear on the Patch dashboard's
+    board (exploited one in the Urgent lane) and a move is kept and written to the audit log."""
+    probe = ("const DD=JSON.parse(document.getElementById('console-data').textContent),BI=DD.briefs.findIndex(b=>b.brief_id==='2026-09-28');"
+             "const s=q('#brief');s.value=String(BI);s.dispatchEvent(new Event('change'));await w();showTab('decisions');await w();"
+             "q('button[data-approve]').click();await w(300);const bs=[...document.querySelectorAll('button[data-approve]')];bs[bs.length-1].click();await w(300);"
+             "L.push(String(document.querySelectorAll('#mails tbody tr').length));showTab('plan');await w();"
+             "L.push(txt('.klane h3'));const sel=q('select[data-flow]');sel.value='done';sel.dispatchEvent(new Event('change',{bubbles:true}));await w(300);"
+             "L.push(q('select[data-flow]').value);L.push(txt('#audit').includes('to Done')+'');")
+    log = _page(tmp_path, "", probe)
+    assert not [x for x in log if x.startswith(("PAGE ERROR", "ERR"))], log
+    assert log == ["2", "Urgent 1", "done", "true"], log

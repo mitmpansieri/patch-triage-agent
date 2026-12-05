@@ -274,10 +274,31 @@ def slim_brief(b: dict, watch: dict | None = None, history: dict | None = None) 
             "safety_net_rule": plain(b.get("safety_net_rule", "")),
             "unmatched": [{k: plain(x[k]) for k in UNMATCHED_KEYS if k in x} for x in b.get("candidates", []) + b.get("needs_review", [])],
             "uncertainties": [plain(u) for u in b.get("uncertainties", [])],
-            "kev_on_assets": kev_on_assets(b, watch, history),
+            "kev_on_assets": (kev := kev_on_assets(b, watch, history)),
+            "vendor_kev": _vendor_kev(b, rows, kev),
             "tickets": [{k: (plain(t.get(k)) if k == "summary" else t.get(k)) for k in
                          ("ticket_id", "cve_id", "asset_id", "asset", "owner_team", "due_date", "patch_id", "covers", "summary", "status")}
                         for t in b.get("tickets", [])]}
+
+
+def _vendor_kev(b: dict, rows: list[dict], kev: list | None) -> dict:
+    """Phase 4b: for the systems in today's plain headlines (urgent-level or exploited), the declared vendor's CISA KEV
+    history BEFORE the brief time (kev.vendor_history, the same function cve_signals uses; strict as-of cut): entries and
+    entries with known ransomware use. Lets a headline say "attackers have used <vendor> flaws in ransomware" from the
+    CISA catalog, not from text the AI analyst wrote. Empty when the catalog is unavailable."""
+    try:
+        import pandas as pd
+        from . import kev as kev_mod, profile
+        assets = {a["asset_id"]: a for a in profile.load().assets}
+        ids = {r["asset_id"] for r in rows if r.get("emergency")} | {k.get("asset_id") for k in (kev or [])}
+        as_of, tz = pd.Timestamp(b["as_of"]), b["settings"].get("timezone", "America/New_York")
+        out = {}
+        for aid in sorted(i for i in ids if i in assets):
+            h = kev_mod.vendor_history(assets[aid]["vendor"], as_of, tz)
+            out[aid] = {"vendor": assets[aid]["vendor"], "kev_entries": h["kev_entries"], "ransomware_known": h["ransomware_known"]}
+        return out
+    except Exception:
+        return {}
 
 
 def _sn(x: dict) -> dict:
