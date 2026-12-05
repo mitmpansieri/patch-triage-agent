@@ -1,0 +1,199 @@
+"""Impact vs fixed rules, from SAVED data only (no agent run). Definitions: eval/impact_baselines.json, registered
+before this file was written (RESULTS.md section 10). Writes eval/impact_results.json with the definitions' sha256.
+
+  .venv/bin/python eval/impact.py            # compute and save
+  .venv/bin/python eval/impact.py --check    # recompute and compare with the saved file (no write)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import statistics as st
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "eval"))
+from metrics import TUNED, kev_labels, positive  # noqa: E402  (same labels as the evaluation)
+
+DEFS = ROOT / "eval" / "impact_baselines.json"
+OUT = ROOT / "eval" / "impact_results.json"
+STATE = ROOT / "eval" / "runs" / "sept" / "seq1" / "state"
+CAPACITY = 4
+EMERGENCY = ("PATCH NOW", "CISO DECISION", "NEXT CYCLE")
+APPROACHES = {"model": "Model plan", "agent": "AI-analyst-adjusted plan", "model_kev": "Model + KEV rule (Exploited first)",
+              "rule_a": "Rule A: CNA CVSS ≥ 9.0", "rule_b": "Rule B: CNA CVSS ≥ 7.0"}
+
+
+def load_briefs(state: Path = STATE) -> dict:
+    out = {}
+    for p in sorted((state / "briefs").glob("2026-09-*.json")):
+        b = json.loads(p.read_text())
+        out[b["brief_id"]] = b
+    return out
+
+
+def kev_today(b: dict, watch: dict | None) -> list[dict]:
+    """CVEs on declared assets already in KEV at the brief's as_of (the console's KEV rule, same cut)."""
+    from analyst import console
+    return console.kev_on_assets(b, watch) or []
+
+
+def _agent_emergency(r: dict) -> bool:
+    rec = (r.get("investigation") or {}).get("recommended_tier")
+    return rec in EMERGENCY if rec else bool(r.get("emergency_level"))
+
+
+def candidates(approach: str, b: dict, kev_items: list[dict], covered: set) -> list[dict]:
+    """Ordered emergency candidates for one morning: [{asset_id, cves}], one per asset."""
+    rows = b["shortlist"]
+    by_id = {r["cve_id"]: r for r in rows}
+    in_order = lambda key: [c for c in b["ranking"].get(key, []) if c in by_id] + \
+        [r["cve_id"] for r in sorted(rows, key=lambda r: r["order"]) if r["cve_id"] not in set(b["ranking"].get(key, []))]
+    if approach in ("model", "model_kev"):
+        order = [c for c in in_order("model") if by_id[c].get("emergency_level")]
+    elif approach == "agent":
+        order = [c for c in in_order("agent") if _agent_emergency(by_id[c])]
+    else:
+        t = 9.0 if approach == "rule_a" else 7.0
+        flagged = [r for r in rows if isinstance(r.get("cna_cvss"), (int, float)) and r["cna_cvss"] >= t]
+        order = [r["cve_id"] for r in sorted(flagged, key=lambda r: (-r["cna_cvss"], r["order"]))]
+    on_asset = {}
+    for r in rows:
+        on_asset.setdefault(r["asset_id"], []).append(r["cve_id"])
+    items, seen = [], set()
+    if approach == "model_kev":
+        groups = {}
+        for k in kev_items:
+            if k["cve_id"] in covered:
+                continue
+            g = groups.setdefault(k["asset_id"], {"asset_id": k["asset_id"], "kev": [], "due": k.get("due") or "9999"})
+            g["kev"].append(k["cve_id"])
+            g["due"] = min(g["due"], k.get("due") or "9999")
+        for g in sorted(groups.values(), key=lambda g: g["due"]):
+            items.append({"asset_id": g["asset_id"], "cves": sorted(set(g["kev"]) | set(on_asset.get(g["asset_id"], []))), "kev": True})
+            seen.add(g["asset_id"])
+    for c in order:
+        a = by_id[c]["asset_id"]
+        if a not in seen:
+            seen.add(a)
+            items.append({"asset_id": a, "cves": on_asset[a], "kev": False})
+    return items
+
+
+def simulate(briefs: dict, watch: dict | None, kev: dict, approach: str, limit: bool) -> dict:
+    """Run one approach over the month. limit=True: same workload (4 a month, the brief's daily rule)."""
+    used, covered_on, patches = 0, {}, []
+    for m in sorted(briefs):
+        b = briefs[m]
+        items = candidates(approach, b, kev_today(b, watch) if approach == "model_kev" else [], set(covered_on))
+        if limit:
+            days = b["capacity"]["budget"]["business_days_left"]
+            n = math.ceil((CAPACITY - used) / days) if days > 0 else CAPACITY - used
+            items = items[:max(0, n)]
+            used += len(items)
+        for it in items:
+            patches.append({"morning": m, "asset_id": it["asset_id"], "kev": it["kev"]})
+            for c in it["cves"]:
+                covered_on.setdefault(c, m)
+    return {"patches": patches, "covered_on": covered_on}
+
+
+def positives(briefs: dict, kev: dict) -> list[dict]:
+    out = []
+    for m, b in sorted(briefs.items()):
+        for r in b["shortlist"]:
+            if positive(r["cve_id"], r.get("published") or m, kev):
+                out.append({"cve_id": r["cve_id"], "morning": m, "asset": r.get("asset"), "kev_date": kev[r["cve_id"]],
+                            "cna_cvss": r.get("cna_cvss"), "percentile": round(r["p1"]["percentile"], 2)})
+    return out
+
+
+def summarise(sim: dict, pos: list[dict], hours: float, rate: float, excl: bool) -> dict:
+    ps = [p for p in pos if not (excl and p["morning"] in TUNED)]
+    patches = [x for x in sim["patches"] if not (excl and x["morning"] in TUNED)]
+    leads = []
+    for p in ps:
+        m = sim["covered_on"].get(p["cve_id"])
+        if m:
+            leads.append((date.fromisoformat(p["kev_date"]) - date.fromisoformat(m)).days)
+    return {"positives": len(ps), "caught": len(leads), "recall": round(len(leads) / len(ps), 3) if ps else None,
+            "patches": len(patches), "engineer_hours": len(patches) * hours, "usd": len(patches) * hours * rate,
+            "flag_before_cisa": sum(1 for x in leads if x > 0), "flag_same_day": sum(1 for x in leads if x == 0),
+            "flag_after_cisa": sum(1 for x in leads if x < 0), "median_days_before_cisa": st.median(leads) if leads else None}
+
+
+def verdict(res: dict) -> list[str]:
+    """Plain sentences, as the reporting rule requires (computed, never hand-written)."""
+    out = []
+    for scope, words in (("all", "all 22 mornings"), ("excl_tuned", "without the tuned mornings")):
+        sm = res["same_workload"]["model"][scope]
+        nm = res["natural_workload"]["model"][scope]
+        for r in ("rule_a", "rule_b"):
+            s, n = res["same_workload"][r][scope], res["natural_workload"][r][scope]
+            name = APPROACHES[r].split(":")[0]
+            if s["caught"] >= sm["caught"]:
+                out.append(f"With the same capacity ({words}), {name} catches {s['caught']} of {s['positives']} later-KEV CVEs, "
+                           f"the model plan {sm['caught']}: {name} {'matches' if s['caught'] == sm['caught'] else 'beats'} the model.")
+            if n["caught"] >= nm["caught"] and n["patches"] <= nm["patches"]:
+                out.append(f"Without a capacity limit ({words}), {name} catches {n['caught']} with {n['patches']} patches, "
+                           f"the model plan {nm['caught']} with {nm['patches']}: {name} is as good or better for the same or less work.")
+    return out
+
+
+def compute(state: Path = STATE) -> dict:
+    briefs = load_briefs(state)
+    wl = state / "watchlist.json"
+    watch = json.loads(wl.read_text()) if wl.exists() else None
+    kev = kev_labels()
+    s0 = next(iter(briefs.values()))["settings"]
+    hours, rate = float(s0["hours_per_patch"]), float(s0["cost_per_hour_usd"])
+    pos = positives(briefs, kev)
+    res = {"definitions_sha256": hashlib.sha256(DEFS.read_bytes()).hexdigest(),
+           "definitions_registered_at": json.loads(DEFS.read_text())["registered_at"],
+           "mornings": sorted(briefs), "tuned_mornings": sorted(TUNED), "capacity_per_month": CAPACITY,
+           "hours_per_patch": hours, "cost_per_hour_usd": rate, "approaches": APPROACHES,
+           "same_workload": {}, "natural_workload": {}, "positives": pos}
+    flags = {}
+    for a in APPROACHES:
+        for key, lim in (("same_workload", True), ("natural_workload", False)):
+            sim = simulate(briefs, watch, kev, a, lim)
+            res[key][a] = {"all": summarise(sim, pos, hours, rate, False), "excl_tuned": summarise(sim, pos, hours, rate, True)}
+            for p in pos:
+                flags.setdefault(p["cve_id"], {})[f"{a}_{'same' if lim else 'natural'}"] = sim["covered_on"].get(p["cve_id"])
+    for p in pos:
+        p["first_flag"] = flags[p["cve_id"]]
+    res["verdict"] = verdict(res)
+    # descriptive, not part of the pre-registered comparison: how often a Watch / Monitor CVE never reaches KEV
+    # (what a demotion's "right" rate should be compared with)
+    low = [(r["cve_id"], r.get("published") or m) for m, b in briefs.items() for r in b["shortlist"] if r["tier"] in ("WATCH", "MONITOR")]
+    res["base_rate_watch_monitor_not_kev"] = {"cves": len(low), "not_kev_60d": sum(1 for c, pub in low if not positive(c, pub, kev)),
+                                              "share": round(sum(1 for c, pub in low if not positive(c, pub, kev)) / len(low), 4) if low else None}
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    res = compute()
+    if a.check:
+        saved = json.loads(OUT.read_text())
+        saved.pop("computed_at", None)
+        print("reproduced" if saved == json.loads(json.dumps(res)) else "DIFFERENT")
+        return
+    from datetime import datetime, timezone
+    OUT.write_text(json.dumps({"computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **res}, indent=1, ensure_ascii=False))
+    for k in ("same_workload", "natural_workload"):
+        print(k)
+        for ap_, v in res[k].items():
+            print(f"  {ap_:10s} all {v['all']}\n  {'':10s} excl {v['excl_tuned']}")
+    print("\n".join(res["verdict"]))
+
+
+if __name__ == "__main__":
+    main()

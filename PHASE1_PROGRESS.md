@@ -262,3 +262,79 @@
 ### Not verified
 - The Artifact itself, with `downloads` declared: it needs your `/publish-console` run with the new skill.
 - Whether the viewer's browser allows the clipboard in every case (the page falls back to selecting the text).
+
+# Phase 2: presentation and evaluation from saved data (2026-12-04)
+
+Rules: saved data only; the agent was not re-run; no change to scoring, matching or capacity logic; no commits.
+
+## 0. Policy defaults
+- **Exploited first is ON by default in the page**, with the line "The AI analyst's written brief follows the
+  evaluated model-first plan." `[console] exploited_first = false` in settings.toml turns it off. The agent
+  stays model-first; no evaluated number changes.
+- **Replay label:** on replayed briefs, Patch plan says "Replay: no approvals were recorded, so capacity used
+  shows 0."
+
+## 1. Impact tab
+- **Pre-registered before computing** (2026-12-04 18:05 EST): `eval/impact_baselines.json` and RESULTS.md §10.
+  `eval/impact.py` (written afterwards) stores the definitions' sha256 in `eval/impact_results.json`.
+  `tests/test_impact.py` fails if the definitions change afterwards, or if the numbers stop reproducing from the
+  saved briefs.
+- **Five approaches:** model plan, AI-analyst-adjusted, model + KEV rule (Exploited first), Rule A (CNA CVSS ≥ 9),
+  Rule B (≥ 7). Three measures: (a) same workload, (b) natural workload, (c) time to flag. Every number is given
+  with and without the tuned mornings.
+- **Result, stated plainly on the tab:**
+  - With 4 patches a month, Rule A catches 2 of 8, the model plan 0.
+  - Uncapped, Rule A matches the model (4 of 8) with fewer patches (10 vs 13).
+  - Without the tuned mornings, every approach catches 0 of 5 with 4 patches a month.
+  - No approach flagged anything before CISA.
+- **Estimated part:** editable assumptions (CVEs per brief, minutes per CVE, review minutes, $/hour, AI cost per
+  brief = $0.638 measured, briefs per month) giving hours and $ per month and year. Labelled "Estimate".
+
+## 2. Model explorer tab
+- GitHub Pages and local files: the Project 1 app in a frame (`?embed=true`), plus a link. The app sends no
+  X-Frame-Options or frame-ancestors header, so framing is allowed. If it is asleep, its own wake-up button
+  shows in the frame.
+- Artifact: a link only. The Artifact's sandbox refuses frames of other sites (the Artifact page rules).
+
+## 3. Evidence & trust tab (was Evaluation)
+- What did not work (first), headline results, injection v1/v2, the 13 lockdown layers (titles read from
+  SECURITY.md), links to RESULTS.md / SECURITY.md / ADOPTION.md on GitHub, earlier briefs.
+- **Trust markers in Decisions:**
+  - Exploited: "a lookup, not a prediction".
+  - Emergency patches: "3 of 8 in emergency sections, none before CISA; a CVSS ≥ 9 rule did as well or better".
+  - Disagreements: "promotions 0 of 4 right; demotions 15 of 15 but that is the base rate (99.87%)".
+
+## 4. "Ask" buttons
+- One per CVE on KEV cards, patch cards (lead CVE), disagreements, the investigations table, Watch/Monitor rows
+  and the safety net. Each copies a tool-grounded question and says where to paste it: Claude Code in the project
+  folder, where the ciso-questions skill answers. If the clipboard is refused, the question is shown to copy by
+  hand.
+
+## 5. Monthly board report (Patch plan tab)
+- One page: key figures, month trend, patches approved (completion is not tracked, as stated), risks accepted with
+  expiry, exploited CVEs with CISA due dates and decisions, cost.
+- Show (preview, styles scoped to the report), Download (.html, on the Artifact allowlist), and Print (Pages and
+  local only; the Artifact refuses window.print).
+
+## Checks
+- **Tests:** +9 in `tests/test_impact.py`:
+  - the definitions were fixed before the results;
+  - the numbers reproduce from the saved briefs;
+  - capacity and rule thresholds are respected;
+  - the verdict wording;
+  - the estimate arithmetic;
+  - the ask text;
+  - the board report (escaped, month-scoped, no tool names);
+  - defaults and labels;
+  - the evidence data.
+  The existing rendered-page test (no tool names, no "agent") covers the new tabs, and the public-page test checks
+  that people have only @example.org addresses.
+- **Full suite:** 178 passed.
+- **Browser** (headless Chrome, local and a simulated Artifact): EF on by default with no what-if banner; the
+  verdict box; the explorer frame (local) or link (Artifact); the evidence lists; the report preview leaves page
+  styles untouched; the report download goes through `downloads.save` as .html in the Artifact; the Ask fallback.
+- **Layout:** no page overflow on any of the 8 tabs at 1280 px or 375 px. The report preview's table scrolls
+  inside its own box on a phone.
+- **Found and fixed:** closing tags inside JS strings (`</body>`) broke tools that insert before `</body>`; they
+  are now escaped, and a test checks it.
+- **Regenerated:** `docs/index.html`, `publish_run/outbox/console.html`.

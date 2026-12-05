@@ -1,0 +1,483 @@
+{
+ "computed_at": "2026-12-04T23:06:24+00:00",
+ "definitions_sha256": "c4d918823a568ef92c60f6348b88350897d25da97a6c4c66c3efeaa61ff7a45f",
+ "definitions_registered_at": "2026-12-04T18:05:00-05:00",
+ "mornings": [
+  "2026-09-01",
+  "2026-09-02",
+  "2026-09-03",
+  "2026-09-04",
+  "2026-09-07",
+  "2026-09-08",
+  "2026-09-09",
+  "2026-09-10",
+  "2026-09-11",
+  "2026-09-14",
+  "2026-09-15",
+  "2026-09-16",
+  "2026-09-17",
+  "2026-09-18",
+  "2026-09-21",
+  "2026-09-22",
+  "2026-09-23",
+  "2026-09-24",
+  "2026-09-25",
+  "2026-09-28",
+  "2026-09-29",
+  "2026-09-30"
+ ],
+ "tuned_mornings": [
+  "2026-09-08",
+  "2026-09-09",
+  "2026-09-15"
+ ],
+ "capacity_per_month": 4,
+ "hours_per_patch": 16.0,
+ "cost_per_hour_usd": 120.0,
+ "approaches": {
+  "model": "Model plan",
+  "agent": "AI-analyst-adjusted plan",
+  "model_kev": "Model + KEV rule (Exploited first)",
+  "rule_a": "Rule A: CNA CVSS ≥ 9.0",
+  "rule_b": "Rule B: CNA CVSS ≥ 7.0"
+ },
+ "same_workload": {
+  "model": {
+   "all": {
+    "positives": 8,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 2,
+    "engineer_hours": 32.0,
+    "usd": 3840.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   }
+  },
+  "agent": {
+   "all": {
+    "positives": 8,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 2,
+    "engineer_hours": 32.0,
+    "usd": 3840.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   }
+  },
+  "model_kev": {
+   "all": {
+    "positives": 8,
+    "caught": 2,
+    "recall": 0.25,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 2,
+    "engineer_hours": 32.0,
+    "usd": 3840.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   }
+  },
+  "rule_a": {
+   "all": {
+    "positives": 8,
+    "caught": 2,
+    "recall": 0.25,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 2,
+    "engineer_hours": 32.0,
+    "usd": 3840.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   }
+  },
+  "rule_b": {
+   "all": {
+    "positives": 8,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 0,
+    "recall": 0.0,
+    "patches": 4,
+    "engineer_hours": 64.0,
+    "usd": 7680.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 0,
+    "median_days_before_cisa": null
+   }
+  }
+ },
+ "natural_workload": {
+  "model": {
+   "all": {
+    "positives": 8,
+    "caught": 4,
+    "recall": 0.5,
+    "patches": 13,
+    "engineer_hours": 208.0,
+    "usd": 24960.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 4,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 2,
+    "recall": 0.4,
+    "patches": 7,
+    "engineer_hours": 112.0,
+    "usd": 13440.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   }
+  },
+  "agent": {
+   "all": {
+    "positives": 8,
+    "caught": 4,
+    "recall": 0.5,
+    "patches": 13,
+    "engineer_hours": 208.0,
+    "usd": 24960.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 4,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 2,
+    "recall": 0.4,
+    "patches": 7,
+    "engineer_hours": 112.0,
+    "usd": 13440.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   }
+  },
+  "model_kev": {
+   "all": {
+    "positives": 8,
+    "caught": 6,
+    "recall": 0.75,
+    "patches": 15,
+    "engineer_hours": 240.0,
+    "usd": 28800.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 6,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 4,
+    "recall": 0.8,
+    "patches": 9,
+    "engineer_hours": 144.0,
+    "usd": 17280.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 4,
+    "median_days_before_cisa": -1.0
+   }
+  },
+  "rule_a": {
+   "all": {
+    "positives": 8,
+    "caught": 4,
+    "recall": 0.5,
+    "patches": 10,
+    "engineer_hours": 160.0,
+    "usd": 19200.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 4,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 2,
+    "recall": 0.4,
+    "patches": 6,
+    "engineer_hours": 96.0,
+    "usd": 11520.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   }
+  },
+  "rule_b": {
+   "all": {
+    "positives": 8,
+    "caught": 4,
+    "recall": 0.5,
+    "patches": 39,
+    "engineer_hours": 624.0,
+    "usd": 74880.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 4,
+    "median_days_before_cisa": -1.0
+   },
+   "excl_tuned": {
+    "positives": 5,
+    "caught": 2,
+    "recall": 0.4,
+    "patches": 31,
+    "engineer_hours": 496.0,
+    "usd": 59520.0,
+    "flag_before_cisa": 0,
+    "flag_same_day": 0,
+    "flag_after_cisa": 2,
+    "median_days_before_cisa": -1.0
+   }
+  }
+ },
+ "positives": [
+  {
+   "cve_id": "CVE-2026-85046",
+   "morning": "2026-09-04",
+   "asset": "Google Chrome",
+   "kev_date": "2026-09-04",
+   "cna_cvss": null,
+   "percentile": 92.72,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": null,
+    "agent_same": null,
+    "agent_natural": null,
+    "model_kev_same": null,
+    "model_kev_natural": null,
+    "rule_a_same": null,
+    "rule_a_natural": null,
+    "rule_b_same": null,
+    "rule_b_natural": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-81963",
+   "morning": "2026-09-09",
+   "asset": "Microsoft Windows Server",
+   "kev_date": "2026-09-08",
+   "cna_cvss": 7.8,
+   "percentile": 97.44,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": "2026-09-09",
+    "agent_same": null,
+    "agent_natural": "2026-09-09",
+    "model_kev_same": "2026-09-09",
+    "model_kev_natural": "2026-09-09",
+    "rule_a_same": "2026-09-09",
+    "rule_a_natural": "2026-09-09",
+    "rule_b_same": null,
+    "rule_b_natural": "2026-09-09"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-85880",
+   "morning": "2026-09-09",
+   "asset": "Microsoft Windows Server",
+   "kev_date": "2026-09-08",
+   "cna_cvss": 7.8,
+   "percentile": 83.26,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": "2026-09-09",
+    "agent_same": null,
+    "agent_natural": "2026-09-09",
+    "model_kev_same": "2026-09-09",
+    "model_kev_natural": "2026-09-09",
+    "rule_a_same": "2026-09-09",
+    "rule_a_natural": "2026-09-09",
+    "rule_b_same": null,
+    "rule_b_natural": "2026-09-09"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-87491",
+   "morning": "2026-09-09",
+   "asset": "Google Chrome",
+   "kev_date": "2026-09-09",
+   "cna_cvss": null,
+   "percentile": 77.97,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": null,
+    "agent_same": null,
+    "agent_natural": null,
+    "model_kev_same": null,
+    "model_kev_natural": null,
+    "rule_a_same": null,
+    "rule_a_natural": null,
+    "rule_b_same": null,
+    "rule_b_natural": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-87902",
+   "morning": "2026-09-23",
+   "asset": "WordPress WordPress",
+   "kev_date": "2026-09-25",
+   "cna_cvss": null,
+   "percentile": 94.77,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": null,
+    "agent_same": null,
+    "agent_natural": null,
+    "model_kev_same": null,
+    "model_kev_natural": "2026-09-28",
+    "rule_a_same": null,
+    "rule_a_natural": null,
+    "rule_b_same": null,
+    "rule_b_natural": null
+   }
+  },
+  {
+   "cve_id": "CVE-2026-88772",
+   "morning": "2026-09-28",
+   "asset": "Citrix NetScaler ADC",
+   "kev_date": "2026-09-27",
+   "cna_cvss": 9.5,
+   "percentile": 99.37,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": "2026-09-28",
+    "agent_same": null,
+    "agent_natural": "2026-09-28",
+    "model_kev_same": null,
+    "model_kev_natural": "2026-09-28",
+    "rule_a_same": null,
+    "rule_a_natural": "2026-09-28",
+    "rule_b_same": null,
+    "rule_b_natural": "2026-09-28"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-88771",
+   "morning": "2026-09-28",
+   "asset": "Citrix NetScaler ADC",
+   "kev_date": "2026-09-27",
+   "cna_cvss": 9.5,
+   "percentile": 98.56,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": "2026-09-28",
+    "agent_same": null,
+    "agent_natural": "2026-09-28",
+    "model_kev_same": null,
+    "model_kev_natural": "2026-09-28",
+    "rule_a_same": null,
+    "rule_a_natural": "2026-09-28",
+    "rule_b_same": null,
+    "rule_b_natural": "2026-09-28"
+   }
+  },
+  {
+   "cve_id": "CVE-2026-86950",
+   "morning": "2026-09-29",
+   "asset": "Apple iOS and iPadOS",
+   "kev_date": "2026-09-29",
+   "cna_cvss": null,
+   "percentile": 58.64,
+   "first_flag": {
+    "model_same": null,
+    "model_natural": null,
+    "agent_same": null,
+    "agent_natural": null,
+    "model_kev_same": null,
+    "model_kev_natural": "2026-09-30",
+    "rule_a_same": null,
+    "rule_a_natural": null,
+    "rule_b_same": null,
+    "rule_b_natural": null
+   }
+  }
+ ],
+ "verdict": [
+  "With the same capacity (all 22 mornings), Rule A catches 2 of 8 later-KEV CVEs, the model plan 0: Rule A beats the model.",
+  "Without a capacity limit (all 22 mornings), Rule A catches 4 with 10 patches, the model plan 4 with 13: Rule A is as good or better for the same or less work.",
+  "With the same capacity (all 22 mornings), Rule B catches 0 of 8 later-KEV CVEs, the model plan 0: Rule B matches the model.",
+  "With the same capacity (without the tuned mornings), Rule A catches 0 of 5 later-KEV CVEs, the model plan 0: Rule A matches the model.",
+  "Without a capacity limit (without the tuned mornings), Rule A catches 2 with 6 patches, the model plan 2 with 7: Rule A is as good or better for the same or less work.",
+  "With the same capacity (without the tuned mornings), Rule B catches 0 of 5 later-KEV CVEs, the model plan 0: Rule B matches the model."
+ ],
+ "base_rate_watch_monitor_not_kev": {
+  "cves": 3926,
+  "not_kev_60d": 3921,
+  "share": 0.9987
+ }
+}

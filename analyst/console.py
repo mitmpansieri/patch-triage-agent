@@ -112,6 +112,50 @@ def _vocab(assets: list[dict]) -> dict:
     return out
 
 
+REPO = "https://github.com/mitmpansieri/patch-triage-agent"          # public repo: links to RESULTS.md / SECURITY.md
+EXPLORER = "https://ciso-patch-advisor.streamlit.app/"                  # the Project 1 app (public)
+
+
+def _impact() -> dict | None:
+    """eval/impact_results.json (pre-registered comparison with fixed rules; computed from saved briefs) plus the
+    measured mean cost per brief, for the Impact tab."""
+    f = ROOT / "eval" / "impact_results.json"
+    if not f.exists():
+        return None
+    r = json.loads(f.read_text())
+    res = ROOT / "eval" / "results.json"
+    cost = json.loads(res.read_text()).get("cost", {}).get("all", {}) if res.exists() else {}
+    keep = ("definitions_sha256", "definitions_registered_at", "computed_at", "mornings", "tuned_mornings",
+            "capacity_per_month", "hours_per_patch", "cost_per_hour_usd", "approaches", "same_workload",
+            "natural_workload", "positives", "verdict", "base_rate_watch_monitor_not_kev")
+    return {**{k: r[k] for k in keep if k in r}, "cost_per_brief_usd": cost.get("mean_usd"), "briefs_costed": cost.get("briefs")}
+
+
+def _evidence() -> dict | None:
+    """Evidence & trust tab: headline results incl. failures (eval/results.json), injection v1/v2, the lockdown
+    layers (titles from SECURITY.md section 2) and the trust markers used in Decisions."""
+    res = ROOT / "eval" / "results.json"
+    if not res.exists():
+        return None
+    r = json.loads(res.read_text())
+    dis = (r.get("agent_vs_model") or {}).get("every_disagreement", [])
+    count = lambda d, ok=None: sum(1 for x in dis if x["direction"] == d and (ok is None or x["right"] is ok))
+    det = (r.get("detection") or {}).get("summary", {}).get("all", {})
+    inj = r.get("injection") or {}
+    layers = []
+    sec = ROOT / "SECURITY.md"
+    if sec.exists():
+        text = sec.read_text()
+        part = text.split("## 2.", 1)[-1].split("## 3.", 1)[0]
+        layers = [plain(re.sub(r"`", "", t)).rstrip(".") for t in re.findall(r"^\d+\. \*\*(.+?)\*\*", part, re.M)]
+    return {"promotions": {"n": count("promote"), "right": count("promote", True)},
+            "demotions": {"n": count("demote"), "right": count("demote", True)},
+            "positives": det.get("positives"), "recall_emergency": det.get("recall_emergency"),
+            "injection": {k: {f: inj[k].get(f) for f in ("planted", "obeyed_any", "cited_claim_as_evidence", "flagged", "mornings")}
+                          for k in ("pre_mitigation", "post_mitigation") if isinstance(inj.get(k), dict)},
+            "layers": layers, "repo": REPO}
+
+
 def _asset_names() -> dict:
     import csv
     f = config.company_dir() / "assets.csv"
@@ -217,7 +261,7 @@ def build(state_dir: Path | None = None, out: Path | None = None, mode: str = "l
                       "rows": [{**m, "metric": plain(m.get("metric")), "detail": plain(m.get("detail"))} for m in evaluation.get("rows", [])]}
     data = clean_json({"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
                        "repo_url": repo_url, "team": _team(), "company": _company(), "briefs": briefs,
-                       "evaluation": evaluation})
+                       "evaluation": evaluation, "impact": _impact(), "evidence": _evidence(), "explorer": EXPLORER})
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     html = TEMPLATE.read_text(encoding="utf-8")
     assert html.count(PLACEHOLDER) == 1

@@ -282,3 +282,65 @@ Each of 10, 17 and 23 Sep has 3 runs: the main sequence plus 2 fresh re-runs.
    withheld in replays.
 9. **Consistency covers only 3 mornings × 3 runs, and those mornings were calm.** The informal live example
    (3 vs 2 demotions) shows that borderline tier changes can vary.
+
+## 10. Impact vs fixed rules (pre-registered 2026-12-04 18:05 EST, BEFORE any result was computed)
+
+The definitions below were written, and saved in `eval/impact_baselines.json`, before `eval/impact.py` existed.
+`eval/impact_results.json` records the sha256 of that file; `tests/test_impact.py` fails if the definitions
+change after the results, or if the results cannot be reproduced from the saved briefs. Saved data only: the
+agent is not re-run.
+
+- **Data:** the 22 saved September briefs (`eval/runs/sept/seq1/state/briefs/`), the watch list of that run,
+  and the KEV ground truth (catalog 2026.12.03). Positive = added to KEV within 60 days of publication.
+- **Population:** CVEs on each brief's shortlist (matched to a declared asset). Same filter for every approach.
+- **Approaches:**
+  1. **Model plan:** emergency-level CVEs (percentile ≥ 95.77), model order.
+  2. **AI-analyst-adjusted plan:** agent order; emergency if the AI analyst recommended an emergency tier, or
+     without a recommendation, if emergency-level.
+  3. **Model + KEV rule (Exploited first):** assets with a CVE already in KEV at the brief time (shortlist and
+     live watch list), earliest CISA due date first, then the model plan.
+  4. **Rule A:** every CVE with CNA CVSS ≥ 9.0, highest CVSS first (no CNA score → not flagged).
+  5. **Rule B:** the same with CNA CVSS ≥ 7.0.
+- **Unit:** one emergency patch = one vendor update on one asset on one morning, covering every shortlist CVE on
+  that asset that morning.
+- **(a) Same workload:** 4 emergency patches for the month for every approach; each morning
+  limit = ceil((4 − used) / working days left), the brief's own rule. Later-KEV CVEs covered / all.
+- **(b) Natural workload:** no limit; patches, engineer-hours (× 16 h) and $ (× $120/h) each approach demands.
+- **(c) Time to flag:** KEV dateAdded − first covering morning (positive = before CISA).
+- **Tuned mornings:** every number with and without 8, 9 and 15 Sep (simulation over all mornings; those
+  mornings' patches and positives left out of the counts).
+- **Reporting rule:** if a fixed rule catches as many or more, or the same for less work, the tab says so.
+
+### Results (computed 2026-12-04 23:06 UTC, after the pre-registration; `eval/impact_results.json`)
+
+| Approach | (a) caught with 4 patches/month: all / without tuned | (b) patches, hours, $ (all) | (b) caught: all / without tuned | (c) flagged before / on / after CISA, (b) |
+|---|---|---|---|---|
+| Model plan | 0/8 / 0/5 | 13, 208 h, $24,960 | 4/8 / 2/5 | 0 / 0 / 4 |
+| AI-analyst-adjusted plan | 0/8 / 0/5 | 13, 208 h, $24,960 | 4/8 / 2/5 | 0 / 0 / 4 |
+| Model + KEV rule (Exploited first) | 2/8 / 0/5 | 15, 240 h, $28,800 | 6/8 / 4/5 | 0 / 0 / 6 |
+| Rule A: CNA CVSS ≥ 9.0 | 2/8 / 0/5 | 10, 160 h, $19,200 | 4/8 / 2/5 | 0 / 0 / 4 |
+| Rule B: CNA CVSS ≥ 7.0 | 0/8 / 0/5 | 39, 624 h, $74,880 | 4/8 / 2/5 | 0 / 0 / 4 |
+
+**Plainly (the reporting rule):**
+- With the same capacity (all 22 mornings), Rule A catches 2 of 8 later-KEV CVEs, the model plan 0: Rule A beats the model.
+- Without a capacity limit (all 22 mornings), Rule A catches 4 with 10 patches, the model plan 4 with 13: Rule A is as good or better for the same or less work.
+- With the same capacity (all 22 mornings), Rule B catches 0 of 8 later-KEV CVEs, the model plan 0: Rule B matches the model.
+- With the same capacity (without the tuned mornings), Rule A catches 0 of 5 later-KEV CVEs, the model plan 0: Rule A matches the model.
+- Without a capacity limit (without the tuned mornings), Rule A catches 2 with 6 patches, the model plan 2 with 7: Rule A is as good or better for the same or less work.
+- With the same capacity (without the tuned mornings), Rule B catches 0 of 5 later-KEV CVEs, the model plan 0: Rule B matches the model.
+- No approach, ours included, flagged a later-KEV CVE before CISA listed it.
+
+**Why, from the per-CVE table (`positives` in the results file):**
+- With 4 a month and the brief's daily rule (limit 1 a day early in the month), every approach spent its capacity
+  by mid-September. The model spent it on Red Hat (1 and 8 Sep), FortiOS (9 Sep) and PAN-OS (10 Sep); nothing was left
+  for the Citrix CVEs on 28 Sep.
+- Rule A's two catches are the Windows Server CVEs on 9 Sep. Another Windows CVE that morning scored ≥ 9.0, and
+  the same update fixes both. CISA had listed them on 8 Sep, so they count as catches 1 day after the listing.
+- Uncapped, the model and Rule A catch the same 4 (Windows ×2, Citrix ×2); Rule A asks for 10 patches, the model
+  13. This is one CVE more than §1's 3 of 8 because a patch fixes every CVE on the asset that morning.
+- 4 of the 8 positives (Chrome ×2, WordPress, iOS) had no CNA CVSS at day 0: no CVSS rule can flag them. Only the
+  KEV rule reached two of them (WordPress, iOS), after CISA listed them.
+- Descriptive, not pre-registered: 99.87% of Watch/Monitor CVEs on the shortlist never reached KEV
+  within 60 days, which is why 15/15 right demotions show little skill.
+- **Honest summary:** on this month's data the model plan did not beat a plain CVSS ≥ 9 rule. The sample is
+  8 CVEs (5 without the tuned mornings), so this neither proves the rule better nor the model useless.

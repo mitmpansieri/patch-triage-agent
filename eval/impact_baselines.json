@@ -1,0 +1,26 @@
+{
+  "registered_at": "2026-12-04T18:05:00-05:00",
+  "registered_before_results": true,
+  "purpose": "Impact tab: value of the model plan versus fixed rules a team could use today, from saved data only (no agent run).",
+  "data": {
+    "briefs": "eval/runs/sept/seq1/state/briefs/2026-09-*.json (the 22 saved September 2026 weekday briefs, seq 1)",
+    "watch_list": "eval/runs/sept/seq1/state/watchlist.json (for the KEV rule's watch-list items, cut at each brief's as_of)",
+    "labels": "positive = added to CISA KEV within 60 days of NVD publication; ground truth eval/ground_truth/kev_20261204.json (catalog 2026.12.03), same rule as eval/metrics.py",
+    "population": "the CVEs on each brief's shortlist (CVEs in that morning's window that match a declared asset). Every approach uses the same declared-asset filter; positives not matched to an asset are out of scope for all approaches."
+  },
+  "approaches": {
+    "model": "Model plan: the brief's emergency-level CVEs (Project 1 percentile >= 95.77, field emergency_level), in the brief's model order (ranking.model).",
+    "agent": "AI-analyst-adjusted plan: the brief's agent order (ranking.agent); a CVE is an emergency candidate if the AI analyst recommended an emergency tier (PATCH NOW, CISO DECISION, NEXT CYCLE), or, without a recommendation, if it is emergency-level.",
+    "model_kev": "Model + KEV rule (Exploited first): first every declared asset with a CVE already in CISA KEV at the brief's as_of (today's shortlist and live watch-list entries), earliest CISA due date first, unless this approach already patched that asset for those CVEs on an earlier morning; then the model plan.",
+    "rule_a": "Rule A: every CVE on a declared asset with CNA CVSS >= 9.0 is an emergency patch; highest CNA CVSS first, ties in brief order. A CVE without a CNA CVSS score is not flagged.",
+    "rule_b": "Rule B: the same with CNA CVSS >= 7.0."
+  },
+  "patch_unit": "One emergency patch = one vendor update on one asset on one morning. It covers every shortlist CVE on that asset that morning (and, for a KEV-rule item, that asset's KEV-listed CVEs). An approach's candidate list is its assets in order of their first candidate CVE.",
+  "metrics": {
+    "a_same_workload": "Every approach gets the same emergency capacity: 4 patches for September 2026. Each morning, limit = ceil((4 - used so far) / working days left including today), the brief's own rule (business_days_left from each brief); the approach takes the first `limit` assets of its candidate list. Result: later-KEV CVEs on assets covered by a taken patch, out of all later-KEV CVEs on assets.",
+    "b_natural_workload": "No capacity limit: every candidate asset of every morning is patched (a KEV-rule item once per asset and CVE set). Result: patches, engineer-hours (x 16 h) and cost (x 16 h x $120, settings.toml) for the month, and later-KEV CVEs covered.",
+    "c_time_to_flag": "For every later-KEV CVE an approach covers: CISA's dateAdded minus the date of the first morning that covers it, in days (positive = flagged before CISA listed it). Reported for (a) and (b): number covered, number flagged before / on / after the listing day, median days.",
+    "tuned_mornings": "Every number is reported for all 22 mornings and without the mornings 2026-09-08, 2026-09-09 and 2026-09-15: the simulation runs over all mornings, then patches and positives of those 3 mornings are left out of the counts."
+  },
+  "reporting_rule": "All five approaches are shown side by side. If a fixed rule catches as many or more later-KEV CVEs than the model plan, or the same for less workload, the Impact tab says so in plain words."
+}

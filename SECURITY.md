@@ -175,8 +175,14 @@ text as evidence unless something independent confirms it.
      same checks `analyst/profile.py` makes (and fields starting with `= + @` are refused). The page never writes
      `company/`: a person unzips the export, reviews the diff and commits it. The agent's inputs change only
      through that reviewed step.
-   - **Policy tab:** what-if only. "Exploited first" (`[console] exploited_first` in settings.toml, default off)
-     is read by the page only; the agent's tools ignore it, so its capacity maths is unchanged.
+   - **Policy tab:** what-if only. "Exploited first" is ON by default in the page since 2026-12-04
+     (`[console] exploited_first = false` in settings.toml turns it off). It is read by the page only; the
+     agent's tools ignore it, so the agent stays model-first and the evaluated numbers are unchanged.
+   - **Phase 2 pages (2026-12-04):** the Model explorer frames the public Project 1 app only outside the
+     Artifact (the Artifact's sandbox refuses frames of other sites, so there it is a plain link). "Ask about
+     this CVE" only copies a question to the clipboard; the answer comes from an interactive session with the
+     `ciso-questions` skill (tool calls only). The board report is a generated, escaped HTML file (.html is on
+     the Artifact's download allowlist); printing works on Pages and local files, not inside the Artifact.
 
 What the locked-down runs showed (2026-12-05, `eval/runs/injection_v2_0924` and `_0929`):
 - The session started in `agent_run/` with permission mode `dontAsk` and only the `analyst` MCP server connected.
