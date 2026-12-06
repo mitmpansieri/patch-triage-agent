@@ -204,7 +204,8 @@ def test_template_guards_every_decision_click_and_logs_changes():
 def test_email_paths_per_environment_and_declared_downloads():
     t = console.TEMPLATE.read_text()
     # Phase 4e: one email per owner team, Copy only (no mail link, no per-email download) plus "Copy all"
-    assert 'data-mail="\' + k + \'">Copy email</button>' in t and 'id="mail-all"' in t
+    # Phase 4g: one Copy button per field (To, Cc, subject, body) plus "Copy all"
+    assert "data-field=\"' + key + '\"" in t and "'Copy To'" in t and "'Copy Cc'" in t and "'Copy subject'" in t and "'Copy body'" in t and 'id="mail-all"' in t
     for gone in ("mailtoHref", "emlText", "b64utf8", "data-eml=", "Open in mail app", "message/rfc822"):   # Phase 4f: deleted
         assert gone not in t, gone
     assert "claude.use('downloads')" in t and "dl.save(" in t                     # CSV and report downloads still declared

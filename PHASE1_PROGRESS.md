@@ -527,3 +527,16 @@ Presentation and workflow only; plan mechanics and the brief JSON unchanged; the
 - Phones: ranking "vs average" + ⓘ (and the tier swatch + name) stay together in stacked cells; browser test added.
 - Ways to find hours: salary labelled "salary estimate before overhead" with its hourly equivalent (salary ÷ 2,080 h,
   $72/h at $150,000) next to the $120/h loaded rate. 253 tests pass.
+
+## Phase 4g: UX fixes from the review (2026-12-05)
+- Today tiles go to their own place (open, smooth scroll, brief highlight): Exploited → Decisions exploited list; Urgent today →
+  Decisions Urgent list; Needs your decision → first card still waiting; Monthly patch cycle next → Patch dashboard "Monthly
+  patch cycle, prioritised"; Watching → Patch dashboard Watch list.
+- Emails: one card per team with To / Cc / Subject / Body and a Copy button for each field (addresses only); "Copy all" kept.
+- Email body: past-due items read "Overdue since 18 Sep, patch now". Every patch item has a ticket number: items the AI analyst
+  gave none get the brief's next free number (T-<brief>-NN), shown on the card and used in the email and the CSV.
+- Impact: Triage cell money first ("$7,505 saved a month"); one counterbalancing line (ⓘ for more) wherever "KEV check +
+  re-check" sits next to our plan: chart (both views), condensed row, More details cost card, KEV layer and KEV-only card.
+- Company: Role column wide enough for "Security analyst"; long emails truncate with the full address on hover.
+- Proven on history: two compact tables plus the 30.4% vs 14.6% tile (185 count and intervals in its ⓘ).
+- 259 tests pass (6 new for 4g).

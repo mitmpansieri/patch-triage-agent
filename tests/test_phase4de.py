@@ -92,7 +92,7 @@ def test_consistent_counts_overdue_and_calm_banner_on_30_september(tmp_path):
     assert "6" in tile and "fixed by 4 updates" in tile
     assert "calm" in cls and "6 exploited" in banner
     assert "overdue 12 days" in acts and "overdue 2 days" in acts and "by 7 Oct" in acts and info
-    assert "Overdue 12 days" in kev_items and "Ticket included in the CSV." in kev_items
+    assert "Overdue 12 days" in kev_items and "Ticket T-2026-09-30-" in kev_items and "Ticket included in the CSV." not in kev_items
     for dup in ("WordPress WordPress", "Linux Linux", "Chrome Chrome", "Citrix Citrix"):
         assert dup not in news + acts + kev_items, dup
 
@@ -167,7 +167,8 @@ def test_emails_have_copy_buttons_only(tmp_path):
     log = _page(tmp_path, "", probe)
     assert OK(log), log
     labels = log[0].split("|")
-    assert labels and all(x == "Copy email" or x.startswith("Copy all") for x in labels), labels
+    assert labels and set(labels) <= {"Copy To", "Copy Cc", "Copy subject", "Copy body"} | {x for x in labels if x.startswith("Copy all")}, labels
+    assert "Copy body" in labels and "Copy To" in labels
 
 
 def test_phone_ranking_keeps_vs_average_and_its_info_together(tmp_path):
@@ -188,3 +189,84 @@ def test_phone_ranking_keeps_vs_average_and_its_info_together(tmp_path):
     assert m, out[-400:]
     for width, last_right, dy, cell in json.loads(m.group(1)):
         assert cell > 300 and width < 170 and last_right <= width + 1 and dy < 12      # the ⓘ / swatch sits next to its text, not across the row
+
+
+# ---------- Phase 4g ----------
+@node
+def test_email_fields_have_no_labels():
+    e = {"to": ["a@example.org", "b@example.org"], "cc": ["ciso@example.org"], "subject": "Patch decisions", "body": "Hello"}
+    assert js("emailFields(DATA)", e) == {"to": "a@example.org, b@example.org", "cc": "ciso@example.org", "subject": "Patch decisions", "body": "Hello"}
+    assert js("emailFields({to: [], cc: [], subject: 's', body: 'b'})")["to"] == ""
+
+
+@node
+def test_overdue_wording_and_ticket_numbers_in_the_email():
+    assert js("dueWords('2026-09-18', '2026-09-30')") == "Overdue since 18 Sep, patch now"
+    assert js("dueWords('2026-10-07', '2026-09-30')") == "Due: 2026-10-07"
+    assert js("overdueLabel('Exploited, patch by 2026-09-18: Google Chrome (A14)', '2026-09-30')") == "Exploited, overdue since 18 Sep, patch now: Google Chrome (A14)"
+    assert js("overdueLabel('Exploited, patch by 2026-10-07: Apple (A26)', '2026-09-30')") == "Exploited, patch by 2026-10-07: Apple (A26)"
+    its = [{"kind": "kev", "ticket_id": None}, {"kind": "patch", "ticket_id": "T-2026-09-30-02"}, {"kind": "disagreement"}, {"kind": "patch"}]
+    out = js("numberTickets(DATA, [{ticket_id: 'T-2026-09-30-01'}, {ticket_id: 'T-2026-09-30-02'}], '2026-09-30')", its)
+    assert [i.get("ticket_id") for i in out] == ["T-2026-09-30-03", "T-2026-09-30-02", None, "T-2026-09-30-04"]
+    items = [{"key": "k", "kind": "kev", "label": "Exploited, patch by 2026-09-18: Google Chrome (A14)", "team": "Endpoint", "decision": "approved",
+              "due": "2026-09-18", "ticket_id": "T-2026-09-30-03", "cves": ["CVE-1"]}]
+    body = js("compileEmail({items: DATA, team: [], by: 'CISO', brief_id: '2026-09-30', company: 'X'}).body", items)
+    assert "Overdue since 18 Sep, patch now" in body and "patch by 2026-09-18" not in body and "Due: 2026-09-18" not in body
+    assert "Ticket: T-2026-09-30-03" in body
+
+
+def test_copy_buttons_copy_one_field_each_and_overdue_items_have_tickets(tmp_path):
+    probe = (SEL + "const C=[];navigator.clipboard.writeText=t=>{C.push(t);return Promise.resolve();};"
+             "await pick('2026-09-30');showTab('decisions');await w();"
+             "for(const b of [...document.querySelectorAll('#kev-items button[data-approve]')]){b.click();await w(300);}"
+             "const card=[...document.querySelectorAll('#mails .mcard')].find(c=>c.textContent.includes('Endpoint'));"
+             "for(const f of ['to','cc','subject','body']){card.querySelector('button[data-field='+f+']').click();await w(150);}"
+             "L.push(...C);L.push(card.textContent.replace(/\\s+/g,' '));L.push(txt('#kev-items'));")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    to, cc, subject, body, card, kev = log
+    assert "@" in to and not to.startswith("To") and "\n" not in to and to in card               # address only, shown next to its button
+    assert "@" in cc and not cc.startswith("Cc") and cc in card
+    assert subject.startswith("Patch decisions for Endpoint") and "\n" not in subject
+    assert body.startswith("Hello,") and "Subject:" not in body and "To:" not in body
+    assert "Overdue since 18 Sep, patch now" in body and "patch by 2026-09-18" not in body       # Chrome, due 18 Sep, shown 30 Sep
+    chrome = body[body.index("Google Chrome"):][:400]
+    assert "Ticket: T-2026-09-30-" in chrome                                                       # Chrome now has a ticket like iOS
+    assert kev.count("Ticket T-2026-09-30-") >= 4                                                  # every exploited item, page or AI-numbered
+
+
+def test_kev_check_comparison_is_counterbalanced_everywhere(tmp_path):
+    probe = ("showTab('impact');await w(300);q('#im-more').open=true;await w();"
+             "for(const s of ['#im-bars','#im-row','#im-cost','#im-plan']){const el=q(s);const k=el.querySelector('.kbal');"
+             "L.push(s+'|'+(k?k.textContent.replace(/\\s+/g,' '):'')+'|'+(k&&k.querySelector('button.info')?k.querySelector('button.info').dataset.info:''));}"
+             "q('input[name=im-scope][value=cap]').click();await w();L.push(!!q('#im-bars .kbal')+'');")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    for row in log[:4]:
+        where, short, more = row.split("|")
+        assert short.startswith("September only. A KEV check only reacts once a flaw is already exploited, so it can't patch ahead"), where
+        assert "2× more than EPSS before CISA listed them (30.4% vs 14.6%)" in more and "on 20 months of history" in more, where
+        assert "In September the predictions added no catch." in more, where                    # true: no claim of September catches
+    assert log[4] == "true"                                                                         # both chart views
+
+
+def test_today_tiles_go_to_their_own_place(tmp_path):
+    probe = (SEL + "await pick('2026-09-30');const R=[];"
+             "for(const k of ['Exploited','Urgent today','Needs your decision','Monthly patch cycle next','Watching']){showTab('today');await w();"
+             "const a=[...document.querySelectorAll('#figs a')].find(x=>x.querySelector('.k').textContent===k);a.click();await w(200);"
+             "const f=document.querySelector('.flash');R.push(k+'|'+[...document.querySelectorAll('[role=tabpanel][id^=panel-]')].filter(p=>!p.hidden)[0].id+'>'+(f?f.id||f.className:''));}L.push(...R);")
+    log = _page(tmp_path, "", probe)
+    assert OK(log), log
+    m = dict(x.replace("&gt;", ">").split("|", 1) for x in log if "|" in x)
+    assert len(m) == 5, log
+    assert m["Exploited"] == "panel-decisions>kev-sec" and m["Urgent today"] == "panel-decisions>pn-sec"
+    assert m["Needs your decision"].startswith("panel-decisions>") and m["Needs your decision"] != "panel-decisions>"
+    assert m["Monthly patch cycle next"] == "panel-plan>nc-sec" and m["Watching"] == "panel-plan>wa-sec"
+
+
+def test_proven_on_history_tables_and_people_role_column():
+    pa = T[T.index("function paHistBody"):T.index("function renderPA")]
+    assert pa.count('<table class="stack ht">') == 2 and "Top 110 a month" in pa and "Top 305 a month" in pa and "Ours, same number" in pa
+    assert "Same protection as the CVSS 9+ rule with ' + num(sr.model_patches) + ' patches a month instead of '" in pa
+    assert "<ul class=\"blocks1\">" not in pa and "' exploited vulnerabilities not yet in CISA KEV when EPSS first scored them" in pa   # the 185 sits in the ⓘ
+    assert "minmax(11.5em,auto)" in T and "title=\"' + esc(m.email) + '\"" in T

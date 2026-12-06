@@ -117,7 +117,7 @@ def test_approve_email_per_team_and_move_card(tmp_path):
     probe = ("const DD=JSON.parse(document.getElementById('console-data').textContent),BI=DD.briefs.findIndex(b=>b.brief_id==='2026-09-28');"
              "const s=q('#brief');s.value=String(BI);s.dispatchEvent(new Event('change'));await w();showTab('decisions');await w();"
              "q('button[data-approve]').click();await w(300);const bs=[...document.querySelectorAll('button[data-approve]')];bs[bs.length-1].click();await w(300);"
-             "L.push(String(document.querySelectorAll('#mails tbody tr').length));showTab('plan');await w();"
+             "L.push(String(document.querySelectorAll('#mails .mcard').length));showTab('plan');await w();"
              "L.push(txt('.klane h3'));const sel=q('select[data-flow]');sel.value='done';sel.dispatchEvent(new Event('change',{bubbles:true}));await w(300);"
              "L.push(q('select[data-flow]').value);L.push(txt('#audit').includes('to Done')+'');")
     log = _page(tmp_path, "", probe)

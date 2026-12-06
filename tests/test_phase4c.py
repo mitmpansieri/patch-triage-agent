@@ -73,7 +73,7 @@ def test_at_your_limit_is_like_for_like():
     assert "kevOnly: rowOf(by['0'], 'kev_first_recheck')" in T and "['kevOnly', 'KEV check + re-check (no predictions)']]" in T
     assert "kevOnly: by['0'] && by['0'].kev_first_recheck ?" in T and "kevOnly: n(DA.kev_only" not in T      # No limit view too
     assert "'KEV only'" not in T
-    assert "The predictions\\' value is early warning before CISA lists a vulnerability; see Early warning, on history." in T
+    assert "the predictions\\' value is early warning. '" in T and "+ kevBalance()" in T          # Phase 4g: one counterbalancing line
     assert "Before the re-check (the evaluated September designs): the KEV check alone caught" in T   # the old KEV-only figure stays in More details
     for gone in ("avoidedCap", "M.avoidedCap", "' fewer, ' + usd("):
         assert gone not in T, gone
@@ -128,7 +128,7 @@ def test_layout_dashboard_not_report():
     for c in ("Design change after September:", "Two labels:", "No early warning in September:", "Insurance cost:", "2026 drift:"):
         assert c in T
     pa = T[T.index("function paHistBody"):T.index("function renderPA")]
-    assert 'tag m">Measured' not in pa and "of the vulnerabilities later exploited, in its top 110 a month" in pa   # Phase 4e: plain names for every %
+    assert 'tag m">Measured' not in pa and "that were in each approach\\'s top list." in pa   # Phase 4g: compact tables
     assert "At the very top of the list, both catch the obvious, already-active ones" in pa and "straight-line interpolation" in pa
     assert 'name="pa-scope" value="week"' in T and 'id="pa-id"' in T and "is not in recent briefs" in T and "Ask Claude (copies a question)" in T
     proof = T[T.index('id="panel-evaluation"'):T.index("</main>")]
@@ -177,5 +177,5 @@ def test_today_tile_badge_impact_and_lookup_in_the_page(tmp_path):
         assert s in bars0, s
     assert "early warning" in bars0 and "early warning" in bars                      # Phase 4d: the line under the chart in both views
     assert "KEV only" not in bars0 and "KEV only" not in bars
-    assert "The predictions' value is early warning before CISA lists a vulnerability; see Early warning, on history." in bars
+    assert "September only. A KEV check only reacts once a flaw is already exploited, so it can't patch ahead" in bars
     assert "Same budget for all: our plan used 10 patches at your 4 a month (6 exploited + 4 predicted)" in bars
